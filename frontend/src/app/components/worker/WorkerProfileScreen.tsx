@@ -1,0 +1,296 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Star, Award, FileCheck, Briefcase as BriefcaseIcon, Settings, LogOut, ChevronRight,
+  Shield, AlertTriangle, Phone, MessageCircle, Heart
+} from "lucide-react";
+import { TabBar } from "../shared/TabBar";
+
+const specializations = ["Бариста", "Официант", "Курьер"];
+
+const achievements = [
+  { id: 1, title: "Новичок", icon: "🌱", earned: true },
+  { id: 2, title: "Надежный", icon: "⭐", earned: true },
+  { id: 3, title: "Профессионал", icon: "💎", earned: false },
+  { id: 4, title: "Без отмен", icon: "🛡️", earned: true },
+  { id: 5, title: "Звезда района", icon: "📍", earned: true },
+  { id: 6, title: "Ночная сова", icon: "🦉", earned: false },
+];
+
+const reviews = [
+  { id: 1, company: "Coffee Lab", rating: 5, text: "Отличный сотрудник! Приятно работать.", date: "1 июня 2026", logo: "☕" },
+  { id: 2, company: "Burger King", rating: 5, text: "Пунктуальный и ответственный. Рекомендую!", date: "31 мая 2026", logo: "🍔" },
+  { id: 3, company: "Wildberries", rating: 4, text: "Хорошо справился с задачами.", date: "30 мая 2026", logo: "📦" },
+];
+
+const violations = [
+  { id: 1, type: "late", label: "Опоздание на смену", date: "15 апр 2026", status: "closed", statusLabel: "Закрыто" },
+];
+
+const favoriteEmployers = [
+  { name: "Starbucks", rating: 4.9, logo: "☕" },
+  { name: "Coffee Lab", rating: 4.8, logo: "☕" },
+];
+
+export function WorkerProfileScreen() {
+  document.title = "GIGO - Worker Profile";
+
+  const navigate = useNavigate();
+  const [showViolations, setShowViolations] = useState(false);
+
+  const violationStatusColor = (status: string) => {
+    if (status === "closed") return "bg-green-50 text-green-700";
+    if (status === "reviewing") return "bg-yellow-50 text-yellow-700";
+    return "bg-red-50 text-red-700";
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      <div className="flex-1 overflow-y-auto pb-24">
+        {/* Hero */}
+        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8">
+          <div className="flex items-start gap-4 mb-6">
+            <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center text-5xl flex-shrink-0">
+              👤
+            </div>
+            <div className="flex-1 text-white pt-2">
+              <h1 className="text-2xl mb-1">Максим Иванов</h1>
+              <p className="text-white/80 mb-1 text-sm">Москва · Патриаршие</p>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-1">
+                  <Star className="w-4 h-4 fill-white" />
+                  <span>4.8</span>
+                </div>
+                <span className="text-white/60">·</span>
+                <span>147 смен</span>
+                <span className="text-white/60">·</span>
+                <span className="flex items-center gap-1">🔥 7 дней</span>
+              </div>
+              {/* Level badge */}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm">
+                🏆 Уровень 4 · Эксперт
+              </span>
+            </div>
+          </div>
+
+          {/* Reliability mini */}
+          <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4 mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Shield className="w-4 h-4 text-white" />
+              <span className="text-white text-sm">Надёжность</span>
+              <span className="ml-auto text-white font-semibold">94%</span>
+            </div>
+            <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+              <div className="h-full w-[94%] bg-white rounded-full" />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {specializations.map((spec) => (
+              <span key={spec} className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm">
+                {spec}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Documents */}
+        <div className="px-6 py-6 bg-white">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-muted-foreground">
+                <FileCheck className="w-5 h-5" />
+                <span className="text-sm">Медкнижка</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-green-500" />
+                <span className="text-sm">Действительна</span>
+              </div>
+            </div>
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-muted-foreground">
+                <BriefcaseIcon className="w-5 h-5" />
+                <span className="text-sm">Самозанятый</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-green-500" />
+                <span className="text-sm">Подключен</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Achievements */}
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl">Достижения</h3>
+            <button onClick={() => navigate("/worker/gamification")} className="text-primary flex items-center gap-1 text-sm">
+              <span>Все рейтинги</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {achievements.map((a) => (
+              <div
+                key={a.id}
+                className={`p-4 rounded-2xl text-center transition-all ${
+                  a.earned ? "bg-gradient-to-br from-[#FF6B00] to-[#FF8533] text-white" : "bg-muted opacity-50"
+                }`}
+              >
+                <div className="text-2xl mb-1">{a.icon}</div>
+                <div className="text-xs">{a.title}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 p-3 bg-yellow-50 rounded-2xl flex items-center gap-3">
+            <span className="text-2xl">⚡</span>
+            <div className="flex-1 text-sm">
+              <div className="text-yellow-700">Новое достижение доступно!</div>
+              <div className="text-xs text-yellow-600">Выполните 3 смены подряд без опозданий</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Violations */}
+        <div className="px-6 py-6 bg-white">
+          <button
+            onClick={() => setShowViolations(!showViolations)}
+            className="flex items-center justify-between w-full mb-2"
+          >
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-600" />
+              <h3 className="text-xl">Нарушения</h3>
+              {violations.length > 0 && (
+                <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-xs">{violations.length}</span>
+              )}
+            </div>
+            <ChevronRight className={`w-5 h-5 text-muted-foreground transition-transform ${showViolations ? "rotate-90" : ""}`} />
+          </button>
+          {showViolations && (
+            <div className="space-y-2 mt-3">
+              {violations.length === 0 ? (
+                <div className="p-4 bg-green-50 rounded-2xl text-sm text-green-700 text-center">
+                  Нарушений нет — отличный показатель! 🎉
+                </div>
+              ) : violations.map((v) => (
+                <div key={v.id} className="p-4 bg-muted rounded-2xl">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <div className="text-sm font-medium">{v.label}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">{v.date}</div>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-xs ${violationStatusColor(v.status)}`}>
+                      {v.statusLabel}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Favourite employers */}
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center gap-2 mb-4">
+            <Heart className="w-5 h-5 text-red-500 fill-red-500" />
+            <h3 className="text-xl">Избранные работодатели</h3>
+          </div>
+          <div className="flex gap-3">
+            {favoriteEmployers.map((e) => (
+              <div key={e.name} className="flex-1 bg-muted rounded-2xl p-3 text-center">
+                <div className="text-2xl mb-1">{e.logo}</div>
+                <div className="text-sm mb-1">{e.name}</div>
+                <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                  <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                  {e.rating}
+                </div>
+              </div>
+            ))}
+            <button className="flex-1 bg-muted rounded-2xl p-3 flex flex-col items-center justify-center text-muted-foreground">
+              <span className="text-2xl mb-1">+</span>
+              <span className="text-xs">Добавить</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Reviews */}
+        <div className="px-6 py-6 bg-white">
+          <h3 className="text-xl mb-4">Отзывы работодателей</h3>
+          <div className="space-y-4">
+            {reviews.map((review) => (
+              <div key={review.id} className="p-4 bg-muted rounded-2xl">
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl flex-shrink-0">
+                    {review.logo}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between mb-1">
+                      <h4>{review.company}</h4>
+                      <div className="flex items-center gap-0.5">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`w-4 h-4 ${i < review.rating ? "text-yellow-500 fill-yellow-500" : "text-border"}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{review.date}</p>
+                  </div>
+                </div>
+                <p className="text-sm">{review.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Community coming soon */}
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center gap-3 p-4 bg-muted rounded-2xl opacity-60">
+            <span className="text-2xl">🌐</span>
+            <div className="flex-1">
+              <div className="text-sm font-medium">Сообщество</div>
+              <div className="text-xs text-muted-foreground">Скоро — форум исполнителей, советы, истории</div>
+            </div>
+            <span className="px-2 py-0.5 bg-muted-foreground/20 text-muted-foreground rounded-full text-xs">Скоро</span>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        {/* Settings */}
+        <div className="px-6 py-6 bg-white space-y-2">
+          <button
+            onClick={() => alert("Настройки появятся в следующей версии")}
+            className="w-full flex items-center justify-between p-4 hover:bg-muted rounded-2xl transition-all"
+          >
+            <div className="flex items-center gap-3">
+              <Settings className="w-5 h-5 text-muted-foreground" />
+              <span>Настройки</span>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </button>
+          <button
+            onClick={() => navigate("/")}
+            className="w-full flex items-center justify-between p-4 hover:bg-muted rounded-2xl transition-all text-destructive"
+          >
+            <div className="flex items-center gap-3">
+              <LogOut className="w-5 h-5" />
+              <span>Выйти из аккаунта</span>
+            </div>
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <TabBar />
+    </div>
+  );
+}

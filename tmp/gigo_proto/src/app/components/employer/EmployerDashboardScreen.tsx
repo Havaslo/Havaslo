@@ -1,0 +1,274 @@
+import { useNavigate } from "react-router";
+import { Plus, TrendingUp, Users, CheckCircle, Calendar, Star, Clock, MapPin } from "lucide-react";
+import { EmployerTabBar } from "../shared/EmployerTabBar";
+
+const stats = [
+  { label: "Открыто смен", value: "12", trend: "+3", icon: Calendar, color: "from-[#FF6B00] to-[#FF8533]" },
+  { label: "Активных сотрудников", value: "8", trend: "+2", icon: Users, color: "from-[#22C55E] to-[#16A34A]" },
+  { label: "Откликов за день", value: "24", trend: "+8", icon: TrendingUp, color: "from-[#0F172A] to-[#334155]" },
+  { label: "Закрыто смен", value: "47", trend: "+5", icon: CheckCircle, color: "from-[#8B5CF6] to-[#6D28D9]" },
+];
+
+const activeShifts = [
+  {
+    id: 1,
+    title: "Бариста",
+    date: "Сегодня",
+    time: "10:00-18:00",
+    filled: 2,
+    total: 3,
+    applicants: 5,
+    location: "Тверская, 12",
+  },
+  {
+    id: 2,
+    title: "Официант",
+    date: "Завтра",
+    time: "12:00-22:00",
+    filled: 1,
+    total: 2,
+    applicants: 8,
+    location: "Кутузовский, 48",
+  },
+];
+
+const todayWorkers = [
+  {
+    id: 1,
+    name: "Максим И.",
+    position: "Бариста",
+    time: "10:00-18:00",
+    status: "working",
+    rating: 4.8,
+    avatar: "👤",
+  },
+  {
+    id: 2,
+    name: "Анна К.",
+    position: "Официант",
+    time: "12:00-22:00",
+    status: "confirmed",
+    rating: 5.0,
+    avatar: "👩",
+  },
+];
+
+const recentApplicants = [
+  {
+    id: 1,
+    name: "Дмитрий М.",
+    position: "Бариста",
+    rating: 4.9,
+    shifts: 298,
+    time: "5 мин назад",
+    avatar: "👨",
+  },
+  {
+    id: 2,
+    name: "Елена С.",
+    position: "Официант",
+    rating: 4.9,
+    shifts: 276,
+    time: "12 мин назад",
+    avatar: "👩",
+  },
+];
+
+export function EmployerDashboardScreen() {
+  const navigate = useNavigate();
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      <div className="bg-gradient-to-br from-[#0F172A] to-[#334155] px-6 pt-8 pb-4 sticky top-0 z-10">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-xl text-white mb-0.5">Coffee Lab</h1>
+            <p className="text-white/60 text-sm">Панель управления</p>
+          </div>
+          <button
+            onClick={() => navigate("/employer/profile")}
+            className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+          >
+            👤
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-6 pt-6 pb-6">
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-2xl p-4 text-white shadow-lg`}>
+                <div className="flex items-center justify-between mb-2">
+                  <Icon className="w-5 h-5" />
+                  <span className="text-xs bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
+                    {stat.trend}
+                  </span>
+                </div>
+                <div className="text-3xl mb-1">{stat.value}</div>
+                <div className="text-xs text-white/80">{stat.label}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          onClick={() => navigate("/employer/create-shift")}
+          className="w-full h-16 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all mb-6 flex items-center justify-center gap-2"
+        >
+          <Plus className="w-6 h-6" />
+          <span className="text-lg">Создать смену</span>
+        </button>
+
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl">Активные смены</h2>
+            <button
+              onClick={() => navigate("/employer/manage-shifts")}
+              className="text-primary"
+            >
+              Все смены →
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {activeShifts.map((shift) => (
+              <div key={shift.id} className="bg-white rounded-2xl p-5 shadow-md">
+                <div className="flex items-start justify-between mb-4">
+                  <div>
+                    <h3 className="text-lg mb-1">{shift.title}</h3>
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {shift.date}, {shift.time}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
+                      <MapPin className="w-4 h-4" />
+                      {shift.location}
+                    </div>
+                  </div>
+                  {shift.applicants > 0 && (
+                    <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+                      {shift.applicants} откликов
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm text-muted-foreground mb-1">Заполнено мест</div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        <Users className="w-5 h-5 text-primary" />
+                        <span className="text-lg">{shift.filled}/{shift.total}</span>
+                      </div>
+                      <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-primary rounded-full"
+                          style={{ width: `${(shift.filled / shift.total) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)}
+                    className="px-5 py-2 bg-primary text-primary-foreground rounded-xl"
+                  >
+                    Открыть
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <h2 className="text-xl mb-4">Сегодня работают</h2>
+
+          <div className="space-y-3">
+            {todayWorkers.map((worker) => (
+              <div key={worker.id} className="bg-white rounded-2xl p-4 shadow-md">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center text-2xl flex-shrink-0">
+                    {worker.avatar}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="font-medium">{worker.name}</h4>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
+                        <span className="text-sm">{worker.rating}</span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-1">{worker.position}</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">{worker.time}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-xs ${
+                          worker.status === "working"
+                            ? "bg-success/10 text-success"
+                            : "bg-primary/10 text-primary"
+                        }`}
+                      >
+                        {worker.status === "working" ? "На смене" : "Подтвержден"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <h2 className="text-xl mb-4">Новые отклики</h2>
+
+          <div className="space-y-3">
+            {recentApplicants.map((applicant) => (
+              <div key={applicant.id} className="bg-white rounded-2xl p-4 shadow-md">
+                <div className="flex items-center gap-4 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-[#0F172A] to-[#334155] rounded-full flex items-center justify-center text-2xl flex-shrink-0">
+                    {applicant.avatar}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="font-medium">{applicant.name}</h4>
+                      <span className="text-xs text-muted-foreground">{applicant.time}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-1">{applicant.position}</p>
+                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
+                        <span>{applicant.rating}</span>
+                      </div>
+                      <span>•</span>
+                      <span>{applicant.shifts} смен</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => navigate(`/employer/shift/${applicant.id}/confirmed`)}
+                    className="flex-1 h-10 bg-primary text-primary-foreground rounded-xl"
+                  >
+                    Пригласить
+                  </button>
+                  <button
+                    onClick={() => navigate(`/employer/shift/${applicant.id}/applicants`)}
+                    className="flex-1 h-10 bg-muted rounded-xl"
+                  >
+                    Профиль
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <EmployerTabBar />
+    </div>
+  );
+}

@@ -1,0 +1,236 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Star, MapPin, Clock, Users, Shirt, FileCheck, Share2 } from "lucide-react";
+
+export function ShiftDetailScreen() {
+  document.title = "GIGO - Shift Detail";
+
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const shift = {
+    id,
+    title: "Бариста",
+    company: "Coffee Lab",
+    logo: "☕",
+    rating: 4.8,
+    reviews: 247,
+    address: "ул. Тверская, 12",
+    date: "Сегодня, 2 июня",
+    time: "10:00-18:00",
+    rate: 500,
+    spots: 2,
+    totalSpots: 3,
+    description: "Требуется опытный бариста в уютную кофейню в центре города. Работа на профессиональном оборудовании.",
+    requirements: [
+      "Опыт работы от 6 месяцев",
+      "Знание основ латте-арт",
+      "Приветливость и коммуникабельность",
+    ],
+    dress: "Черная футболка (выдается), черные джинсы, чистая обувь",
+    photos: ["☕", "🏪", "👥"],
+  };
+
+  const handleApply = () => {
+    setShowConfirmModal(true);
+  };
+
+  const confirmApply = () => {
+    setShowConfirmModal(false);
+    navigate(`/worker/shift/${id}/confirmation`);
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background relative">
+      <div className="flex-1 overflow-y-auto pb-24">
+        <div className="relative h-64 bg-gradient-to-br from-[#FF6B00] to-[#FF8533]">
+          <div className="absolute inset-0 flex items-center justify-center text-9xl opacity-20">
+            {shift.logo}
+          </div>
+
+          <button
+            onClick={() => navigate(-1)}
+            className="absolute top-6 left-6 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+
+          <button
+            onClick={() => {
+              if (navigator.share) {
+                navigator.share({ title: shift.title, text: `${shift.title} в ${shift.company} — ${shift.rate} ₽/час`, url: window.location.href });
+              } else {
+                navigator.clipboard.writeText(window.location.href);
+                alert("Ссылка скопирована");
+              }
+            }}
+            className="absolute top-6 right-6 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+          >
+            <Share2 className="w-5 h-5" />
+          </button>
+
+          <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/60 to-transparent text-white">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl">
+                {shift.logo}
+              </div>
+              <div className="flex-1">
+                <h1 className="text-2xl mb-1">{shift.company}</h1>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-white" />
+                    <span>{shift.rating}</span>
+                  </div>
+                  <span className="text-white/80">•</span>
+                  <span className="text-white/80">{shift.reviews} отзывов</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-6 py-6 bg-white">
+          <h2 className="text-2xl mb-4">{shift.title}</h2>
+
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-muted-foreground">
+                <Clock className="w-5 h-5" />
+                <span className="text-sm">Время</span>
+              </div>
+              <div className="font-medium">{shift.date}</div>
+              <div className="text-sm text-muted-foreground">{shift.time}</div>
+            </div>
+
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-muted-foreground">
+                <Users className="w-5 h-5" />
+                <span className="text-sm">Мест</span>
+              </div>
+              <div className="font-medium">{shift.spots} из {shift.totalSpots}</div>
+              <div className="text-sm text-success">Осталось мало</div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-2xl mb-6 text-white">
+            <div className="text-sm mb-1 text-white/80">Ставка</div>
+            <div className="text-4xl">{shift.rate} ₽/час</div>
+            <div className="text-sm text-white/80 mt-1">≈ {shift.rate * 8} ₽ за смену</div>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background"></div>
+
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center gap-2 mb-3">
+            <MapPin className="w-5 h-5 text-primary" />
+            <h3 className="text-lg">Адрес</h3>
+          </div>
+          <p className="text-muted-foreground mb-4">{shift.address}</p>
+
+          <div className="h-48 bg-muted rounded-2xl relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#FF6B00]/10 to-[#0F172A]/10"></div>
+            <div className="absolute inset-0 flex items-center justify-center text-6xl">
+              🗺️
+            </div>
+            <div className="absolute bottom-4 left-4 right-4">
+              <div className="bg-white rounded-xl p-3 shadow-lg">
+                <div className="text-sm text-muted-foreground mb-1">Расстояние от вас</div>
+                <div className="font-medium">0.5 км • ~6 минут пешком</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="h-3 bg-background"></div>
+
+        <div className="px-6 py-6 bg-white">
+          <h3 className="text-lg mb-3">Описание</h3>
+          <p className="text-muted-foreground leading-relaxed">{shift.description}</p>
+        </div>
+
+        <div className="h-3 bg-background"></div>
+
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center gap-2 mb-4">
+            <FileCheck className="w-5 h-5 text-primary" />
+            <h3 className="text-lg">Требования</h3>
+          </div>
+          <ul className="space-y-3">
+            {shift.requirements.map((req, index) => (
+              <li key={index} className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-success/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-2 h-2 rounded-full bg-success"></div>
+                </div>
+                <span className="text-muted-foreground">{req}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="h-3 bg-background"></div>
+
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center gap-2 mb-3">
+            <Shirt className="w-5 h-5 text-primary" />
+            <h3 className="text-lg">Форма одежды</h3>
+          </div>
+          <p className="text-muted-foreground">{shift.dress}</p>
+        </div>
+
+        <div className="h-3 bg-background"></div>
+
+        <div className="px-6 py-6 bg-white">
+          <h3 className="text-lg mb-4">Фотографии</h3>
+          <div className="grid grid-cols-3 gap-3">
+            {shift.photos.map((photo, index) => (
+              <div key={index} className="aspect-square bg-gradient-to-br from-muted to-background rounded-2xl flex items-center justify-center text-5xl">
+                {photo}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-border px-6 py-4">
+        <button
+          onClick={handleApply}
+          className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-98"
+        >
+          Откликнуться
+        </button>
+      </div>
+
+      {showConfirmModal && (
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center px-6">
+          <div className="bg-white rounded-3xl p-8 max-w-sm w-full">
+            <div className="w-16 h-16 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+              ✓
+            </div>
+
+            <h3 className="text-2xl text-center mb-3">Подтвердите готовность</h3>
+            <p className="text-center text-muted-foreground mb-8">
+              Вы готовы выйти на смену {shift.date} с {shift.time}?
+            </p>
+
+            <div className="space-y-3">
+              <button
+                onClick={confirmApply}
+                className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all"
+              >
+                Подтвердить выход
+              </button>
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="w-full h-14 bg-muted rounded-2xl"
+              >
+                Отменить
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
