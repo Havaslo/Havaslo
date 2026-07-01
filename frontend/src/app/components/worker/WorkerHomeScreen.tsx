@@ -38,11 +38,17 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
   return (
     <button
       onClick={onClick}
-      className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border ${
-        urgent
-          ? "bg-[linear-gradient(to_bottom_right,rgba(255,255,255,1),rgba(255,255,255,1)),linear-gradient(to_bottom_right,rgba(239,68,68,0.38),rgba(239,68,68,0.14))] border-red-200"
-          : "bg-white border-border"
+      className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border bg-white ${
+        urgent ? "border-red-200" : "border-border"
       }`}
+      style={
+        urgent
+          ? {
+              backgroundImage:
+                "linear-gradient(to bottom right, rgba(239, 68, 68, 0.34), rgba(239, 68, 68, 0.12))",
+            }
+          : undefined
+      }
     >
       <div className="mb-4">
         <h4 className="text-xl mb-2">{shift.title}</h4>
