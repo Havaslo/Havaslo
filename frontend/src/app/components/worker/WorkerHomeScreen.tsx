@@ -99,7 +99,7 @@ export function WorkerHomeScreen() {
                   <>
                   <div className="flex items-start mb-3">
                     <div className="flex-1 min-w-0">
-                      <h4 className="mb-0.5">{shift.title}</h4>
+                      <h4 className="mb-0.5 text-[1.05rem] text-orange-500">{shift.title}</h4>
                       <p className="text-sm text-muted-foreground">{shift.company}</p>
                       <div className="flex items-center gap-1 mt-1">
                         <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
