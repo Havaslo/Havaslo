@@ -164,7 +164,7 @@ export function WorkerHomeScreen() {
                     <span className="text-sm text-white/80">{shift.time}</span>
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-white/80">{shift.spots} мест</span>
-                      <span className="text-2xl">{shift.rate} ₽/час</span>
+                      <span className="text-2xl text-black">{shift.rate} ₽/час</span>
                     </div>
                   </div>
                 </button>
@@ -202,7 +202,7 @@ export function WorkerHomeScreen() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{shift.time}</span>
-                    <span className="text-2xl text-primary">{shift.rate} ₽/час</span>
+                    <span className="text-2xl text-black">{shift.rate} ₽/час</span>
                   </div>
                 </button>
               ))}
