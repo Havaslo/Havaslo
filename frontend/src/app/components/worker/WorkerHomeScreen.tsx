@@ -46,7 +46,10 @@ export function WorkerHomeScreen() {
       <div className="flex-1 overflow-y-auto">
         {/* Hero */}
         <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-3xl">
-          <div className="mb-4">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white text-xl shadow-sm">
+              М
+            </div>
             <h2 className="text-2xl text-white mb-1">Добрый день, Максим 👋</h2>
           </div>
 
