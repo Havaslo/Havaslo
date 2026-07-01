@@ -56,16 +56,6 @@ export function WorkerProfileScreen() {
             <div className="flex-1 text-white pt-2">
               <h1 className="text-2xl mb-1">Максим Иванов</h1>
               <p className="text-white/80 mb-1 text-sm">Москва · Патриаршие</p>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="flex items-center gap-1">
-                  <Star className="w-4 h-4 fill-white" />
-                  <span>4.8</span>
-                </div>
-                <span className="text-white/60">·</span>
-                <span>147 смен</span>
-                <span className="text-white/60">·</span>
-                <span className="flex items-center gap-1">🔥 7 дней</span>
-              </div>
               <div className="grid grid-cols-3 gap-3 mb-3">
                 <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
                   <div className="flex items-center gap-2 mb-1">
