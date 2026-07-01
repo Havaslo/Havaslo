@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Smartphone } from "lucide-react";
+import { ArrowLeft, Check, Smartphone } from "lucide-react";
 
 export function AuthScreen() {
   document.title = "GIGO - Auth";
@@ -38,9 +38,9 @@ export function AuthScreen() {
 
       {step === "phone" ? (
         <form onSubmit={handlePhoneSubmit} className="flex-1 px-8 flex flex-col">
-          <div className="flex-1">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#FF6B00] to-[#FF8533] flex items-center justify-center mb-8">
-              <Smartphone className="w-10 h-10 text-white" strokeWidth={2} />
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-[#FF6B00]/12">
+              <Smartphone className="h-10 w-10 text-[#FF6B00]" strokeWidth={2.2} />
             </div>
 
             <h1 className="text-3xl mb-3">Введите номер телефона</h1>
@@ -48,7 +48,7 @@ export function AuthScreen() {
               Мы отправим вам код подтверждения
             </p>
 
-            <div className="mb-6">
+            <div className="mb-6 w-full text-left">
               <input
                 type="tel"
                 value={phone}
@@ -77,9 +77,9 @@ export function AuthScreen() {
         </form>
       ) : (
         <form onSubmit={handleCodeSubmit} className="flex-1 px-6 flex flex-col">
-          <div className="flex-1">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#22C55E] to-[#16A34A] flex items-center justify-center mb-8">
-              <div className="text-4xl">✓</div>
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="mb-8 flex h-20 w-20 items-center justify-center rounded-full bg-[#22C55E]/12">
+              <Check className="h-10 w-10 text-[#16A34A]" strokeWidth={2.5} />
             </div>
 
             <h1 className="text-3xl mb-3">Введите код</h1>
@@ -112,7 +112,7 @@ export function AuthScreen() {
             <button
               type="button"
               onClick={() => setStep("phone")}
-              className="text-primary"
+              className="text-primary text-center"
             >
               Отправить код повторно
             </button>
