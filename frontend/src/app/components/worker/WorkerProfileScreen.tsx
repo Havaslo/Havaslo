@@ -2,19 +2,25 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Star, Award, FileCheck, Briefcase as BriefcaseIcon, Settings, LogOut, ChevronRight,
-  Shield, AlertTriangle, Phone, MessageCircle, Heart, Flame, Trophy, Zap
+  Shield, AlertTriangle, Phone, MessageCircle, Heart, Flame, Trophy, Zap, Sparkles,
+  ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const specializations = ["Бариста", "Официант", "Курьер"];
 
 const achievements = [
-  { id: 1, title: "Новичок", icon: "🌱", earned: true },
-  { id: 2, title: "Надежный", icon: "⭐", earned: true },
-  { id: 3, title: "Профессионал", icon: "💎", earned: false },
-  { id: 4, title: "Без отмен", icon: "🛡️", earned: true },
-  { id: 5, title: "Звезда района", icon: "📍", earned: true },
-  { id: 6, title: "Ночная сова", icon: "🦉", earned: false },
+  { id: 1, title: "Новичок", icon: Sparkles, earned: true },
+  { id: 2, title: "Надежный", icon: Star, earned: true },
+  { id: 3, title: "Профессионал", icon: Gem, earned: false },
+  { id: 4, title: "Без отмен", icon: ShieldCheck, earned: true },
+  { id: 5, title: "Звезда района", icon: MapPinned, earned: true },
+  { id: 6, title: "Ночная сова", icon: MoonStar, earned: false },
+];
+
+const resumes = [
+  { id: 1, title: "Бариста · сервис и касса", updatedAt: "Обновлено 2 дня назад", status: "Основное" },
+  { id: 2, title: "Курьер · доставки по району", updatedAt: "Обновлено 1 неделю назад", status: "Черновик" },
 ];
 
 const reviews = [
@@ -28,8 +34,8 @@ const violations = [
 ];
 
 const favoriteEmployers = [
-  { name: "Starbucks", rating: 4.9, logo: "☕" },
-  { name: "Coffee Lab", rating: 4.8, logo: "☕" },
+  { name: "Starbucks", rating: 4.9, logo: "/employer-logos/logo-1.webp" },
+  { name: "Coffee Lab", rating: 4.8, logo: "/employer-logos/logo-2.webp" },
 ];
 
 export function WorkerProfileScreen() {
@@ -56,37 +62,10 @@ export function WorkerProfileScreen() {
             <div className="flex-1 text-white pt-2">
               <h1 className="text-2xl mb-1">Максим Иванов</h1>
               <p className="text-white/80 mb-1 text-sm">Москва · Патриаршие</p>
-              {/* Level badge */}
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm">
-                🏆 Уровень 4 · Эксперт
-              </span>
             </div>
           </div>
 
           <div className="space-y-3 mb-4">
-            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Flame className="w-4 h-4 text-white" />
-                <span className="text-white/80 text-sm">Серия</span>
-              </div>
-              <div className="text-2xl text-white">7 дней</div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <Trophy className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">#в топе</span>
-                </div>
-                <div className="text-2xl text-white">#4</div>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <Zap className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">Уровень</span>
-                </div>
-                <div className="text-2xl text-white">Эксперт</div>
-              </div>
-            </div>
             <div className="grid grid-cols-3 gap-3 mb-3">
               <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
@@ -133,8 +112,32 @@ export function WorkerProfileScreen() {
           </div>
         </div>
 
-        {/* Documents */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-white space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
+                <Flame className="w-4 h-4 text-[#FF6B00]" />
+                <span className="text-sm">Серия</span>
+              </div>
+              <div className="text-xl">7 дней</div>
+            </div>
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
+                <Trophy className="w-4 h-4 text-[#FF6B00]" />
+                <span className="text-sm">#в топе</span>
+              </div>
+              <div className="text-xl">#4</div>
+            </div>
+            <div className="p-4 bg-muted rounded-2xl">
+              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
+                <Zap className="w-4 h-4 text-[#FF6B00]" />
+                <span className="text-sm">Уровень</span>
+              </div>
+              <div className="text-xl">Эксперт</div>
+            </div>
+          </div>
+
+          {/* Documents */}
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 bg-muted rounded-2xl">
               <div className="flex items-center gap-2 mb-2 text-muted-foreground">
@@ -157,6 +160,29 @@ export function WorkerProfileScreen() {
               </div>
             </div>
           </div>
+
+          <div className="rounded-2xl border border-border bg-white p-1 shadow-sm">
+            <div className="mb-3 inline-flex rounded-2xl bg-muted p-1">
+              <button className="rounded-xl bg-white px-4 py-2 text-sm shadow-sm">Резюме</button>
+            </div>
+            <div className="space-y-3 px-1 pb-1">
+              {resumes.map((resume) => (
+                <button
+                  key={resume.id}
+                  className="flex w-full items-center justify-between rounded-2xl border border-border bg-white p-4 text-left transition-all hover:bg-muted/30"
+                >
+                  <div>
+                    <div className="mb-1 text-sm font-medium">{resume.title}</div>
+                    <div className="text-xs text-muted-foreground">{resume.updatedAt}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{resume.status}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="h-3 bg-background" />
@@ -170,18 +196,23 @@ export function WorkerProfileScreen() {
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {achievements.map((a) => (
-              <div
-                key={a.id}
-                className={`p-4 rounded-2xl text-center transition-all ${
-                  a.earned ? "bg-gradient-to-br from-[#FF6B00] to-[#FF8533] text-white" : "bg-muted opacity-50"
-                }`}
-              >
-                <div className="text-2xl mb-1">{a.icon}</div>
-                <div className="text-xs">{a.title}</div>
-              </div>
-            ))}
+          <div className="-mx-6 overflow-x-auto px-6 pb-2 scrollbar-hide">
+            <div className="flex gap-3 min-w-max">
+              {achievements.map((a) => {
+                const Icon = a.icon;
+                return (
+                  <div
+                    key={a.id}
+                    className="w-[132px] rounded-2xl border border-[#D9DEE8] bg-white p-4 text-left shadow-sm"
+                  >
+                    <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-2xl ${a.earned ? "bg-[#FF6B00]/12 text-[#FF6B00]" : "bg-slate-200/60 text-slate-400"}`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="text-sm">{a.title}</div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <div className="mt-4 p-3 bg-yellow-50 rounded-2xl flex items-center gap-3">
             <span className="text-2xl">⚡</span>
@@ -243,7 +274,9 @@ export function WorkerProfileScreen() {
           <div className="flex gap-3">
             {favoriteEmployers.map((e) => (
               <div key={e.name} className="flex-1 bg-muted rounded-2xl p-3 text-center">
-                <div className="text-2xl mb-1">{e.logo}</div>
+                <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+                  <img src={e.logo} alt={e.name} className="h-full w-full object-cover" />
+                </div>
                 <div className="text-sm mb-1">{e.name}</div>
                 <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
                   <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
