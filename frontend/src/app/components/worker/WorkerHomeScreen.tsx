@@ -1,23 +1,79 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Flame, TrendingUp, MapPin, Clock, Briefcase, Heart, Trophy, Zap, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell, Pizza, ShoppingBag, Utensils, Users } from "lucide-react";
+import { Star, Flame, TrendingUp, Clock, Heart, Trophy, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell, Pizza, ShoppingBag, Utensils, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const nearbyShifts = [
-  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, distance: "0.5 км", time: "10:00-18:00", icon: Coffee, rating: 4.9, reliability: 96 },
-  { id: 2, title: "Официант", company: "Terrace", rate: 600, distance: "1.2 км", time: "12:00-22:00", icon: UtensilsCrossed, rating: 4.7, reliability: 91 },
-  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, distance: "0.8 км", time: "09:00-18:00", icon: Package, rating: 4.5, reliability: 88 },
+  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, date: "Сегодня", time: "10:00-18:00", spots: 3, rating: 4.9 },
+  { id: 2, title: "Официант", company: "Terrace", rate: 600, date: "Завтра", time: "12:00-22:00", spots: 2, rating: 4.7 },
+  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, date: "Сегодня", time: "09:00-18:00", spots: 5, rating: 4.5 },
 ];
 
 const urgentShifts = [
-  { id: 4, title: "Повар", company: "Burger King", rate: 800, time: "Сегодня 14:00", spots: 2, icon: CookingPot },
-  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, time: "Завтра 08:00", spots: 5, icon: Package },
+  { id: 4, title: "Повар", company: "Burger King", rate: 800, date: "Сегодня", time: "14:00-23:00", spots: 2, rating: 4.7 },
+  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, date: "Завтра", time: "08:00-20:00", spots: 5, rating: 4.5 },
 ];
 
 const recommendedShifts = [
-  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, time: "18:00-02:00", rating: 4.9, icon: Martini },
-  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, time: "14:00-22:00", rating: 4.7, icon: Dumbbell },
+  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, date: "Пятница", time: "18:00-02:00", spots: 2, rating: 4.9 },
+  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, date: "Сегодня", time: "14:00-22:00", spots: 1, rating: 4.7 },
 ];
+
+type ShiftCardProps = {
+  shift: {
+    id: number;
+    title: string;
+    company: string;
+    rate: number;
+    date: string;
+    time: string;
+    spots: number;
+    rating: number;
+  };
+  urgent?: boolean;
+  onClick: () => void;
+};
+
+function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border ${
+        urgent ? "bg-red-50/40 border-red-200" : "bg-background border-border/60"
+      }`}
+    >
+      <div className="mb-4">
+        <h4 className="text-xl mb-2">{shift.title}</h4>
+        <div className="flex items-center gap-3 flex-wrap">
+          <p className="text-muted-foreground">{shift.company}</p>
+          <div className="flex items-center gap-1">
+            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+            <span className="text-sm text-muted-foreground">{shift.rating}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-2 mb-4 text-muted-foreground">
+        <div>{shift.date}</div>
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4" />
+          <span>{shift.time}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Users className="w-4 h-4" />
+          <span>{shift.spots} мест</span>
+        </div>
+      </div>
+
+      <div className={`pt-4 border-t ${urgent ? "border-red-200" : "border-border"}`}>
+        <div className={`text-2xl mb-4 ${urgent ? "text-red-500" : "text-primary"}`}>{shift.rate} ₽/час</div>
+        <div className={`w-full px-6 py-3 rounded-xl text-center ${urgent ? "bg-red-500 text-white" : "bg-primary text-primary-foreground"}`}>
+          Подробнее
+        </div>
+      </div>
+    </button>
+  );
+}
 
 const topEmployers = [
   { name: "Starbucks", rating: 4.9, shifts: 247, icon: Coffee, favorite: true },
@@ -91,45 +147,7 @@ export function WorkerHomeScreen() {
 
             <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
               {nearbyShifts.map((shift) => (
-                <button
-                  key={shift.id}
-                  onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="flex-shrink-0 w-[88%] bg-background border border-border/60 rounded-3xl p-5 transition-all text-left"
-                >
-                  <div className="flex items-start mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between mb-2 gap-3">
-                        <div>
-                          <h4 className="text-xl mb-1">{shift.title}</h4>
-                          <p className="text-muted-foreground">{shift.company}</p>
-                        </div>
-                        <span className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-sm whitespace-nowrap">
-                          ✓ {shift.reliability}%
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1 mt-1">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                        <span className="text-sm text-muted-foreground">{shift.rating}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <MapPin className="w-4 h-4" />
-                      <span>{shift.distance}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="w-4 h-4" />
-                      <span>{shift.time}</span>
-                    </div>
-                  </div>
-                  <div className="pt-4 border-t border-border">
-                    <div className="text-2xl text-primary mb-4">{shift.rate} ₽/час</div>
-                    <div className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl text-center">
-                      Подробнее
-                    </div>
-                  </div>
-                </button>
+                <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
               ))}
             </div>
 
@@ -149,41 +167,7 @@ export function WorkerHomeScreen() {
             </div>
             <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
               {urgentShifts.map((shift) => (
-                <button
-                  key={shift.id}
-                  onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="flex-shrink-0 w-[88%] bg-red-50/40 border border-red-200 rounded-3xl p-5 transition-all text-left"
-                >
-                  <div className="flex items-start mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between mb-2 gap-3">
-                        <div>
-                          <h4 className="text-xl mb-1">{shift.title}</h4>
-                          <p className="text-muted-foreground">{shift.company}</p>
-                        </div>
-                        <span className="px-3 py-1 bg-red-50 text-red-600 rounded-full text-sm whitespace-nowrap">
-                          Срочно
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="w-4 h-4" />
-                      <span>{shift.time}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Users className="w-4 h-4" />
-                      <span>{shift.spots} мест</span>
-                    </div>
-                  </div>
-                  <div className="pt-4 border-t border-red-200">
-                    <div className="text-2xl text-red-500 mb-4">{shift.rate} ₽/час</div>
-                    <div className="w-full px-6 py-3 bg-red-500 text-white rounded-xl text-center">
-                      Подробнее
-                    </div>
-                  </div>
-                </button>
+                <ShiftCard key={shift.id} shift={shift} urgent onClick={() => navigate(`/worker/shift/${shift.id}`)} />
               ))}
             </div>
           </div>
@@ -196,38 +180,7 @@ export function WorkerHomeScreen() {
             </div>
             <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
               {recommendedShifts.map((shift) => (
-                <button
-                  key={shift.id}
-                  onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="flex-shrink-0 w-[88%] bg-background border border-border/60 rounded-3xl p-5 transition-all text-left"
-                >
-                  <div className="flex items-start mb-4">
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between mb-2 gap-3">
-                        <div>
-                          <h4 className="text-xl mb-1">{shift.title}</h4>
-                          <p className="text-muted-foreground">{shift.company}</p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm">{shift.rating}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Clock className="w-4 h-4" />
-                      <span>{shift.time}</span>
-                    </div>
-                  </div>
-                  <div className="pt-4 border-t border-border">
-                    <div className="text-2xl text-primary mb-4">{shift.rate} ₽/час</div>
-                    <div className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl text-center">
-                      Подробнее
-                    </div>
-                  </div>
-                </button>
+                <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
               ))}
             </div>
           </div>
