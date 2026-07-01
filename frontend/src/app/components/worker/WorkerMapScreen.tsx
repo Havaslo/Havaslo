@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Filter, Search, ArrowLeft } from "lucide-react";
+import { MapPin, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const categories = [
@@ -14,17 +14,38 @@ const categories = [
   { id: "events", name: "Мероприятия", color: "#22C55E" },
 ];
 
+const workTypes = [
+  "Все типы",
+  "Бариста",
+  "Официант",
+  "Курьер",
+  "Повар",
+  "Сотрудник склада",
+  "Бармен",
+  "Администратор",
+  "Промоутер",
+  "Грузчик",
+];
+
+const hourOptions = [
+  { id: "all", label: "Любая длительность" },
+  { id: "4", label: "До 4 часов" },
+  { id: "8", label: "4–8 часов" },
+  { id: "12", label: "8–12 часов" },
+  { id: "12+", label: "12+ часов" },
+];
+
 const mapShifts = [
-  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, lat: 55.7558, lng: 37.6173, category: "barista" },
-  { id: 2, title: "Официант", company: "Terrace", rate: 600, lat: 55.7520, lng: 37.6156, category: "waiter" },
-  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, lat: 55.7600, lng: 37.6200, category: "warehouse" },
-  { id: 4, title: "Повар", company: "Burger King", rate: 800, lat: 55.7580, lng: 37.6250, category: "urgent", urgent: true },
-  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, lat: 55.7530, lng: 37.6100, category: "warehouse" },
-  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, lat: 55.7540, lng: 37.6180, category: "waiter" },
-  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, lat: 55.7570, lng: 37.6220, category: "events" },
-  { id: 8, title: "Промоутер", company: "Event Agency", rate: 600, lat: 55.7510, lng: 37.6140, category: "events", urgent: true },
-  { id: 9, title: "Бариста", company: "Starbucks", rate: 520, lat: 55.7590, lng: 37.6190, category: "barista" },
-  { id: 10, title: "Грузчик", company: "Ozon", rate: 650, lat: 55.7550, lng: 37.6260, category: "warehouse" },
+  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, duration: 6, lat: 55.7558, lng: 37.6173, category: "barista" },
+  { id: 2, title: "Официант", company: "Terrace", rate: 600, duration: 8, lat: 55.7520, lng: 37.6156, category: "waiter" },
+  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, duration: 4, lat: 55.7600, lng: 37.6200, category: "warehouse" },
+  { id: 4, title: "Повар", company: "Burger King", rate: 800, duration: 12, lat: 55.7580, lng: 37.6250, category: "urgent", urgent: true },
+  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, duration: 10, lat: 55.7530, lng: 37.6100, category: "warehouse" },
+  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, duration: 7, lat: 55.7540, lng: 37.6180, category: "waiter" },
+  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, duration: 5, lat: 55.7570, lng: 37.6220, category: "events" },
+  { id: 8, title: "Промоутер", company: "Event Agency", rate: 600, duration: 9, lat: 55.7510, lng: 37.6140, category: "events", urgent: true },
+  { id: 9, title: "Бариста", company: "Starbucks", rate: 520, duration: 6, lat: 55.7590, lng: 37.6190, category: "barista" },
+  { id: 10, title: "Грузчик", company: "Ozon", rate: 650, duration: 11, lat: 55.7550, lng: 37.6260, category: "warehouse" },
 ];
 
 export function WorkerMapScreen() {
@@ -32,6 +53,11 @@ export function WorkerMapScreen() {
 
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedShift, setSelectedShift] = useState<typeof mapShifts[0] | null>(null);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedHours, setSelectedHours] = useState("all");
+  const [selectedWorkType, setSelectedWorkType] = useState("Все типы");
+  const [priceFrom, setPriceFrom] = useState("");
+  const [priceTo, setPriceTo] = useState("");
   const navigate = useNavigate();
 
   const getRateColor = (rate: number) => {
@@ -40,9 +66,44 @@ export function WorkerMapScreen() {
     return "#0F172A";
   };
 
-  const filteredShifts = mapShifts.filter(
-    (shift) => selectedCategory === "all" || shift.category === selectedCategory || (selectedCategory === "urgent" && shift.urgent)
-  );
+  const activeFiltersCount = useMemo(() => {
+    let count = 0;
+    if (selectedHours !== "all") count += 1;
+    if (selectedWorkType !== "Все типы") count += 1;
+    if (priceFrom || priceTo) count += 1;
+    return count;
+  }, [selectedHours, selectedWorkType, priceFrom, priceTo]);
+
+  const filteredShifts = mapShifts.filter((shift) => {
+    const matchesCategory =
+      selectedCategory === "all" || shift.category === selectedCategory || (selectedCategory === "urgent" && shift.urgent);
+
+    const matchesWorkType =
+      selectedWorkType === "Все типы" || shift.title.toLowerCase() === selectedWorkType.toLowerCase();
+
+    const minRate = priceFrom ? Number(priceFrom) : null;
+    const maxRate = priceTo ? Number(priceTo) : null;
+
+    const matchesPrice =
+      (minRate === null || shift.rate >= minRate) &&
+      (maxRate === null || shift.rate <= maxRate);
+
+    const matchesHours =
+      selectedHours === "all" ||
+      (selectedHours === "4" && shift.duration <= 4) ||
+      (selectedHours === "8" && shift.duration > 4 && shift.duration <= 8) ||
+      (selectedHours === "12" && shift.duration > 8 && shift.duration <= 12) ||
+      (selectedHours === "12+" && shift.duration > 12);
+
+    return matchesCategory && matchesWorkType && matchesPrice && matchesHours;
+  });
+
+  const resetFilters = () => {
+    setSelectedHours("all");
+    setSelectedWorkType("Все типы");
+    setPriceFrom("");
+    setPriceTo("");
+  };
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -81,16 +142,6 @@ export function WorkerMapScreen() {
         </div>
 
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-white to-transparent">
-          <div className="flex items-center gap-3 mb-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="w-9 h-9 bg-white rounded-full shadow-lg flex items-center justify-center flex-shrink-0"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <h1 className="text-xl">Карта смен</h1>
-          </div>
-
           <div className="flex items-center gap-2 mb-3">
             <div className="flex-1 bg-white rounded-2xl shadow-lg">
               <div className="flex items-center gap-3 px-4 py-3">
@@ -102,8 +153,16 @@ export function WorkerMapScreen() {
                 />
               </div>
             </div>
-            <button className="w-12 h-12 bg-white rounded-2xl shadow-lg flex items-center justify-center">
+            <button
+              onClick={() => setIsFilterOpen(true)}
+              className="relative w-12 h-12 bg-white rounded-2xl shadow-lg flex items-center justify-center"
+            >
               <Filter className="w-5 h-5" />
+              {activeFiltersCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-primary text-primary-foreground rounded-full text-[11px] flex items-center justify-center">
+                  {activeFiltersCount}
+                </span>
+              )}
             </button>
           </div>
 
@@ -159,12 +218,123 @@ export function WorkerMapScreen() {
                 <div>
                   <div className="text-sm text-muted-foreground mb-1">Ставка</div>
                   <div className="text-3xl text-primary">{selectedShift.rate} ₽/час</div>
+                  <div className="text-sm text-muted-foreground mt-1">Смена на {selectedShift.duration} ч</div>
                 </div>
                 <button
                   onClick={() => navigate(`/worker/shift/${selectedShift.id}`)}
                   className="px-8 py-3 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all"
                 >
                   Подробнее
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isFilterOpen && (
+          <div className="absolute inset-0 z-20 flex items-end bg-black/40">
+            <div className="w-full max-h-[85vh] overflow-y-auto rounded-t-[32px] bg-white p-5 shadow-2xl">
+              <div className="mb-5 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <SlidersHorizontal className="h-4 w-4" />
+                    Фильтры
+                  </div>
+                  <h2 className="mt-1 text-2xl">Подберите подходящую смену</h2>
+                </div>
+                <button
+                  onClick={() => setIsFilterOpen(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-muted"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="space-y-6 pb-2">
+                <section>
+                  <div className="mb-3 text-base">Кол-во часов в смене</div>
+                  <div className="flex flex-wrap gap-2">
+                    {hourOptions.map((option) => (
+                      <button
+                        key={option.id}
+                        onClick={() => setSelectedHours(option.id)}
+                        className={`rounded-full px-4 py-2 text-sm transition-all ${
+                          selectedHours === option.id
+                            ? "bg-primary text-primary-foreground shadow-lg"
+                            : "bg-muted text-foreground"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section>
+                  <div className="mb-3 text-base">Тип работы</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {workTypes.map((type) => (
+                      <button
+                        key={type}
+                        onClick={() => setSelectedWorkType(type)}
+                        className={`rounded-2xl border px-4 py-3 text-left text-sm transition-all ${
+                          selectedWorkType === type
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-white text-foreground"
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section>
+                  <div className="mb-3 text-base">Стоимость подработки</div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="rounded-2xl bg-muted px-4 py-3">
+                      <div className="mb-1 text-xs text-muted-foreground">От, ₽/час</div>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        value={priceFrom}
+                        onChange={(event) => setPriceFrom(event.target.value)}
+                        placeholder="Например, 500"
+                        className="w-full bg-transparent text-base outline-none"
+                      />
+                    </label>
+                    <label className="rounded-2xl bg-muted px-4 py-3">
+                      <div className="mb-1 text-xs text-muted-foreground">До, ₽/час</div>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min="0"
+                        value={priceTo}
+                        onChange={(event) => setPriceTo(event.target.value)}
+                        placeholder="Например, 900"
+                        className="w-full bg-transparent text-base outline-none"
+                      />
+                    </label>
+                  </div>
+                </section>
+              </div>
+
+              <div className="sticky bottom-0 mt-6 flex gap-3 bg-white pt-4">
+                <button
+                  onClick={resetFilters}
+                  className="flex-1 rounded-2xl border border-border px-4 py-3 text-sm"
+                >
+                  Сбросить
+                </button>
+                <button
+                  onClick={() => {
+                    setSelectedShift(null);
+                    setIsFilterOpen(false);
+                  }}
+                  className="flex-1 rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground shadow-lg"
+                >
+                  Показать {filteredShifts.length} смен
                 </button>
               </div>
             </div>
