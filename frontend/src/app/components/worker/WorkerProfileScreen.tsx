@@ -195,10 +195,10 @@ export function WorkerProfileScreen() {
               {achievements.map((a) => {
                 const Icon = a.icon;
                 return (
-                  <div
-                    key={a.id}
-                    className="w-[132px] rounded-2xl border border-[#D9DEE8] bg-white p-4 text-left shadow-sm"
-                  >
+                    <div
+                      key={a.id}
+                      className="w-[132px] rounded-2xl bg-slate-100 p-4 text-left"
+                    >
                     <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-2xl ${a.earned ? "bg-[#FF6B00]/12 text-[#FF6B00]" : "bg-slate-200/60 text-slate-400"}`}>
                       <Icon className="h-5 w-5" />
                     </div>
