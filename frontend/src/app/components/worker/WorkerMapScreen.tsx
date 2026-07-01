@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MapPin, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 import { Slider } from "../ui/slider";
+import { YandexMap } from "../shared/YandexMap";
 
 const categories = [
   { id: "all", name: "Все", color: "#FF6B00" },
@@ -40,16 +41,16 @@ const PRICE_MIN = 400;
 const PRICE_MAX = 1000;
 
 const mapShifts = [
-  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, duration: 6, lat: 55.7558, lng: 37.6173, category: "barista" },
-  { id: 2, title: "Официант", company: "Terrace", rate: 600, duration: 8, lat: 55.7520, lng: 37.6156, category: "waiter" },
-  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, duration: 4, lat: 55.7600, lng: 37.6200, category: "warehouse" },
-  { id: 4, title: "Повар", company: "Burger King", rate: 800, duration: 12, lat: 55.7580, lng: 37.6250, category: "urgent", urgent: true },
-  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, duration: 10, lat: 55.7530, lng: 37.6100, category: "warehouse" },
-  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, duration: 7, lat: 55.7540, lng: 37.6180, category: "waiter" },
-  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, duration: 5, lat: 55.7570, lng: 37.6220, category: "events" },
-  { id: 8, title: "Промоутер", company: "Event Agency", rate: 600, duration: 9, lat: 55.7510, lng: 37.6140, category: "events", urgent: true },
-  { id: 9, title: "Бариста", company: "Starbucks", rate: 520, duration: 6, lat: 55.7590, lng: 37.6190, category: "barista" },
-  { id: 10, title: "Грузчик", company: "Ozon", rate: 650, duration: 11, lat: 55.7550, lng: 37.6260, category: "warehouse" },
+  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, duration: 6, lat: 55.7558, lng: 37.6173, category: "barista", address: "ул. Большая Никитская, 12" },
+  { id: 2, title: "Официант", company: "Terrace", rate: 600, duration: 8, lat: 55.752, lng: 37.6156, category: "waiter", address: "Камергерский переулок, 3" },
+  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, duration: 4, lat: 55.76, lng: 37.62, category: "warehouse", address: "ул. Петровка, 20/1" },
+  { id: 4, title: "Повар", company: "Burger King", rate: 800, duration: 12, lat: 55.758, lng: 37.625, category: "urgent", urgent: true, address: "ул. Тверская, 18к1" },
+  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, duration: 10, lat: 55.753, lng: 37.61, category: "warehouse", address: "Газетный переулок, 9с7" },
+  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, duration: 7, lat: 55.754, lng: 37.618, category: "waiter", address: "ул. Малая Бронная, 24с1" },
+  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, duration: 5, lat: 55.757, lng: 37.622, category: "events", address: "Страстной бульвар, 8А" },
+  { id: 8, title: "Промоутер", company: "Event Agency", rate: 600, duration: 9, lat: 55.751, lng: 37.614, category: "events", urgent: true, address: "ул. Охотный Ряд, 2" },
+  { id: 9, title: "Бариста", company: "Starbucks", rate: 520, duration: 6, lat: 55.759, lng: 37.619, category: "barista", address: "Тверской бульвар, 14с5" },
+  { id: 10, title: "Грузчик", company: "Ozon", rate: 650, duration: 11, lat: 55.755, lng: 37.626, category: "warehouse", address: "Настасьинский переулок, 7с2" },
 ];
 
 export function WorkerMapScreen() {
@@ -107,36 +108,13 @@ export function WorkerMapScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="relative flex-1">
         <div className="absolute inset-0 bg-gradient-to-br from-muted to-background">
-          <div className="absolute inset-0" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23CBD5E1' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')" }}></div>
-
-          {filteredShifts.map((shift) => {
-            const yPos = ((shift.lat - 55.75) * 10000 + 50);
-            const xPos = ((shift.lng - 37.61) * 8000 + 50);
-
-            return (
-              <button
-                key={shift.id}
-                onClick={() => setSelectedShift(shift)}
-                className="absolute transform -translate-x-1/2 -translate-y-1/2 transition-all hover:scale-110"
-                style={{
-                  top: `${yPos}%`,
-                  left: `${xPos}%`,
-                }}
-              >
-                <div
-                  className={`w-12 h-12 rounded-full shadow-lg flex items-center justify-center text-white ${
-                    shift.urgent ? "animate-pulse" : ""
-                  }`}
-                  style={{ backgroundColor: getRateColor(shift.rate) }}
-                >
-                  <MapPin className="w-6 h-6" fill="white" />
-                </div>
-                {shift.urgent && (
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full border-2 border-white"></div>
-                )}
-              </button>
-            );
-          })}
+          <YandexMap
+            points={filteredShifts}
+            selectedPointId={selectedShift?.id ?? null}
+            onPointClick={(shift) => setSelectedShift(shift as typeof mapShifts[0])}
+            showUserLocation
+            heightClassName="h-full"
+          />
         </div>
 
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-white to-transparent">
@@ -196,6 +174,7 @@ export function WorkerMapScreen() {
                     <div>
                       <h3 className="text-xl mb-1">{selectedShift.title}</h3>
                       <p className="text-muted-foreground">{selectedShift.company}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{selectedShift.address}</p>
                     </div>
                     <button
                       onClick={() => setSelectedShift(null)}

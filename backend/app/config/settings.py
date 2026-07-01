@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
     project_uuid: str = ""
+    yandex_maps_api_key: str = ""
 
     @property
     def database_url(self) -> str:

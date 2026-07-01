@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, FileText,
-  Shirt, Sparkles, Zap, AlertCircle, ChevronDown, ChevronUp
+  Shirt, Sparkles, Zap, AlertCircle, Crosshair, Link as LinkIcon
 } from "lucide-react";
+import { YandexMap } from "../shared/YandexMap";
+import { apiRequest } from "../../lib/api";
+import { loadYandexMaps, parseYandexMapsLink } from "../../lib/yandexMaps";
 
 const categories = ["Бариста", "Официант", "Повар", "Курьер", "Склад", "Мероприятия"];
 
@@ -98,12 +101,31 @@ export function CreateShiftScreen() {
     title: "", category: "", date: "", startTime: "", endTime: "",
     address: "", spots: 1, rate: "", description: "", requirements: "", dress: "",
   });
+  const [addressSuggestions, setAddressSuggestions] = useState<Array<{ title: string; subtitle: string; lat: number; lng: number }>>([]);
+  const [isSuggestingAddress, setIsSuggestingAddress] = useState(false);
+  const [selectedCoordinates, setSelectedCoordinates] = useState<[number, number] | null>(null);
+  const [mapLink, setMapLink] = useState("");
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   const navigate = useNavigate();
 
   const marketRate = formData.category ? marketRates[formData.category] : null;
   const rateNum = parseInt(formData.rate);
   const rateWarning = marketRate && !isNaN(rateNum) && rateNum < marketRate.min;
+  const previewPoint = useMemo(() => {
+    if (!selectedCoordinates) return [];
+
+    return [{
+      id: "preview",
+      title: formData.title || formData.category || "Новая смена",
+      company: "Ваша компания",
+      rate: Number(formData.rate) || undefined,
+      duration: formData.startTime && formData.endTime ? 8 : undefined,
+      lat: selectedCoordinates[1],
+      lng: selectedCoordinates[0],
+      address: formData.address,
+    }];
+  }, [selectedCoordinates, formData.title, formData.category, formData.rate, formData.address, formData.startTime, formData.endTime]);
 
   const handleQuickFill = () => {
     if (!quickText.trim()) return;
@@ -136,8 +158,77 @@ export function CreateShiftScreen() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  useEffect(() => {
+    if (formData.address.trim().length < 3) {
+      setAddressSuggestions([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const timer = window.setTimeout(async () => {
+      try {
+        setIsSuggestingAddress(true);
+        setLocationError(null);
+        const ymaps3 = await loadYandexMaps();
+        const { YMapGeocoder } = await ymaps3.import("@yandex/ymaps3-geocoder");
+        const geocoder = new YMapGeocoder();
+        const result = await geocoder.suggest({
+          text: `Москва, ${formData.address}`,
+          types: ["geo"],
+        });
+
+        if (cancelled) return;
+
+        const suggestions = (result?.items ?? []).slice(0, 5).map((item: any) => ({
+          title: item.title?.text ?? item.displayName ?? item.name ?? "Адрес",
+          subtitle: item.subtitle?.text ?? item.description ?? "",
+          lat: item.geometry?.coordinates?.[1] ?? item.coordinates?.[1] ?? 55.7558,
+          lng: item.geometry?.coordinates?.[0] ?? item.coordinates?.[0] ?? 37.6176,
+        }));
+
+        setAddressSuggestions(suggestions);
+      } catch {
+        if (!cancelled) {
+          setLocationError("Не удалось загрузить подсказки адреса");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSuggestingAddress(false);
+        }
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [formData.address]);
+
+  const applySuggestion = (suggestion: { title: string; subtitle: string; lat: number; lng: number }) => {
+    updateField("address", [suggestion.title, suggestion.subtitle].filter(Boolean).join(", "));
+    setSelectedCoordinates([suggestion.lng, suggestion.lat]);
+    setAddressSuggestions([]);
+    setLocationError(null);
+  };
+
+  const applyMapLink = () => {
+    const parsed = parseYandexMapsLink(mapLink);
+    if (!parsed) {
+      setLocationError("Ссылка Яндекс Карт не распознана");
+      return;
+    }
+
+    setSelectedCoordinates([parsed.lng, parsed.lat]);
+    setLocationError(null);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedCoordinates) {
+      setLocationError("Укажите точную точку смены на карте");
+      return;
+    }
     navigate("/employer/manage-shifts");
   };
 
@@ -357,11 +448,89 @@ export function CreateShiftScreen() {
                 <input
                   type="text"
                   value={formData.address}
-                  onChange={(e) => updateField("address", e.target.value)}
+                  onChange={(e) => {
+                    updateField("address", e.target.value);
+                    setLocationError(null);
+                  }}
                   placeholder="ул. Тверская, 12"
                   className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                   required
                 />
+
+                {(isSuggestingAddress || addressSuggestions.length > 0) && (
+                  <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                    {isSuggestingAddress && (
+                      <div className="px-4 py-3 text-sm text-muted-foreground">Ищем адреса…</div>
+                    )}
+                    {addressSuggestions.map((suggestion, index) => (
+                      <button
+                        key={`${suggestion.title}-${index}`}
+                        type="button"
+                        onClick={() => applySuggestion(suggestion)}
+                        className="block w-full border-b border-border px-4 py-3 text-left last:border-b-0 hover:bg-muted/50"
+                      >
+                        <div className="text-sm">{suggestion.title}</div>
+                        {suggestion.subtitle && (
+                          <div className="mt-1 text-xs text-muted-foreground">{suggestion.subtitle}</div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-4 rounded-2xl border border-dashed border-border bg-muted/40 p-4">
+                  <div className="flex items-center gap-2 text-sm">
+                    <LinkIcon className="h-4 w-4 text-primary" />
+                    Можно вставить ссылку на Яндекс Карты
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <input
+                      type="url"
+                      value={mapLink}
+                      onChange={(e) => setMapLink(e.target.value)}
+                      placeholder="https://yandex.ru/maps/..."
+                      className="h-12 flex-1 rounded-2xl border-2 border-border bg-white px-4 focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={applyMapLink}
+                      className="rounded-2xl bg-white px-4 text-sm shadow-sm"
+                    >
+                      Применить
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-3xl bg-slate-50 p-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Crosshair className="h-4 w-4 text-primary" />
+                        Точная точка смены
+                      </div>
+                      <p className="mt-1 text-sm">Нажмите на карту, чтобы поставить пин максимально точно — вплоть до дома или входа.</p>
+                    </div>
+                    {selectedCoordinates && (
+                      <div className="rounded-full bg-white px-3 py-2 text-xs shadow-sm">
+                        {selectedCoordinates[1].toFixed(5)}, {selectedCoordinates[0].toFixed(5)}
+                      </div>
+                    )}
+                  </div>
+
+                  <YandexMap
+                    points={previewPoint}
+                    selectedPointId="preview"
+                    center={selectedCoordinates ?? [37.6176, 55.7558]}
+                    zoom={selectedCoordinates ? 16 : 12}
+                    editablePin={selectedCoordinates}
+                    onEditablePinChange={setSelectedCoordinates}
+                    heightClassName="h-[280px]"
+                  />
+                </div>
+
+                {locationError && (
+                  <p className="mt-3 text-sm text-destructive">{locationError}</p>
+                )}
               </div>
 
               {/* Rate with market hint */}
