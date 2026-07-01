@@ -149,9 +149,6 @@ export function WorkerHomeScreen() {
                   className="w-full bg-gradient-to-br from-red-500 to-red-700 rounded-2xl p-5 text-white shadow-lg hover:shadow-xl transition-all text-left"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white flex-shrink-0">
-                      <shift.icon className="w-6 h-6" strokeWidth={2} />
-                    </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <h4>{shift.title}</h4>
@@ -164,7 +161,7 @@ export function WorkerHomeScreen() {
                     <span className="text-sm text-white/80">{shift.time}</span>
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-white/80">{shift.spots} мест</span>
-                      <span className="text-2xl text-black">{shift.rate} ₽/час</span>
+                      <span className="text-2xl">{shift.rate} ₽/час</span>
                     </div>
                   </div>
                 </button>
@@ -186,9 +183,6 @@ export function WorkerHomeScreen() {
                   className="w-full bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-xl bg-slate-900/10 flex items-center justify-center text-slate-700 flex-shrink-0">
-                      <shift.icon className="w-6 h-6" strokeWidth={2} />
-                    </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
                         <h4>{shift.title}</h4>
@@ -202,7 +196,7 @@ export function WorkerHomeScreen() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{shift.time}</span>
-                    <span className="text-2xl text-black">{shift.rate} ₽/час</span>
+                    <span className="text-2xl text-primary">{shift.rate} ₽/час</span>
                   </div>
                 </button>
               ))}
