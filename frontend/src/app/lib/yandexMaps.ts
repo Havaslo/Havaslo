@@ -49,6 +49,13 @@ export async function loadYandexMaps() {
       }
 
       await window.ymaps3.ready;
+
+      try {
+        await window.ymaps3.import?.("@yandex/ymaps3-default-ui-theme");
+      } catch {
+        // Optional package; map can work without it.
+      }
+
       return window.ymaps3;
     })();
   }

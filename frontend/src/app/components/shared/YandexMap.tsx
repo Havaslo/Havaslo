@@ -46,6 +46,7 @@ export function YandexMap({
   const editMarkerRef = useRef<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [debugMessage, setDebugMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -56,7 +57,14 @@ export function YandexMap({
       try {
         setError(null);
         const ymaps3 = await loadYandexMaps();
-        const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker } = ymaps3;
+        const { YMap, YMapMarker } = ymaps3;
+
+        const YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer;
+        const YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer;
+
+        if (!YMap || !YMapMarker || !YMapDefaultSchemeLayer || !YMapDefaultFeaturesLayer) {
+          throw new Error("Yandex Maps modules are not available");
+        }
 
         if (!mounted || !containerRef.current) return;
 
@@ -87,6 +95,8 @@ export function YandexMap({
         mapRef.current = { map, YMapMarker };
         setIsLoading(false);
       } catch (err) {
+        const message = err instanceof Error ? err.message : "Unknown map error";
+        setDebugMessage(message);
         setError("Не удалось загрузить карту");
         setIsLoading(false);
       }
@@ -223,6 +233,9 @@ export function YandexMap({
           <div>
             <p className="text-sm text-destructive">{error}</p>
             <p className="mt-2 text-xs text-muted-foreground">Проверьте подключение ключа Яндекс Карт</p>
+            {debugMessage && (
+              <p className="mt-2 text-[11px] text-muted-foreground">{debugMessage}</p>
+            )}
           </div>
         </div>
       )}
