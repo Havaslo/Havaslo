@@ -74,7 +74,7 @@ export function WorkerHomeScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-3">
             <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Flame className="w-4 h-4 text-white" />
@@ -82,19 +82,21 @@ export function WorkerHomeScreen() {
               </div>
               <div className="text-2xl text-white">7 дней</div>
             </div>
-            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Trophy className="w-4 h-4 text-white" />
-                <span className="text-white/80 text-sm">#в топе</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Trophy className="w-4 h-4 text-white" />
+                  <span className="text-white/80 text-sm">#в топе</span>
+                </div>
+                <div className="text-2xl text-white">#4</div>
               </div>
-              <div className="text-2xl text-white">#4</div>
-            </div>
-            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Zap className="w-4 h-4 text-white" />
-                <span className="text-white/80 text-sm">Уровень</span>
+              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Zap className="w-4 h-4 text-white" />
+                  <span className="text-white/80 text-sm">Уровень</span>
+                </div>
+                <div className="text-2xl text-white">Эксперт</div>
               </div>
-              <div className="text-2xl text-white">Эксперт</div>
             </div>
           </div>
         </div>
