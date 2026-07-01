@@ -89,40 +89,46 @@ export function WorkerHomeScreen() {
               </button>
             </div>
 
-            <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+            <div className="space-y-3">
               {nearbyShifts.map((shift) => (
                 <button
                   key={shift.id}
                   onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="flex-shrink-0 w-72 bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
+                  className="w-full bg-white rounded-3xl p-6 shadow-lg hover:shadow-xl transition-all text-left"
                 >
-                  <>
-                  <div className="flex items-start mb-3">
-                    <div className="flex-1 min-w-0">
-                      <h4 className="mb-0.5 text-[1.05rem] text-orange-500">{shift.title}</h4>
-                      <p className="text-sm text-muted-foreground">{shift.company}</p>
+                  <div className="flex items-start mb-4">
+                    <div className="flex-1">
+                      <div className="flex items-start justify-between mb-2 gap-3">
+                        <div>
+                          <h4 className="text-xl mb-1">{shift.title}</h4>
+                          <p className="text-muted-foreground">{shift.company}</p>
+                        </div>
+                        <span className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-sm whitespace-nowrap">
+                          ✓ {shift.reliability}%
+                        </span>
+                      </div>
                       <div className="flex items-center gap-1 mt-1">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs text-muted-foreground">{shift.rating}</span>
-                        <span className="text-xs text-muted-foreground mx-1">·</span>
-                        <span className="text-xs text-green-600">✓ {shift.reliability}% надёжность</span>
+                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        <span className="text-sm text-muted-foreground">{shift.rating}</span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-                    <span className="flex items-center gap-1">
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-muted-foreground">
                       <MapPin className="w-4 h-4" />
-                      {shift.distance}
-                    </span>
-                    <span className="flex items-center gap-1">
+                      <span>{shift.distance}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-muted-foreground">
                       <Clock className="w-4 h-4" />
-                      {shift.time}
-                    </span>
+                      <span>{shift.time}</span>
+                    </div>
                   </div>
-                  <div className="pt-3 border-t border-border">
-                    <span className="text-2xl text-black">{shift.rate} ₽/час</span>
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="text-2xl text-primary">{shift.rate} ₽/час</div>
+                    <div className="px-6 py-2 bg-primary text-primary-foreground rounded-xl">
+                      Открыть детали
+                    </div>
                   </div>
-                  </>
                 </button>
               ))}
             </div>
@@ -146,22 +152,35 @@ export function WorkerHomeScreen() {
                 <button
                   key={shift.id}
                   onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="w-full bg-gradient-to-br from-red-500 to-red-700 rounded-2xl p-5 text-white shadow-lg hover:shadow-xl transition-all text-left"
+                  className="w-full bg-white rounded-3xl p-6 shadow-lg hover:shadow-xl transition-all text-left"
                 >
-                  <div className="flex items-center gap-3 mb-3">
+                  <div className="flex items-start mb-4">
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4>{shift.title}</h4>
-                        <span className="px-2 py-0.5 bg-white/30 rounded-full text-xs">🔥 СРОЧНО</span>
+                      <div className="flex items-start justify-between mb-2 gap-3">
+                        <div>
+                          <h4 className="text-xl mb-1">{shift.title}</h4>
+                          <p className="text-muted-foreground">{shift.company}</p>
+                        </div>
+                        <span className="px-3 py-1 bg-red-50 text-red-600 rounded-full text-sm whitespace-nowrap">
+                          Срочно
+                        </span>
                       </div>
-                      <p className="text-sm text-white/80">{shift.company}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-white/80">{shift.time}</span>
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm text-white/80">{shift.spots} мест</span>
-                      <span className="text-2xl">{shift.rate} ₽/час</span>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Clock className="w-4 h-4" />
+                      <span>{shift.time}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Users className="w-4 h-4" />
+                      <span>{shift.spots} мест</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="text-2xl text-primary">{shift.rate} ₽/час</div>
+                    <div className="px-6 py-2 bg-primary text-primary-foreground rounded-xl">
+                      Открыть детали
                     </div>
                   </div>
                 </button>
@@ -180,23 +199,33 @@ export function WorkerHomeScreen() {
                 <button
                   key={shift.id}
                   onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="w-full bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
+                  className="w-full bg-white rounded-3xl p-6 shadow-lg hover:shadow-xl transition-all text-left"
                 >
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-start mb-4">
                     <div className="flex-1">
-                      <div className="flex items-center justify-between mb-1">
-                        <h4>{shift.title}</h4>
+                      <div className="flex items-start justify-between mb-2 gap-3">
+                        <div>
+                          <h4 className="text-xl mb-1">{shift.title}</h4>
+                          <p className="text-muted-foreground">{shift.company}</p>
+                        </div>
                         <div className="flex items-center gap-1">
                           <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                           <span className="text-sm">{shift.rating}</span>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">{shift.company}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">{shift.time}</span>
-                    <span className="text-2xl text-primary">{shift.rate} ₽/час</span>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Clock className="w-4 h-4" />
+                      <span>{shift.time}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="text-2xl text-primary">{shift.rate} ₽/час</div>
+                    <div className="px-6 py-2 bg-primary text-primary-foreground rounded-xl">
+                      Открыть детали
+                    </div>
                   </div>
                 </button>
               ))}
