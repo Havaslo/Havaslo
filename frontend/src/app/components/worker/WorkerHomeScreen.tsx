@@ -45,38 +45,13 @@ export function WorkerHomeScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-3xl">
-          <div className="mb-4 flex items-center gap-3">
+          <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-3xl">
+            <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-[9999px] bg-white/20 backdrop-blur-sm flex items-center justify-center text-white text-2xl shadow-sm overflow-hidden flex-shrink-0">
               М
             </div>
             <h2 className="text-2xl text-white mb-1">Добрый день, Максим 👋</h2>
           </div>
-
-          <div className="grid grid-cols-3 gap-3 mb-3">
-            <div className="flex-1 bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Star className="w-4 h-4 text-white fill-white" />
-                <span className="text-white/80 text-sm">Рейтинг</span>
-              </div>
-              <div className="text-2xl text-white">4.8</div>
-            </div>
-            <div className="flex-1 bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Briefcase className="w-4 h-4 text-white" />
-                <span className="text-white/80 text-sm">Смены</span>
-              </div>
-              <div className="text-2xl text-white">147</div>
-            </div>
-            <div className="flex-1 bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-white text-sm">⭐</span>
-                <span className="text-white/80 text-sm">Баллы</span>
-              </div>
-              <div className="text-2xl text-white">128</div>
-            </div>
-          </div>
-
         </div>
 
         <div className="px-6 pt-6 pb-24">

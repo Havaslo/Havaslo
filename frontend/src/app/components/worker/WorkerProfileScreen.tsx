@@ -56,7 +56,7 @@ export function WorkerProfileScreen() {
             <div className="flex-1 text-white pt-2">
               <h1 className="text-2xl mb-1">Максим Иванов</h1>
               <p className="text-white/80 mb-1 text-sm">Москва · Патриаршие</p>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-3">
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 fill-white" />
                   <span>4.8</span>
@@ -65,6 +65,29 @@ export function WorkerProfileScreen() {
                 <span>147 смен</span>
                 <span className="text-white/60">·</span>
                 <span className="flex items-center gap-1">🔥 7 дней</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3 mb-3">
+                <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Star className="w-4 h-4 text-white fill-white" />
+                    <span className="text-white/80 text-sm">Рейтинг</span>
+                  </div>
+                  <div className="text-2xl text-white">4.8</div>
+                </div>
+                <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <BriefcaseIcon className="w-4 h-4 text-white" />
+                    <span className="text-white/80 text-sm">Смены</span>
+                  </div>
+                  <div className="text-2xl text-white">147</div>
+                </div>
+                <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Award className="w-4 h-4 text-white" />
+                    <span className="text-white/80 text-sm">Баллы</span>
+                  </div>
+                  <div className="text-2xl text-white">128</div>
+                </div>
               </div>
               {/* Level badge */}
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm">
