@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Trophy, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell, Pizza, ShoppingBag, Utensils, Users } from "lucide-react";
+import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Trophy, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const nearbyShifts = [
@@ -84,10 +84,10 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
 }
 
 const topEmployers = [
-  { name: "Starbucks", rating: 4.9, shifts: 247, icon: Coffee, favorite: true },
-  { name: "Додо Пицца", rating: 4.8, shifts: 189, icon: Pizza, favorite: false },
-  { name: "Яндекс Лавка", rating: 4.7, shifts: 156, icon: ShoppingBag, favorite: true },
-  { name: "Burger King", rating: 4.7, shifts: 134, icon: Utensils, favorite: false },
+  { name: "Starbucks", rating: 4.9, shifts: 247, logo: "/employer-logos/logo-1.webp", favorite: true },
+  { name: "Додо Пицца", rating: 4.8, shifts: 189, logo: "/employer-logos/logo-2.webp", favorite: false },
+  { name: "Яндекс Лавка", rating: 4.7, shifts: 156, logo: "/employer-logos/logo-3.webp", favorite: true },
+  { name: "Burger King", rating: 4.7, shifts: 134, logo: "/employer-logos/logo-4.webp", favorite: false },
 ];
 
 export function WorkerHomeScreen() {
@@ -215,8 +215,8 @@ export function WorkerHomeScreen() {
                   >
                     <Heart className={`w-5 h-5 transition-colors ${favorites.has(employer.name) ? "text-red-500 fill-red-500" : "text-muted-foreground"}`} />
                   </button>
-                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF6B00]/12 text-[#FF6B00]">
-                    <employer.icon className="h-7 w-7" strokeWidth={2} />
+                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+                    <img src={employer.logo} alt={employer.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="text-sm mb-1 text-center">{employer.name}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mb-1 text-center">
