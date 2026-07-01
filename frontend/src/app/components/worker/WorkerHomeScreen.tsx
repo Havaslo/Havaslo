@@ -45,7 +45,7 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
         urgent
           ? {
               backgroundImage:
-                "linear-gradient(to bottom right, rgba(239, 68, 68, 0.34), rgba(239, 68, 68, 0.12))",
+                "linear-gradient(to bottom right, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.06))",
             }
           : undefined
       }
