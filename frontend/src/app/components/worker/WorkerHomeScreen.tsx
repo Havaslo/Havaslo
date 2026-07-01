@@ -39,7 +39,9 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
     <button
       onClick={onClick}
       className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border ${
-        urgent ? "bg-red-50/40 border-red-200" : "bg-background border-border/60"
+        urgent
+          ? "bg-[linear-gradient(to_bottom_right,rgba(255,255,255,1),rgba(255,255,255,1)),linear-gradient(to_bottom_right,rgba(239,68,68,0.16),rgba(239,68,68,0.04))] border-red-200"
+          : "bg-white border-border/60"
       }`}
     >
       <div className="mb-4">
@@ -139,7 +141,7 @@ export function WorkerHomeScreen() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl">Смены рядом</h3>
-              <button onClick={() => navigate("/worker/map")} className="text-primary flex items-center gap-1 text-sm">
+              <button onClick={() => navigate("/worker/map")} className="flex items-center gap-1 rounded-full border border-[#FF6B00] bg-white px-3 py-1.5 text-sm text-[#FF6B00]">
                 <span>Карта</span>
                 <MapPin className="w-4 h-4" />
               </button>
