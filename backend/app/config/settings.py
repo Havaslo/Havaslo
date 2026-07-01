@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     project_uuid: str = ""
     yandex_maps_api_key: str = ""
+    yandex_maps_api_key_new: str = ""
+
+    @property
+    def active_yandex_maps_api_key(self) -> str:
+        return self.yandex_maps_api_key_new or self.yandex_maps_api_key
 
     @property
     def database_url(self) -> str:
