@@ -46,23 +46,11 @@ export function WorkerHomeScreen() {
       <div className="flex-1 overflow-y-auto">
         {/* Hero */}
         <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-3xl">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h2 className="text-2xl text-white mb-1">Добрый день, Максим 👋</h2>
-              <div className="flex items-center gap-2 text-white/80 text-sm">
-                <Flame className="w-4 h-4" />
-                <span>Серия 7 дней · </span>
-                <Trophy className="w-4 h-4" />
-                <span>#4 в топе недели</span>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-white/80 text-xs mb-1">Уровень</div>
-              <div className="text-white text-lg">🏆 Эксперт</div>
-            </div>
+          <div className="mb-4">
+            <h2 className="text-2xl text-white mb-1">Добрый день, Максим 👋</h2>
           </div>
 
-          <div className="flex gap-3">
+          <div className="grid grid-cols-3 gap-3 mb-3">
             <div className="flex-1 bg-white/20 backdrop-blur-sm rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Star className="w-4 h-4 text-white fill-white" />
@@ -83,6 +71,30 @@ export function WorkerHomeScreen() {
                 <span className="text-white/80 text-sm">Баллы</span>
               </div>
               <div className="text-2xl text-white">128</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Flame className="w-4 h-4 text-white" />
+                <span className="text-white/80 text-sm">Серия</span>
+              </div>
+              <div className="text-2xl text-white">7 дней</div>
+            </div>
+            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Trophy className="w-4 h-4 text-white" />
+                <span className="text-white/80 text-sm">#в топе</span>
+              </div>
+              <div className="text-2xl text-white">#4</div>
+            </div>
+            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="w-4 h-4 text-white" />
+                <span className="text-white/80 text-sm">Уровень</span>
+              </div>
+              <div className="text-2xl text-white">Эксперт</div>
             </div>
           </div>
         </div>
