@@ -38,7 +38,13 @@ export function ShiftDetailScreen() {
       "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
       "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80",
     ],
+    coordinates: {
+      lat: 55.7617,
+      lon: 37.6095,
+    },
   };
+
+  const yandexMapUrl = `https://yandex.ru/map-widget/v1/?ll=${shift.coordinates.lon}%2C${shift.coordinates.lat}&mode=search&ol=geo&ouri=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DCgg1NjY3MDM1MhJN0KDQvtGB0YHQuNGPLCDQnNC-0YHQutCy0LAsINCi0LLQtdGA0YHQutCw0Y8g0YPQu9C40YbQsCwgMTIiCg3sHkJCFW4rX0I%2C&z=16`;
 
   const handleApply = () => {
     setShowConfirmModal(true);
@@ -155,17 +161,19 @@ export function ShiftDetailScreen() {
           </div>
           <p className="text-muted-foreground mb-4">{shift.address}</p>
 
-          <div className="h-48 bg-muted rounded-2xl relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#FF6B00]/10 to-[#0F172A]/10"></div>
-            <div className="absolute inset-0 flex items-center justify-center text-6xl">
-              🗺️
-            </div>
-            <div className="absolute bottom-4 left-4 right-4">
-              <div className="bg-white rounded-xl p-3 shadow-lg">
-                <div className="text-sm text-muted-foreground mb-1">Расстояние от вас</div>
-                <div className="font-medium">0.5 км • ~6 минут пешком</div>
-              </div>
-            </div>
+          <div className="overflow-hidden rounded-2xl border border-border bg-muted/40">
+            <iframe
+              title="Локация вакансии на Яндекс Картах"
+              src={yandexMapUrl}
+              className="h-56 w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+
+          <div className="mt-4 rounded-2xl bg-muted px-4 py-3 text-foreground">
+            <div className="text-sm text-muted-foreground mb-1">Расстояние от вас</div>
+            <div className="font-medium">0.5 км • ~6 минут пешком</div>
           </div>
         </div>
 
