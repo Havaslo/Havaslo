@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Flame, TrendingUp, MapPin, Clock, Briefcase, Heart, Trophy, Zap } from "lucide-react";
+import { Star, Flame, TrendingUp, MapPin, Clock, Briefcase, Heart, Trophy, Zap, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const nearbyShifts = [
-  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, distance: "0.5 км", time: "10:00-18:00", logo: "☕", rating: 4.9, reliability: 96 },
-  { id: 2, title: "Официант", company: "Terrace", rate: 600, distance: "1.2 км", time: "12:00-22:00", logo: "🍽️", rating: 4.7, reliability: 91 },
-  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, distance: "0.8 км", time: "09:00-18:00", logo: "📦", rating: 4.5, reliability: 88 },
+  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, distance: "0.5 км", time: "10:00-18:00", icon: Coffee, rating: 4.9, reliability: 96 },
+  { id: 2, title: "Официант", company: "Terrace", rate: 600, distance: "1.2 км", time: "12:00-22:00", icon: UtensilsCrossed, rating: 4.7, reliability: 91 },
+  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, distance: "0.8 км", time: "09:00-18:00", icon: Package, rating: 4.5, reliability: 88 },
 ];
 
 const urgentShifts = [
-  { id: 4, title: "Повар", company: "Burger King", rate: 800, time: "Сегодня 14:00", spots: 2, logo: "🍔" },
-  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, time: "Завтра 08:00", spots: 5, logo: "📦" },
+  { id: 4, title: "Повар", company: "Burger King", rate: 800, time: "Сегодня 14:00", spots: 2, icon: CookingPot },
+  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, time: "Завтра 08:00", spots: 5, icon: Package },
 ];
 
 const recommendedShifts = [
-  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, time: "18:00-02:00", rating: 4.9, logo: "🍸" },
-  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, time: "14:00-22:00", rating: 4.7, logo: "💪" },
+  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, time: "18:00-02:00", rating: 4.9, icon: Martini },
+  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, time: "14:00-22:00", rating: 4.7, icon: Dumbbell },
 ];
 
 const topEmployers = [
@@ -147,9 +147,10 @@ export function WorkerHomeScreen() {
                   onClick={() => navigate(`/worker/shift/${shift.id}`)}
                   className="flex-shrink-0 w-72 bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
                 >
+                  <>
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF6B00] to-[#FF8533] flex items-center justify-center text-2xl flex-shrink-0">
-                      {shift.logo}
+                    <div className="w-12 h-12 rounded-xl bg-[#FF6B00]/12 flex items-center justify-center text-[#FF6B00] flex-shrink-0">
+                      <shift.icon className="w-6 h-6" strokeWidth={2} />
                     </div>
                     <div className="flex-1">
                       <h4 className="mb-0.5">{shift.title}</h4>
@@ -175,6 +176,7 @@ export function WorkerHomeScreen() {
                   <div className="pt-3 border-t border-border">
                     <span className="text-2xl text-primary">{shift.rate} ₽/час</span>
                   </div>
+                  </>
                 </button>
               ))}
             </div>
@@ -194,8 +196,8 @@ export function WorkerHomeScreen() {
                   className="w-full bg-gradient-to-br from-red-500 to-red-700 rounded-2xl p-5 text-white shadow-lg hover:shadow-xl transition-all text-left"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl flex-shrink-0">
-                      {shift.logo}
+                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white flex-shrink-0">
+                      <shift.icon className="w-6 h-6" strokeWidth={2} />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
@@ -231,8 +233,8 @@ export function WorkerHomeScreen() {
                   className="w-full bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#334155] flex items-center justify-center text-2xl flex-shrink-0">
-                      {shift.logo}
+                    <div className="w-12 h-12 rounded-xl bg-slate-900/10 flex items-center justify-center text-slate-700 flex-shrink-0">
+                      <shift.icon className="w-6 h-6" strokeWidth={2} />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
