@@ -74,34 +74,35 @@ export function WorkerHomeScreen() {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Flame className="w-4 h-4 text-white" />
-                <span className="text-white/80 text-sm">Серия</span>
-              </div>
-              <div className="text-2xl text-white">7 дней</div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <Trophy className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">#в топе</span>
-                </div>
-                <div className="text-2xl text-white">#4</div>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
-                <div className="flex items-center gap-2 mb-1">
-                  <Zap className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">Уровень</span>
-                </div>
-                <div className="text-2xl text-white">Эксперт</div>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="px-6 pt-6 pb-24">
+          <div className="space-y-3 mb-8 -mt-2">
+            <div className="bg-[#F0F0F0] rounded-2xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Flame className="w-4 h-4 text-foreground" />
+                <span className="text-muted-foreground text-sm">Серия</span>
+              </div>
+              <div className="text-2xl text-foreground">7 дней</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#F0F0F0] rounded-2xl p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Trophy className="w-4 h-4 text-foreground" />
+                  <span className="text-muted-foreground text-sm">#в топе</span>
+                </div>
+                <div className="text-2xl text-foreground">#4</div>
+              </div>
+              <div className="bg-[#F0F0F0] rounded-2xl p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Zap className="w-4 h-4 text-foreground" />
+                  <span className="text-muted-foreground text-sm">Уровень</span>
+                </div>
+                <div className="text-2xl text-foreground">Эксперт</div>
+              </div>
+            </div>
+          </div>
+
           {/* Quick actions */}
           <div className="grid grid-cols-2 gap-3 mb-8">
             <button
