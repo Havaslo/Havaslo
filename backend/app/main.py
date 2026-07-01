@@ -13,6 +13,26 @@ from app.db.connection import db
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DIST_DIR = ROOT_DIR / "frontend" / "dist"
 ASSETS_DIR = DIST_DIR / "assets"
+SPA_INDEX_PATH = DIST_DIR / "index.html"
+
+SPA_PREVIEW_ROUTES = [
+    "/",
+    "/role-selection",
+    "/auth",
+    "/worker/home",
+    "/worker/map",
+    "/worker/catalog",
+    "/worker/my-shifts",
+    "/worker/profile",
+    "/worker/gamification",
+    "/worker/notifications",
+    "/employer/dashboard",
+    "/employer/create-shift",
+    "/employer/manage-shifts",
+    "/employer/analytics",
+    "/employer/profile",
+    "/admin",
+]
 
 
 @asynccontextmanager
@@ -26,6 +46,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(health_router, prefix="/api")
+
+
+def serve_spa_index() -> FileResponse:
+    if SPA_INDEX_PATH.exists():
+        return FileResponse(SPA_INDEX_PATH)
+    raise HTTPException(status_code=404, detail="React app is not built yet. Run npm run build.")
 
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
@@ -42,6 +68,15 @@ async def demo():
     }
 
 
+for route_path in SPA_PREVIEW_ROUTES:
+    app.add_api_route(
+        route_path,
+        lambda: serve_spa_index(),
+        methods=["GET"],
+        include_in_schema=False,
+    )
+
+
 @app.get("/{full_path:path}", include_in_schema=False)
 async def spa_fallback(full_path: str):
     requested_path = DIST_DIR / full_path
@@ -52,10 +87,4 @@ async def spa_fallback(full_path: str):
     if full_path.startswith(("assets/", "static/")):
         raise HTTPException(status_code=404, detail="Static asset not found")
 
-    index_path = DIST_DIR / "index.html"
-    if index_path.exists():
-        return FileResponse(index_path)
-    return {
-        "status": "ok",
-        "detail": "React app is not built yet. Run npm run build.",
-    }
+    return serve_spa_index()
