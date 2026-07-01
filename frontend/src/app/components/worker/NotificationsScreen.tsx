@@ -9,8 +9,6 @@ const notifications = [
     title: "Новая смена поблизости",
     description: "Бариста в Coffee Lab, 0.5 км от вас",
     time: "5 минут назад",
-    icon: "☕",
-    color: "from-[#FF6B00] to-[#FF8533]",
     unread: true,
     shiftId: 1,
   },
@@ -20,8 +18,6 @@ const notifications = [
     title: "Срочная смена!",
     description: "Повар в Burger King на сегодня, 800 ₽/час",
     time: "15 минут назад",
-    icon: "🔥",
-    color: "from-[#EF4444] to-[#DC2626]",
     unread: true,
     shiftId: 4,
   },
@@ -31,8 +27,6 @@ const notifications = [
     title: "Подтвердите выход на смену",
     description: "Бариста в Coffee Lab завтра в 10:00",
     time: "1 час назад",
-    icon: "✓",
-    color: "from-[#22C55E] to-[#16A34A]",
     unread: true,
   },
   {
@@ -41,8 +35,6 @@ const notifications = [
     title: "Новый отзыв",
     description: "Coffee Lab оценил вас на 5 звезд",
     time: "2 часа назад",
-    icon: "⭐",
-    color: "from-[#F59E0B] to-[#D97706]",
     unread: false,
   },
   {
@@ -51,8 +43,6 @@ const notifications = [
     title: "Новое достижение разблокировано!",
     description: "Вы получили значок 'Пунктуальный'",
     time: "5 часов назад",
-    icon: "🏆",
-    color: "from-[#8B5CF6] to-[#6D28D9]",
     unread: false,
   },
   {
@@ -61,8 +51,6 @@ const notifications = [
     title: "Обновление профиля",
     description: "Пожалуйста, подтвердите медкнижку",
     time: "Вчера",
-    icon: "ℹ️",
-    color: "from-[#0F172A] to-[#334155]",
     unread: false,
   },
 ];
@@ -113,19 +101,25 @@ export function NotificationsScreen() {
           <button
             key={notification.id}
             onClick={() => handleNotificationClick(notification)}
-            className={`w-full text-left rounded-2xl p-4 shadow-md hover:shadow-lg transition-all ${
-              notification.unread ? "bg-white border-2 border-primary" : "bg-white"
+            className={`w-full text-left rounded-2xl border p-4 transition-all ${
+              notification.unread ? "border-[#D7DCE3] bg-white" : "border-[#D7DCE3] bg-white"
             }`}
           >
             <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${notification.color} flex items-center justify-center text-2xl flex-shrink-0`}>
-                {notification.icon}
-              </div>
               <div className="flex-1">
                 <div className="flex items-start justify-between mb-1">
-                  <h3 className="font-medium pr-2">{notification.title}</h3>
+                  <div className="pr-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-medium">{notification.title}</h3>
+                      {notification.type === "urgent" && (
+                        <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-medium text-[#DC2626]">
+                          Срочно
+                        </span>
+                      )}
+                    </div>
+                  </div>
                   {notification.unread && (
-                    <div className="w-2 h-2 bg-primary rounded-full mt-1.5 flex-shrink-0"></div>
+                    <div className="w-2 h-2 bg-[#DC2626] rounded-full mt-1.5 flex-shrink-0"></div>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground mb-2">{notification.description}</p>
