@@ -89,12 +89,12 @@ export function WorkerHomeScreen() {
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
               {nearbyShifts.map((shift) => (
                 <button
                   key={shift.id}
                   onClick={() => navigate(`/worker/shift/${shift.id}`)}
-                  className="w-full bg-white rounded-3xl p-6 shadow-lg hover:shadow-xl transition-all text-left"
+                  className="flex-shrink-0 w-[88%] bg-background border border-border/60 rounded-3xl p-5 transition-all text-left"
                 >
                   <div className="flex items-start mb-4">
                     <div className="flex-1">
@@ -123,10 +123,10 @@ export function WorkerHomeScreen() {
                       <span>{shift.time}</span>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between pt-4 border-t border-border">
-                    <div className="text-2xl text-primary">{shift.rate} ₽/час</div>
-                    <div className="px-6 py-2 bg-primary text-primary-foreground rounded-xl">
-                      Открыть детали
+                  <div className="pt-4 border-t border-border">
+                    <div className="text-2xl text-primary mb-4">{shift.rate} ₽/час</div>
+                    <div className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl text-center">
+                      Подробнее
                     </div>
                   </div>
                 </button>
