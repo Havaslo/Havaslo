@@ -99,7 +99,7 @@ export function ShiftDetailScreen() {
         <div className="px-6 py-6 bg-white">
           <h2 className="text-2xl mb-4">{shift.title}</h2>
 
-          <div className="grid grid-cols-2 gap-4 mb-6">
+          <div className="grid grid-cols-2 gap-4 mb-4">
             <div className="p-4 bg-muted rounded-2xl">
               <div className="flex items-center gap-2 mb-2 text-muted-foreground">
                 <Clock className="w-5 h-5" />
@@ -119,7 +119,7 @@ export function ShiftDetailScreen() {
             </div>
           </div>
 
-          <div className="p-4 bg-muted rounded-2xl mb-4 text-foreground">
+          <div className="p-4 bg-muted rounded-2xl mb-6 text-foreground">
             <div className="text-sm mb-1 text-muted-foreground">Ставка</div>
             <div className="text-4xl">{shift.rate} ₽/час</div>
             <div className="text-sm text-muted-foreground mt-1">≈ {shift.rate * 8} ₽ за смену</div>
