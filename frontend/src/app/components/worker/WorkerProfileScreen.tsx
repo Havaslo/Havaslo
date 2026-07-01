@@ -52,7 +52,7 @@ export function WorkerProfileScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-24">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8">
+        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center text-5xl flex-shrink-0">
               👤
