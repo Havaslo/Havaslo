@@ -43,7 +43,7 @@ export function OnboardingScreen() {
           <img
             src={slide.illustration}
             alt={slide.title}
-            className="h-64 w-full max-w-[320px] object-contain drop-shadow-2xl"
+            className="h-64 w-full max-w-[320px] object-contain"
           />
         </div>
 
