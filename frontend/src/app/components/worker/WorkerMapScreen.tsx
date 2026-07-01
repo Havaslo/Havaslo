@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Filter, Search, SlidersHorizontal, X } from "lucide-react";
+import { Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 import { Slider } from "../ui/slider";
 import { YandexMap } from "../shared/YandexMap";
@@ -64,12 +64,6 @@ export function WorkerMapScreen() {
   const [priceRange, setPriceRange] = useState([PRICE_MIN, PRICE_MAX]);
   const navigate = useNavigate();
 
-  const getRateColor = (rate: number) => {
-    if (rate >= 800) return "#22C55E";
-    if (rate >= 600) return "#FF6B00";
-    return "#0F172A";
-  };
-
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (selectedHours !== "all") count += 1;
@@ -107,13 +101,14 @@ export function WorkerMapScreen() {
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="relative flex-1">
-        <div className="absolute inset-0 bg-gradient-to-br from-muted to-background">
+        <div className="absolute inset-0 bg-gradient-to-br from-muted to-background pb-28">
           <YandexMap
             points={filteredShifts}
             selectedPointId={selectedShift?.id ?? null}
             onPointClick={(shift) => setSelectedShift(shift as typeof mapShifts[0])}
             showUserLocation
             heightClassName="h-full"
+            className="rounded-none"
           />
         </div>
 
