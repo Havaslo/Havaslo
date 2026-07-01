@@ -120,7 +120,7 @@ export function WorkerHomeScreen() {
                     </span>
                   </div>
                   <div className="pt-3 border-t border-border">
-                    <span className="text-2xl text-primary">{shift.rate} ₽/час</span>
+                    <span className="text-2xl text-black">{shift.rate} ₽/час</span>
                   </div>
                   </>
                 </button>
