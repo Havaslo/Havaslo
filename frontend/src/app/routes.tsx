@@ -1,4 +1,4 @@
-import { createHashRouter } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import { OnboardingScreen } from "./components/onboarding/OnboardingScreen";
 import { RoleSelectionScreen } from "./components/onboarding/RoleSelectionScreen";
 import { AuthScreen } from "./components/onboarding/AuthScreen";
@@ -23,7 +23,7 @@ import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { RootLayout } from "./components/layouts/RootLayout";
 import { AdminLayout } from "./components/layouts/AdminLayout";
 
-export const router = createHashRouter([
+export const router = createBrowserRouter([
   {
     path: "/",
     Component: RootLayout,
