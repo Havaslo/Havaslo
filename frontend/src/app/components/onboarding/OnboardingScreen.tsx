@@ -1,25 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, MapPin, DollarSign, ShieldCheck } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 const slides = [
   {
     title: "Находите смены рядом",
     description: "Тысячи вакансий на сегодня, завтра и ближайшие дни в вашем городе",
-    icon: MapPin,
-    gradient: "from-[#FF6B00] to-[#FF8533]",
+    illustration: "/onboarding-find-shifts.svg",
   },
   {
     title: "Получайте оплату за реальные смены",
     description: "Прозрачные условия, честная оплата и быстрый вывод средств",
-    icon: DollarSign,
-    gradient: "from-[#22C55E] to-[#16A34A]",
+    illustration: "/onboarding-get-paid.svg",
   },
   {
     title: "Работайте с проверенными работодателями",
     description: "Рейтинговая система и отзывы для безопасного выбора",
-    icon: ShieldCheck,
-    gradient: "from-[#0F172A] to-[#334155]",
+    illustration: "/onboarding-trusted-employers.svg",
   },
 ];
 
@@ -38,13 +35,16 @@ export function OnboardingScreen() {
   };
 
   const slide = slides[currentSlide];
-  const Icon = slide.icon;
 
   return (
     <div className="h-screen flex flex-col bg-gradient-to-br from-background to-muted">
       <div className="flex-1 flex flex-col items-center justify-center px-8">
-        <div className={`w-32 h-32 rounded-full bg-gradient-to-br ${slide.gradient} flex items-center justify-center mb-12 shadow-2xl`}>
-          <Icon className="w-16 h-16 text-white" strokeWidth={2} />
+        <div className="mb-10 flex w-full max-w-sm items-center justify-center">
+          <img
+            src={slide.illustration}
+            alt={slide.title}
+            className="h-64 w-full max-w-[320px] object-contain drop-shadow-2xl"
+          />
         </div>
 
         <h1 className="text-3xl text-center mb-4 text-foreground">
