@@ -222,9 +222,10 @@ export function WorkerHomeScreen() {
                 >
                   <button
                     onClick={() => toggleFavorite(employer.name)}
-                    className="absolute top-3 right-3"
+                    className="absolute top-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-sm transition-colors"
+                    aria-label={favorites.has(employer.name) ? "Убрать из избранного" : "Добавить в избранное"}
                   >
-                    <Heart className={`w-4 h-4 transition-colors ${favorites.has(employer.name) ? "text-red-500 fill-red-500" : "text-muted-foreground"}`} />
+                    <Heart className={`w-5 h-5 transition-colors ${favorites.has(employer.name) ? "text-red-500 fill-red-500" : "text-muted-foreground"}`} />
                   </button>
                   <div className="text-3xl mb-2">{employer.logo}</div>
                   <div className="text-sm mb-1 truncate pr-4">{employer.name}</div>
