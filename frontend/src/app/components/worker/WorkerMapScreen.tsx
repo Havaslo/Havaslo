@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Filter, Search } from "lucide-react";
+import { MapPin, Filter, Search, ArrowLeft } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const categories = [
@@ -81,7 +81,17 @@ export function WorkerMapScreen() {
         </div>
 
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-white to-transparent">
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-3 mb-3">
+            <button
+              onClick={() => navigate(-1)}
+              className="w-9 h-9 bg-white rounded-full shadow-lg flex items-center justify-center flex-shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h1 className="text-xl">Карта смен</h1>
+          </div>
+
+          <div className="flex items-center gap-2 mb-3">
             <div className="flex-1 bg-white rounded-2xl shadow-lg">
               <div className="flex items-center gap-3 px-4 py-3">
                 <Search className="w-5 h-5 text-muted-foreground" />

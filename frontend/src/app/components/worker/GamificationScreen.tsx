@@ -55,15 +55,15 @@ export function GamificationScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-8 pb-4 sticky top-0 z-10">
-        <div className="flex items-center gap-4">
+      <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-5 pb-3 sticky top-0 z-10">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+            className="w-9 h-9 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-xl text-white">Достижения и рейтинги</h1>
+          <h1 className="text-lg text-white">Достижения и рейтинги</h1>
         </div>
       </div>
 

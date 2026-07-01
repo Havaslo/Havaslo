@@ -97,8 +97,8 @@ export function MyShiftsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <h1 className="text-3xl mb-6">Мои смены</h1>
+      <div className="bg-white px-6 pt-6 pb-4">
+        <h1 className="text-xl mb-4">Мои смены</h1>
 
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {tabs.map((tab) => (

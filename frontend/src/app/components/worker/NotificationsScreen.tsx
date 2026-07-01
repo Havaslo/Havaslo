@@ -86,9 +86,9 @@ export function NotificationsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl">Уведомления</h1>
+      <div className="bg-white px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-xl">Уведомления</h1>
           <button onClick={() => setReadAll(true)} className="text-primary text-sm">Прочитать все</button>
         </div>
 

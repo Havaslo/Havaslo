@@ -29,15 +29,15 @@ export function ShiftConfirmationScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center gap-4 mb-6">
+      <div className="bg-white px-6 pt-6 pb-4">
+        <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => navigate(-1)}
-            className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center"
+            className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-2xl">Подтверждение выхода</h1>
+          <h1 className="text-xl">Подтверждение выхода</h1>
         </div>
       </div>
 
