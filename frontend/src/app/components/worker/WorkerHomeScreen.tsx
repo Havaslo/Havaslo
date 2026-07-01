@@ -230,7 +230,7 @@ export function WorkerHomeScreen() {
                   <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF6B00]/12 text-[#FF6B00]">
                     <employer.icon className="h-7 w-7" strokeWidth={2} />
                   </div>
-                  <div className="text-sm mb-1 pr-4 text-center">{employer.name}</div>
+                  <div className="text-sm mb-1 text-center">{employer.name}</div>
                   <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mb-1 text-center">
                     <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                     <span>{employer.rating}</span>
