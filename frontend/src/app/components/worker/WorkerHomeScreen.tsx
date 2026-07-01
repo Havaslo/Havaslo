@@ -109,12 +109,12 @@ export function WorkerHomeScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto">
         {/* Hero */}
-          <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-8 pb-5 rounded-b-3xl">
+          <div className="bg-[#FF6B00]/20 px-6 pt-8 pb-5 rounded-b-3xl">
             <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-[9999px] bg-white/20 backdrop-blur-sm flex items-center justify-center text-white text-2xl shadow-sm overflow-hidden flex-shrink-0">
+            <div className="w-16 h-16 rounded-[9999px] bg-[#FF6B00] flex items-center justify-center text-black text-2xl shadow-sm overflow-hidden flex-shrink-0">
               М
             </div>
-            <h2 className="text-2xl text-white mb-1">Добрый день, Максим 👋</h2>
+            <h2 className="text-2xl text-black mb-1">Добрый день, Максим 👋</h2>
           </div>
         </div>
 
