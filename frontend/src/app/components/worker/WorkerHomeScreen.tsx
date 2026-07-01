@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Flame, TrendingUp, MapPin, Clock, Briefcase, Heart, Trophy, Zap, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell, Pizza, ShoppingBag, Utensils } from "lucide-react";
+import { Star, Flame, TrendingUp, MapPin, Clock, Briefcase, Heart, Trophy, Zap, Coffee, UtensilsCrossed, Package, CookingPot, Martini, Dumbbell, Pizza, ShoppingBag, Utensils, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const nearbyShifts = [
