@@ -43,7 +43,9 @@ export function OnboardingScreen() {
           <img
             src={slide.illustration}
             alt={slide.title}
-            className="h-64 w-full max-w-[320px] object-contain"
+            className={`w-full object-contain ${
+              currentSlide === 2 ? "h-72 max-w-[360px]" : "h-64 max-w-[320px]"
+            }`}
           />
         </div>
 
