@@ -125,7 +125,7 @@ export function WorkerHomeScreen() {
                   </div>
                   <div className="pt-4 border-t border-border">
                     <div className="text-2xl text-primary mb-4">{shift.rate} ₽/час</div>
-                    <div className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-xl text-center">
+                    <div className="w-full px-6 py-3 bg-red-500 text-white rounded-xl text-center">
                       Подробнее
                     </div>
                   </div>
