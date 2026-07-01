@@ -99,9 +99,9 @@ export function WorkerMapScreen() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background">
+      <div className="h-screen flex flex-col bg-background">
       <div className="relative flex-1">
-        <div className="absolute inset-0 bg-gradient-to-br from-muted to-background pb-28">
+        <div className="absolute inset-0 bg-gradient-to-br from-muted to-background">
           <YandexMap
             points={filteredShifts}
             selectedPointId={selectedShift?.id ?? null}
@@ -201,6 +201,10 @@ export function WorkerMapScreen() {
               </div>
             </div>
           </div>
+        )}
+
+        {!selectedShift && (
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background/70 to-transparent" />
         )}
 
         {isFilterOpen && (
