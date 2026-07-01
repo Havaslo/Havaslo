@@ -1,6 +1,17 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Search, Filter, MapPin, Clock, Star, Users } from "lucide-react";
+
+const categories = [
+  { id: "all", name: "Все", color: "#FF6B00" },
+  { id: "today", name: "Сегодня", color: "#22C55E" },
+  { id: "tomorrow", name: "Завтра", color: "#0F172A" },
+  { id: "urgent", name: "Срочно", color: "#EF4444" },
+  { id: "barista", name: "Бариста", color: "#FF6B00" },
+  { id: "waiter", name: "Официант", color: "#F59E0B" },
+  { id: "warehouse", name: "Склад", color: "#0F172A" },
+  { id: "events", name: "Мероприятия", color: "#22C55E" },
+];
 
 const shifts = [
   {
@@ -15,6 +26,7 @@ const shifts = [
     distance: "0.5 км",
     spots: 2,
     logo: "☕",
+    category: "barista",
   },
   {
     id: 2,
@@ -28,6 +40,7 @@ const shifts = [
     distance: "1.2 км",
     spots: 3,
     logo: "🍽️",
+    category: "waiter",
   },
   {
     id: 3,
@@ -41,6 +54,7 @@ const shifts = [
     distance: "0.8 км",
     spots: 5,
     logo: "📦",
+    category: "warehouse",
   },
   {
     id: 4,
@@ -55,6 +69,7 @@ const shifts = [
     spots: 2,
     logo: "🍔",
     urgent: true,
+    category: "urgent",
   },
   {
     id: 5,
@@ -69,6 +84,7 @@ const shifts = [
     spots: 10,
     logo: "📦",
     urgent: true,
+    category: "warehouse",
   },
   {
     id: 6,
@@ -82,6 +98,7 @@ const shifts = [
     distance: "4.2 км",
     spots: 2,
     logo: "🍸",
+    category: "waiter",
   },
 ];
 
@@ -90,19 +107,34 @@ export function ShiftCatalogScreen() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"rate" | "distance" | "rating">("distance");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
   const navigate = useNavigate();
 
-  const sortedShifts = [...shifts].sort((a, b) => {
-    if (sortBy === "rate") return b.rate - a.rate;
-    if (sortBy === "rating") return b.rating - a.rating;
-    return parseFloat(a.distance) - parseFloat(b.distance);
-  });
+  const filteredShifts = useMemo(() => {
+    const normalizedQuery = searchQuery.toLowerCase();
 
-  const filteredShifts = sortedShifts.filter(
-    (shift) =>
-      shift.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      shift.company.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    return [...shifts]
+      .filter((shift) => {
+        const matchesSearch =
+          shift.title.toLowerCase().includes(normalizedQuery) ||
+          shift.company.toLowerCase().includes(normalizedQuery);
+
+        const matchesCategory =
+          selectedCategory === "all" ||
+          (selectedCategory === "today" && shift.date === "Сегодня") ||
+          (selectedCategory === "tomorrow" && shift.date === "Завтра") ||
+          (selectedCategory === "urgent" && shift.urgent) ||
+          shift.category === selectedCategory;
+
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => {
+        if (sortBy === "rate") return b.rate - a.rate;
+        if (sortBy === "rating") return b.rating - a.rating;
+        return parseFloat(a.distance) - parseFloat(b.distance);
+      });
+  }, [searchQuery, selectedCategory, sortBy]);
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -118,49 +150,73 @@ export function ShiftCatalogScreen() {
         </div>
 
         <div className="flex items-center gap-2 mb-4">
-          <div className="flex-1 bg-muted rounded-2xl">
+          <div className="flex-1 bg-white rounded-2xl shadow-lg">
             <div className="flex items-center gap-3 px-4 py-3">
               <Search className="w-5 h-5 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск смен..."
+                placeholder="Поиск по карте..."
                 className="flex-1 bg-transparent focus:outline-none"
               />
             </div>
           </div>
-          <button className="w-12 h-12 bg-muted rounded-2xl flex items-center justify-center">
+          <button
+            onClick={() => setShowFilters((prev) => !prev)}
+            className="w-12 h-12 bg-white rounded-2xl shadow-lg flex items-center justify-center"
+          >
             <Filter className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex gap-2">
-          <button
-            onClick={() => setSortBy("distance")}
-            className={`px-4 py-2 rounded-xl transition-all ${
-              sortBy === "distance" ? "bg-primary text-primary-foreground" : "bg-muted"
-            }`}
-          >
-            По расстоянию
-          </button>
-          <button
-            onClick={() => setSortBy("rate")}
-            className={`px-4 py-2 rounded-xl transition-all ${
-              sortBy === "rate" ? "bg-primary text-primary-foreground" : "bg-muted"
-            }`}
-          >
-            По ставке
-          </button>
-          <button
-            onClick={() => setSortBy("rating")}
-            className={`px-4 py-2 rounded-xl transition-all ${
-              sortBy === "rating" ? "bg-primary text-primary-foreground" : "bg-muted"
-            }`}
-          >
-            По рейтингу
-          </button>
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              onClick={() => setSelectedCategory(category.id)}
+              className={`flex-shrink-0 px-4 py-2 rounded-full transition-all shadow-md ${
+                selectedCategory === category.id
+                  ? "text-white"
+                  : "bg-white text-foreground"
+              }`}
+              style={{
+                backgroundColor: selectedCategory === category.id ? category.color : undefined,
+              }}
+            >
+              {category.name}
+            </button>
+          ))}
         </div>
+
+        {showFilters && (
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            <button
+              onClick={() => setSortBy("distance")}
+              className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+                sortBy === "distance" ? "bg-primary text-primary-foreground" : "bg-muted"
+              }`}
+            >
+              По расстоянию
+            </button>
+            <button
+              onClick={() => setSortBy("rate")}
+              className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+                sortBy === "rate" ? "bg-primary text-primary-foreground" : "bg-muted"
+              }`}
+            >
+              По ставке
+            </button>
+            <button
+              onClick={() => setSortBy("rating")}
+              className={`px-4 py-2 rounded-xl transition-all whitespace-nowrap ${
+                sortBy === "rating" ? "bg-primary text-primary-foreground" : "bg-muted"
+              }`}
+            >
+              По рейтингу
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">

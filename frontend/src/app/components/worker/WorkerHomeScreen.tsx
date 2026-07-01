@@ -129,6 +129,13 @@ export function WorkerHomeScreen() {
                 </button>
               ))}
             </div>
+
+            <button
+              onClick={() => navigate("/worker/catalog")}
+              className="mt-4 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+            >
+              Все вакансии
+            </button>
           </div>
 
           {/* Urgent */}
