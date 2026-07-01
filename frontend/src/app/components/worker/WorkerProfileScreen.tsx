@@ -7,8 +7,6 @@ import {
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
-const specializations = ["Бариста", "Официант", "Курьер"];
-
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
   { id: 2, title: "Надежный", icon: Star, earned: true },
@@ -103,13 +101,6 @@ export function WorkerProfileScreen() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {specializations.map((spec) => (
-              <span key={spec} className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm">
-                {spec}
-              </span>
-            ))}
-          </div>
         </div>
 
         <div className="px-6 py-6 bg-white space-y-4">
