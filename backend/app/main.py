@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -44,6 +44,14 @@ async def demo():
 
 @app.get("/{full_path:path}", include_in_schema=False)
 async def spa_fallback(full_path: str):
+    requested_path = DIST_DIR / full_path
+
+    if full_path and requested_path.exists() and requested_path.is_file():
+        return FileResponse(requested_path)
+
+    if full_path.startswith(("assets/", "static/")):
+        raise HTTPException(status_code=404, detail="Static asset not found")
+
     index_path = DIST_DIR / "index.html"
     if index_path.exists():
         return FileResponse(index_path)
