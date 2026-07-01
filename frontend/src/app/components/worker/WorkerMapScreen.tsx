@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
+import { Slider } from "../ui/slider";
 
 const categories = [
   { id: "all", name: "Все", color: "#FF6B00" },
@@ -35,6 +36,9 @@ const hourOptions = [
   { id: "12+", label: "12+ часов" },
 ];
 
+const PRICE_MIN = 400;
+const PRICE_MAX = 1000;
+
 const mapShifts = [
   { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, duration: 6, lat: 55.7558, lng: 37.6173, category: "barista" },
   { id: 2, title: "Официант", company: "Terrace", rate: 600, duration: 8, lat: 55.7520, lng: 37.6156, category: "waiter" },
@@ -56,8 +60,7 @@ export function WorkerMapScreen() {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedHours, setSelectedHours] = useState("all");
   const [selectedWorkType, setSelectedWorkType] = useState("Все типы");
-  const [priceFrom, setPriceFrom] = useState("");
-  const [priceTo, setPriceTo] = useState("");
+  const [priceRange, setPriceRange] = useState([PRICE_MIN, PRICE_MAX]);
   const navigate = useNavigate();
 
   const getRateColor = (rate: number) => {
@@ -70,9 +73,9 @@ export function WorkerMapScreen() {
     let count = 0;
     if (selectedHours !== "all") count += 1;
     if (selectedWorkType !== "Все типы") count += 1;
-    if (priceFrom || priceTo) count += 1;
+    if (priceRange[0] !== PRICE_MIN || priceRange[1] !== PRICE_MAX) count += 1;
     return count;
-  }, [selectedHours, selectedWorkType, priceFrom, priceTo]);
+  }, [selectedHours, selectedWorkType, priceRange]);
 
   const filteredShifts = mapShifts.filter((shift) => {
     const matchesCategory =
@@ -81,12 +84,8 @@ export function WorkerMapScreen() {
     const matchesWorkType =
       selectedWorkType === "Все типы" || shift.title.toLowerCase() === selectedWorkType.toLowerCase();
 
-    const minRate = priceFrom ? Number(priceFrom) : null;
-    const maxRate = priceTo ? Number(priceTo) : null;
-
     const matchesPrice =
-      (minRate === null || shift.rate >= minRate) &&
-      (maxRate === null || shift.rate <= maxRate);
+      shift.rate >= priceRange[0] && shift.rate <= priceRange[1];
 
     const matchesHours =
       selectedHours === "all" ||
@@ -101,8 +100,7 @@ export function WorkerMapScreen() {
   const resetFilters = () => {
     setSelectedHours("all");
     setSelectedWorkType("Все типы");
-    setPriceFrom("");
-    setPriceTo("");
+    setPriceRange([PRICE_MIN, PRICE_MAX]);
   };
 
   return (
@@ -291,31 +289,32 @@ export function WorkerMapScreen() {
 
                 <section>
                   <div className="mb-3 text-base">Стоимость подработки</div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="rounded-2xl bg-muted px-4 py-3">
-                      <div className="mb-1 text-xs text-muted-foreground">От, ₽/час</div>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min="0"
-                        value={priceFrom}
-                        onChange={(event) => setPriceFrom(event.target.value)}
-                        placeholder="Например, 500"
-                        className="w-full bg-transparent text-base outline-none"
-                      />
-                    </label>
-                    <label className="rounded-2xl bg-muted px-4 py-3">
-                      <div className="mb-1 text-xs text-muted-foreground">До, ₽/час</div>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        min="0"
-                        value={priceTo}
-                        onChange={(event) => setPriceTo(event.target.value)}
-                        placeholder="Например, 900"
-                        className="w-full bg-transparent text-base outline-none"
-                      />
-                    </label>
+                  <div className="rounded-3xl bg-muted/60 px-4 py-5">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                        <div className="text-xs text-muted-foreground">От</div>
+                        <div className="mt-1 text-lg text-foreground">{priceRange[0]} ₽</div>
+                      </div>
+                      <div className="text-sm text-muted-foreground">—</div>
+                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                        <div className="text-xs text-muted-foreground">До</div>
+                        <div className="mt-1 text-lg text-foreground">{priceRange[1]} ₽</div>
+                      </div>
+                    </div>
+
+                    <Slider
+                      min={PRICE_MIN}
+                      max={PRICE_MAX}
+                      step={10}
+                      value={priceRange}
+                      onValueChange={(value) => setPriceRange(value as [number, number])}
+                      className="py-3"
+                    />
+
+                    <div className="mt-3 flex justify-between text-xs text-muted-foreground">
+                      <span>{PRICE_MIN} ₽</span>
+                      <span>{PRICE_MAX} ₽</span>
+                    </div>
                   </div>
                 </section>
               </div>
