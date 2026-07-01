@@ -119,10 +119,7 @@ export function MyShiftsScreen() {
         {activeTab === "upcoming" &&
           shifts.upcoming.map((shift) => (
             <div key={shift.id} className="bg-white rounded-3xl p-6 shadow-lg">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FF8533] flex items-center justify-center text-3xl flex-shrink-0">
-                  {shift.logo}
-                </div>
+              <div className="flex items-start mb-4">
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div>
@@ -166,10 +163,7 @@ export function MyShiftsScreen() {
         {activeTab === "active" &&
           shifts.active.map((shift) => (
             <div key={shift.id} className="bg-gradient-to-br from-[#22C55E] to-[#16A34A] rounded-3xl p-6 shadow-lg text-white">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl flex-shrink-0">
-                  {shift.logo}
-                </div>
+              <div className="flex items-start mb-4">
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div>
@@ -209,10 +203,7 @@ export function MyShiftsScreen() {
         {activeTab === "completed" &&
           shifts.completed.map((shift) => (
             <div key={shift.id} className="bg-white rounded-3xl p-6 shadow-lg">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center text-3xl flex-shrink-0">
-                  {shift.logo}
-                </div>
+              <div className="flex items-start mb-4">
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div>

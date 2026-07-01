@@ -97,11 +97,8 @@ export function WorkerHomeScreen() {
                   className="flex-shrink-0 w-72 bg-white rounded-2xl p-5 shadow-md hover:shadow-lg transition-all text-left"
                 >
                   <>
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-xl bg-[#FF6B00]/12 flex items-center justify-center text-[#FF6B00] flex-shrink-0">
-                      <shift.icon className="w-6 h-6" strokeWidth={2} />
-                    </div>
-                    <div className="flex-1">
+                  <div className="flex items-start mb-3">
+                    <div className="flex-1 min-w-0">
                       <h4 className="mb-0.5">{shift.title}</h4>
                       <p className="text-sm text-muted-foreground">{shift.company}</p>
                       <div className="flex items-center gap-1 mt-1">
