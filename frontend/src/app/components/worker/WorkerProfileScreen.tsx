@@ -161,27 +161,30 @@ export function WorkerProfileScreen() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-white p-1 shadow-sm">
-            <div className="mb-3 inline-flex rounded-2xl bg-muted p-1">
-              <button className="rounded-xl bg-white px-4 py-2 text-sm shadow-sm">Резюме</button>
-            </div>
-            <div className="space-y-3 px-1 pb-1">
-              {resumes.map((resume) => (
-                <button
-                  key={resume.id}
-                  className="flex w-full items-center justify-between rounded-2xl border border-border bg-white p-4 text-left transition-all hover:bg-muted/30"
-                >
-                  <div>
-                    <div className="mb-1 text-sm font-medium">{resume.title}</div>
-                    <div className="text-xs text-muted-foreground">{resume.updatedAt}</div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">{resume.status}</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </div>
-                </button>
-              ))}
-            </div>
+        </div>
+
+        <div className="h-3 bg-background" />
+
+        <div className="px-6 py-6 bg-white">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl">Резюме</h3>
+          </div>
+          <div className="space-y-3">
+            {resumes.map((resume) => (
+              <button
+                key={resume.id}
+                className="flex w-full items-center justify-between rounded-2xl bg-muted p-4 text-left transition-all hover:bg-muted/80"
+              >
+                <div>
+                  <div className="mb-1 text-sm font-medium">{resume.title}</div>
+                  <div className="text-xs text-muted-foreground">{resume.updatedAt}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-white px-2.5 py-1 text-xs text-muted-foreground">{resume.status}</span>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                </div>
+              </button>
+            ))}
           </div>
         </div>
 
