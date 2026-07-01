@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Trophy, Users } from "lucide-react";
+import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
 
 const nearbyShifts = [
@@ -119,30 +119,6 @@ export function WorkerHomeScreen() {
         </div>
 
         <div className="px-6 pt-6 pb-24">
-          {/* Quick actions */}
-          <div className="grid grid-cols-2 gap-3 mb-8">
-            <button
-              onClick={() => navigate("/worker/gamification")}
-              className="flex items-center gap-3 p-4 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl text-white shadow-lg"
-            >
-              <Trophy className="w-6 h-6 flex-shrink-0" />
-              <div className="text-left">
-                <div className="text-sm">Мои достижения</div>
-                <div className="text-xs text-white/80">2 новых значка</div>
-              </div>
-            </button>
-            <button
-              onClick={() => navigate("/worker/map")}
-              className="flex items-center gap-3 p-4 bg-gradient-to-r from-teal-500 to-green-600 rounded-2xl text-white shadow-lg"
-            >
-              <MapPin className="w-6 h-6 flex-shrink-0" />
-              <div className="text-left">
-                <div className="text-sm">Смены рядом</div>
-                <div className="text-xs text-white/80">12 вариантов</div>
-              </div>
-            </button>
-          </div>
-
           {/* Nearby shifts */}
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
