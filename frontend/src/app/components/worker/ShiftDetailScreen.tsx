@@ -119,7 +119,7 @@ export function ShiftDetailScreen() {
             </div>
           </div>
 
-          <div className="p-4 bg-muted rounded-2xl mb-6 text-foreground">
+          <div className="p-4 bg-muted rounded-2xl mb-4 text-foreground">
             <div className="text-sm mb-1 text-muted-foreground">Ставка</div>
             <div className="text-4xl">{shift.rate} ₽/час</div>
             <div className="text-sm text-muted-foreground mt-1">≈ {shift.rate * 8} ₽ за смену</div>
