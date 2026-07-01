@@ -13,7 +13,10 @@ export function EmployerTabBar() {
   ];
 
   return (
-    <div className="bg-white border-t border-border px-4 py-2 flex items-center justify-between">
+    <div
+      className="bg-white border-t border-border px-4 pt-2 flex items-center justify-between"
+      style={{ paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom, 0px))" }}
+    >
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = location.pathname === tab.path;
