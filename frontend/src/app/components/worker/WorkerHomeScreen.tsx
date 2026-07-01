@@ -40,8 +40,8 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
       onClick={onClick}
       className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border ${
         urgent
-          ? "bg-[linear-gradient(to_bottom_right,rgba(255,255,255,1),rgba(255,255,255,1)),linear-gradient(to_bottom_right,rgba(239,68,68,0.16),rgba(239,68,68,0.04))] border-red-200"
-          : "bg-white border-border/60"
+          ? "bg-[linear-gradient(to_bottom_right,rgba(255,255,255,1),rgba(255,255,255,1)),linear-gradient(to_bottom_right,rgba(239,68,68,0.26),rgba(239,68,68,0.08))] border-red-200"
+          : "bg-white border-border"
       }`}
     >
       <div className="mb-4">
