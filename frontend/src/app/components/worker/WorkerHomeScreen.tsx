@@ -111,7 +111,7 @@ export function WorkerHomeScreen() {
         {/* Hero */}
           <div className="bg-[#FF6B00]/20 px-6 pt-8 pb-5 rounded-b-3xl">
             <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-[9999px] bg-[#FF6B00] flex items-center justify-center text-black text-2xl shadow-sm overflow-hidden flex-shrink-0">
+            <div className="w-16 h-16 rounded-[9999px] bg-[#FF6B00] flex items-center justify-center text-white text-2xl shadow-sm overflow-hidden flex-shrink-0">
               М
             </div>
             <h2 className="text-2xl text-black mb-1">Добрый день, Максим 👋</h2>
