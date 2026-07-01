@@ -49,6 +49,32 @@ export function ShiftDetailScreen() {
     navigate(`/worker/shift/${id}/confirmation`);
   };
 
+  const handleShare = async () => {
+    const shareData = {
+      title: shift.title,
+      text: `${shift.title} в ${shift.company} — ${shift.rate} ₽/час`,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      alert("Ссылка скопирована");
+    } catch {
+      alert("Не удалось открыть меню «Поделиться». Скопируйте ссылку из адресной строки.");
+    }
+  };
+
   return (
     <div className="h-screen flex flex-col bg-background relative">
       <div className="flex-1 overflow-y-auto pb-24">
@@ -64,14 +90,7 @@ export function ShiftDetailScreen() {
           </button>
 
           <button
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({ title: shift.title, text: `${shift.title} в ${shift.company} — ${shift.rate} ₽/час`, url: window.location.href });
-              } else {
-                navigator.clipboard.writeText(window.location.href);
-                alert("Ссылка скопирована");
-              }
-            }}
+            onClick={handleShare}
             className="absolute top-6 right-6 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
           >
             <Share2 className="w-5 h-5" />
