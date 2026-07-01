@@ -12,7 +12,8 @@ export function ShiftConfirmationScreen() {
   const shift = {
     title: "Бариста",
     company: "Coffee Lab",
-    logo: "☕",
+    logoUrl:
+      "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
     date: "Сегодня, 2 июня",
     time: "10:00-18:00",
     address: "ул. Тверская, 12",
@@ -43,11 +44,11 @@ export function ShiftConfirmationScreen() {
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="bg-white rounded-3xl p-6 shadow-lg mb-6">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FF8533] flex items-center justify-center text-3xl flex-shrink-0">
-              {shift.logo}
+          <div className="mb-6 flex flex-col items-start">
+            <div className="mb-4 h-16 w-16 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-border/60">
+              <img src={shift.logoUrl} alt={`${shift.company} logo`} className="h-full w-full object-cover" />
             </div>
-            <div className="flex-1">
+            <div>
               <h2 className="text-xl mb-1">{shift.title}</h2>
               <p className="text-muted-foreground">{shift.company}</p>
             </div>
