@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Star, MapPin, Clock, Users, Shirt, FileCheck, Share2 } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Clock, Users, Shirt, FileCheck, Share2, X } from "lucide-react";
 
 export function ShiftDetailScreen() {
   document.title = "GIGO - Shift Detail";
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -189,12 +190,18 @@ export function ShiftDetailScreen() {
 
         <div className="px-6 py-6 bg-white">
           <h3 className="text-lg mb-4">Фотографии</h3>
-          <div className="grid grid-cols-3 gap-3">
-            {shift.photos.map((photo, index) => (
-              <div key={index} className="aspect-square overflow-hidden rounded-2xl bg-muted">
-                <img src={photo} alt={`${shift.company} photo ${index + 1}`} className="h-full w-full object-cover" />
-              </div>
-            ))}
+          <div className="-mx-6 overflow-x-auto px-6 scrollbar-hide">
+            <div className="flex w-max gap-3">
+              {shift.photos.map((photo, index) => (
+                <button
+                  key={index}
+                  onClick={() => setSelectedPhoto(photo)}
+                  className="h-32 w-32 flex-shrink-0 overflow-hidden rounded-2xl bg-muted"
+                >
+                  <img src={photo} alt={`${shift.company} photo ${index + 1}`} className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -234,6 +241,23 @@ export function ShiftDetailScreen() {
                 Отменить
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {selectedPhoto && (
+        <div className="absolute inset-0 z-50 bg-black flex flex-col">
+          <div className="flex justify-end p-6">
+            <button
+              onClick={() => setSelectedPhoto(null)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur"
+              aria-label="Закрыть фото"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="flex flex-1 items-center justify-center p-6 pt-0">
+            <img src={selectedPhoto} alt="Фото смены" className="max-h-full max-w-full rounded-2xl object-contain" />
           </div>
         </div>
       )}
