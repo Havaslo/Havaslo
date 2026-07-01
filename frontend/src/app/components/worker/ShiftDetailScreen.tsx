@@ -13,7 +13,10 @@ export function ShiftDetailScreen() {
     id,
     title: "Бариста",
     company: "Coffee Lab",
-    logo: "☕",
+    logoUrl:
+      "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
+    heroImageUrl:
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
     rating: 4.8,
     reviews: 247,
     address: "ул. Тверская, 12",
@@ -29,7 +32,11 @@ export function ShiftDetailScreen() {
       "Приветливость и коммуникабельность",
     ],
     dress: "Черная футболка (выдается), черные джинсы, чистая обувь",
-    photos: ["☕", "🏪", "👥"],
+    photos: [
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80",
+    ],
   };
 
   const handleApply = () => {
@@ -44,10 +51,9 @@ export function ShiftDetailScreen() {
   return (
     <div className="h-screen flex flex-col bg-background relative">
       <div className="flex-1 overflow-y-auto pb-24">
-        <div className="relative h-64 bg-gradient-to-br from-[#FF6B00] to-[#FF8533]">
-          <div className="absolute inset-0 flex items-center justify-center text-9xl opacity-20">
-            {shift.logo}
-          </div>
+        <div className="relative h-64 overflow-hidden bg-muted">
+          <img src={shift.heroImageUrl} alt={shift.company} className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-black/30"></div>
 
           <button
             onClick={() => navigate(-1)}
@@ -73,7 +79,7 @@ export function ShiftDetailScreen() {
           <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/60 to-transparent text-white">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl">
-                {shift.logo}
+                <img src={shift.logoUrl} alt={`${shift.company} logo`} className="h-full w-full rounded-2xl object-cover" />
               </div>
               <div className="flex-1">
                 <h1 className="text-2xl mb-1">{shift.company}</h1>
@@ -113,10 +119,10 @@ export function ShiftDetailScreen() {
             </div>
           </div>
 
-          <div className="p-4 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-2xl mb-6 text-white">
-            <div className="text-sm mb-1 text-white/80">Ставка</div>
+          <div className="p-4 bg-muted rounded-2xl mb-6 text-foreground">
+            <div className="text-sm mb-1 text-muted-foreground">Ставка</div>
             <div className="text-4xl">{shift.rate} ₽/час</div>
-            <div className="text-sm text-white/80 mt-1">≈ {shift.rate * 8} ₽ за смену</div>
+            <div className="text-sm text-muted-foreground mt-1">≈ {shift.rate * 8} ₽ за смену</div>
           </div>
         </div>
 
@@ -185,8 +191,8 @@ export function ShiftDetailScreen() {
           <h3 className="text-lg mb-4">Фотографии</h3>
           <div className="grid grid-cols-3 gap-3">
             {shift.photos.map((photo, index) => (
-              <div key={index} className="aspect-square bg-gradient-to-br from-muted to-background rounded-2xl flex items-center justify-center text-5xl">
-                {photo}
+              <div key={index} className="aspect-square overflow-hidden rounded-2xl bg-muted">
+                <img src={photo} alt={`${shift.company} photo ${index + 1}`} className="h-full w-full object-cover" />
               </div>
             ))}
           </div>
