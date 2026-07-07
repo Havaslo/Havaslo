@@ -6,7 +6,6 @@ import {
   ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
-import { ThemeToggle } from "../shared/ThemeToggle";
 
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
@@ -100,10 +99,6 @@ export function WorkerProfileScreen() {
             <div className="w-full h-1.5 bg-card/20 rounded-full overflow-hidden">
               <div className="h-full w-[94%] bg-card rounded-full" />
             </div>
-          </div>
-
-          <div className="flex justify-end">
-            <ThemeToggle label="Тема кабинета" />
           </div>
 
         </div>
@@ -202,9 +197,9 @@ export function WorkerProfileScreen() {
                 return (
                     <div
                       key={a.id}
-                      className="flex w-[132px] flex-col items-center rounded-2xl bg-slate-100 p-4 text-center"
+                      className="flex w-[132px] flex-col items-center rounded-2xl bg-muted p-4 text-center"
                     >
-                    <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-2xl ${a.earned ? "bg-[#FF6B00]/12 text-[#FF6B00]" : "bg-slate-200/60 text-slate-400"}`}>
+                    <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-2xl ${a.earned ? "bg-[#FF6B00]/12 text-[#FF6B00]" : "bg-card text-muted-foreground border border-border"}`}>
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="text-sm">{a.title}</div>
@@ -339,7 +334,7 @@ export function WorkerProfileScreen() {
         {/* Settings */}
         <div className="px-6 py-6 bg-card space-y-2">
           <button
-            onClick={() => alert("Настройки появятся в следующей версии")}
+            onClick={() => navigate("/worker/profile/settings")}
             className="w-full flex items-center justify-between p-4 hover:bg-muted rounded-2xl transition-all"
           >
             <div className="flex items-center gap-3">

@@ -8,6 +8,7 @@ import { ShiftCatalogScreen } from "./components/worker/ShiftCatalogScreen";
 import { ShiftDetailScreen } from "./components/worker/ShiftDetailScreen";
 import { MyShiftsScreen } from "./components/worker/MyShiftsScreen";
 import { WorkerProfileScreen } from "./components/worker/WorkerProfileScreen";
+import { WorkerSettingsScreen } from "./components/worker/WorkerSettingsScreen";
 import { GamificationScreen } from "./components/worker/GamificationScreen";
 import { NotificationsScreen } from "./components/worker/NotificationsScreen";
 import { ShiftConfirmationScreen } from "./components/worker/ShiftConfirmationScreen";
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       { path: "worker/shift/:id", Component: ShiftDetailScreen },
       { path: "worker/my-shifts", Component: MyShiftsScreen },
       { path: "worker/profile", Component: WorkerProfileScreen },
+      { path: "worker/profile/settings", Component: WorkerSettingsScreen },
       { path: "worker/gamification", Component: GamificationScreen },
       { path: "worker/notifications", Component: NotificationsScreen },
       { path: "worker/shift/:id/confirmation", Component: ShiftConfirmationScreen },
