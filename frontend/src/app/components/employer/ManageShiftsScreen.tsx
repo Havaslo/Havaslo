@@ -30,6 +30,28 @@ export function ManageShiftsScreen() {
       <div className="bg-white">
         <EmployerPageHeader
           title="Смены"
+          bottomSlot={
+            <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-hide">
+              <button
+                onClick={() => setActiveTab("active")}
+                className={`whitespace-nowrap px-4 py-2 rounded-xl ${activeTab === "active" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                Активные ({shifts.active.length})
+              </button>
+              <button
+                onClick={() => setActiveTab("scheduled")}
+                className={`whitespace-nowrap px-4 py-2 rounded-xl ${activeTab === "scheduled" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                Запланированные ({shifts.scheduled.length})
+              </button>
+              <button
+                onClick={() => setActiveTab("completed")}
+                className={`whitespace-nowrap px-4 py-2 rounded-xl ${activeTab === "completed" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                Завершенные ({shifts.completed.length})
+              </button>
+            </div>
+          }
           rightSlot={
             <button
               onClick={() => navigate("/employer/create-shift")}
@@ -40,18 +62,6 @@ export function ManageShiftsScreen() {
             </button>
           }
         />
-
-        <div className="flex gap-2 overflow-x-auto px-6 pb-4 scrollbar-hide">
-          <button onClick={() => setActiveTab("active")} className={`px-4 py-2 rounded-xl ${activeTab === "active" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            Активные ({shifts.active.length})
-          </button>
-          <button onClick={() => setActiveTab("scheduled")} className={`px-4 py-2 rounded-xl ${activeTab === "scheduled" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            Запланированные ({shifts.scheduled.length})
-          </button>
-          <button onClick={() => setActiveTab("completed")} className={`px-4 py-2 rounded-xl ${activeTab === "completed" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            Завершенные ({shifts.completed.length})
-          </button>
-        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">

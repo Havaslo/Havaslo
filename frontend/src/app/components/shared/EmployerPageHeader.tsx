@@ -7,9 +7,10 @@ type EmployerPageHeaderProps = {
   subtitle?: string;
   rightSlot?: ReactNode;
   badge?: ReactNode;
+  bottomSlot?: ReactNode;
 };
 
-export function EmployerPageHeader({ title, subtitle, rightSlot, badge }: EmployerPageHeaderProps) {
+export function EmployerPageHeader({ title, subtitle, rightSlot, badge, bottomSlot }: EmployerPageHeaderProps) {
   const navigate = useNavigate();
 
   return (
@@ -37,6 +38,7 @@ export function EmployerPageHeader({ title, subtitle, rightSlot, badge }: Employ
           </div>
         </div>
       </div>
+      {bottomSlot ? <div>{bottomSlot}</div> : null}
     </div>
   );
 }
