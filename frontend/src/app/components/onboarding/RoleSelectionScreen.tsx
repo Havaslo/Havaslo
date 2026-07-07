@@ -37,7 +37,7 @@ export function RoleSelectionScreen() {
             className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
-              <img src="/role-selection-worker.svg" alt="Я ищу подработку" className="mb-6 h-32 w-auto" />
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Я ищу подработку" className="mb-6 h-32 w-32 rounded-full object-cover" />
               <div>
                 <h3 className="text-xl mb-1">Я ищу подработку</h3>
                 <p className="text-muted-foreground">
@@ -52,7 +52,7 @@ export function RoleSelectionScreen() {
             className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
-              <img src="/role-selection-employer.svg" alt="Я ищу сотрудников" className="mb-6 h-32 w-auto" />
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80" alt="Я ищу сотрудников" className="mb-6 h-32 w-32 rounded-full object-cover" />
               <div>
                 <h3 className="text-xl mb-1">Я ищу сотрудников</h3>
                 <p className="text-muted-foreground">

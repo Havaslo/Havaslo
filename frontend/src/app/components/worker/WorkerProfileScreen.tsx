@@ -55,7 +55,7 @@ export function WorkerProfileScreen() {
         <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0 overflow-hidden ring-2 ring-white/30">
-              <img src="/role-selection-worker.svg" alt="Аватар" className="h-full w-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Аватар" className="h-full w-full object-cover" />
             </div>
             <div className="flex-1 text-white pt-2">
               <h1 className="text-2xl mb-1">Максим Иванов</h1>
