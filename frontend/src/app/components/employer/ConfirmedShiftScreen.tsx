@@ -3,8 +3,22 @@ import { MapPin, Clock, Phone, CheckCircle, Star, MessageCircle } from "lucide-r
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const confirmedWorkers = [
-  { id: 1, name: "Максим И.", rating: 4.8, phone: "+7 (999) 123-45-67", status: "confirmed", avatar: "👤" },
-  { id: 2, name: "Анна К.", rating: 5.0, phone: "+7 (999) 234-56-78", status: "arrived", avatar: "👩" },
+  {
+    id: 1,
+    name: "Максим И.",
+    rating: 4.8,
+    phone: "+7 (999) 123-45-67",
+    status: "confirmed",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
+  },
+  {
+    id: 2,
+    name: "Анна К.",
+    rating: 5.0,
+    phone: "+7 (999) 234-56-78",
+    status: "arrived",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
+  },
 ];
 
 export function ConfirmedShiftScreen() {
@@ -17,7 +31,7 @@ export function ConfirmedShiftScreen() {
       <EmployerPageHeader title="Подтвержденная смена" subtitle="Бариста" />
 
       <div className="flex-1 overflow-y-auto px-6 py-4">
-        <div className="bg-white rounded-3xl p-6 shadow-lg mb-6">
+        <div className="mb-6 rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <h3 className="text-lg mb-4">Детали смены</h3>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -35,10 +49,10 @@ export function ConfirmedShiftScreen() {
           <h3 className="text-lg mb-4">Назначенные сотрудники ({confirmedWorkers.length})</h3>
           <div className="space-y-3">
             {confirmedWorkers.map((worker) => (
-              <div key={worker.id} className="bg-white rounded-2xl p-5 shadow-md">
+              <div key={worker.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center text-2xl flex-shrink-0">
-                    {worker.avatar}
+                  <div className="h-14 w-14 overflow-hidden rounded-full bg-muted flex-shrink-0">
+                    <img src={worker.avatar} alt={worker.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-start justify-between mb-2">
@@ -86,7 +100,7 @@ export function ConfirmedShiftScreen() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-lg">
+        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <h3 className="text-lg mb-4">Чек-лист выхода</h3>
           <div className="space-y-3">
             <label className="flex items-center gap-3 p-3 bg-muted rounded-xl">
