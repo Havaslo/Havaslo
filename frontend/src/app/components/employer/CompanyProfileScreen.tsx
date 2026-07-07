@@ -3,9 +3,9 @@ import { MapPin, Star, Settings, LogOut, ChevronRight } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 
 const reviews = [
-  { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "👤" },
-  { id: 2, worker: "Анна К.", rating: 5, text: "Приятная атмосфера, вежливый персонал", date: "31 мая 2026", avatar: "👩" },
-  { id: 3, worker: "Дмитрий М.", rating: 4, text: "Хорошие условия работы", date: "30 мая 2026", avatar: "👨" },
+  { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
+  { id: 2, worker: "Анна К.", rating: 5, text: "Приятная атмосфера, вежливый персонал", date: "31 мая 2026", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80" },
+  { id: 3, worker: "Дмитрий М.", rating: 4, text: "Хорошие условия работы", date: "30 мая 2026", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80" },
 ];
 
 export function CompanyProfileScreen() {
@@ -16,9 +16,11 @@ export function CompanyProfileScreen() {
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-4">
-      <div className="bg-gradient-to-br from-[#0F172A] to-[#334155] px-6 pt-12 pb-8">
+        <div className="bg-gradient-to-br from-[#0F172A] to-[#334155] px-6 pt-12 pb-8">
         <div className="flex items-start gap-4 mb-6">
-          <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center text-5xl">☕</div>
+          <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-white">
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80" alt="Coffee Lab" className="h-full w-full object-cover" />
+          </div>
           <div className="flex-1 text-white pt-2">
             <h1 className="text-2xl mb-2">Coffee Lab</h1>
             <div className="flex items-center gap-2 mb-2">
@@ -35,7 +37,7 @@ export function CompanyProfileScreen() {
       </div>
 
       <div className="px-6 py-6 space-y-6">
-        <div className="bg-white rounded-3xl p-6 shadow-lg">
+        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <h3 className="text-lg mb-4">Информация о компании</h3>
           <div className="space-y-3 text-sm">
             <div><span className="text-muted-foreground">ИНН:</span> <span className="ml-2">7701234567</span></div>
@@ -44,7 +46,7 @@ export function CompanyProfileScreen() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-lg">
+        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <h3 className="text-lg mb-4">Адреса точек</h3>
           <div className="space-y-3">
             {[
@@ -63,14 +65,14 @@ export function CompanyProfileScreen() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 shadow-lg">
+        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <h3 className="text-lg mb-4">Отзывы исполнителей</h3>
           <div className="space-y-4">
             {reviews.map((review) => (
               <div key={review.id} className="p-4 bg-muted rounded-2xl">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl">
-                    {review.avatar}
+                  <div className="h-10 w-10 overflow-hidden rounded-full bg-white">
+                    <img src={review.avatar} alt={review.worker} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
@@ -93,7 +95,7 @@ export function CompanyProfileScreen() {
         <div className="space-y-2">
           <button
             onClick={() => alert("Настройки появятся в следующей версии")}
-            className="w-full flex items-center justify-between p-4 bg-white rounded-2xl shadow-md"
+            className="w-full flex items-center justify-between rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none"
           >
             <div className="flex items-center gap-3">
               <Settings className="w-5 h-5 text-muted-foreground" />
@@ -103,7 +105,7 @@ export function CompanyProfileScreen() {
           </button>
           <button
             onClick={() => navigate("/")}
-            className="w-full flex items-center justify-between p-4 bg-white rounded-2xl shadow-md text-destructive"
+            className="w-full flex items-center justify-between rounded-2xl border border-[#D1D5DB] bg-white p-4 text-destructive shadow-none"
           >
             <div className="flex items-center gap-3">
               <LogOut className="w-5 h-5" />
