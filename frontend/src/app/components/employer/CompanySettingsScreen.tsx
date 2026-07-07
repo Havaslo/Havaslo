@@ -52,8 +52,8 @@ export function CompanySettingsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-5 pt-12">
-        <div className="flex items-center gap-4">
+      <div className="sticky top-0 z-10 border-b border-border bg-background px-6 pb-4 pt-12">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/employer/profile")}
             className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted"
@@ -61,7 +61,7 @@ export function CompanySettingsScreen() {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <div>
-            <h1 className="text-2xl">Настройки компании</h1>
+            <h1 className="text-[28px] font-semibold leading-none tracking-[-0.02em]">Настройки компании</h1>
             <p className="text-sm text-muted-foreground">
               Управляйте внешним видом кабинета компании
             </p>
