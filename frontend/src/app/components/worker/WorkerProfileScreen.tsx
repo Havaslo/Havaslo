@@ -317,20 +317,6 @@ export function WorkerProfileScreen() {
 
         <div className="h-3 bg-background" />
 
-        {/* Community coming soon */}
-        <div className="px-6 py-6 bg-card">
-          <div className="flex items-center gap-3 p-4 bg-muted rounded-2xl opacity-60">
-            <span className="text-2xl">🌐</span>
-            <div className="flex-1">
-              <div className="text-sm font-medium">Сообщество</div>
-              <div className="text-xs text-muted-foreground">Скоро — форум исполнителей, советы, истории</div>
-            </div>
-            <span className="px-2 py-0.5 bg-muted-foreground/20 text-muted-foreground rounded-full text-xs">Скоро</span>
-          </div>
-        </div>
-
-        <div className="h-3 bg-background" />
-
         {/* Settings */}
         <div className="px-6 py-6 bg-card space-y-2">
           <button
