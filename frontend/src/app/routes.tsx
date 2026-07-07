@@ -19,6 +19,7 @@ import { ApplicantsScreen } from "./components/employer/ApplicantsScreen";
 import { ConfirmedShiftScreen } from "./components/employer/ConfirmedShiftScreen";
 import { AnalyticsScreen } from "./components/employer/AnalyticsScreen";
 import { CompanyProfileScreen } from "./components/employer/CompanyProfileScreen";
+import { TeamManagementScreen } from "./components/employer/TeamManagementScreen";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { RootLayout } from "./components/layouts/RootLayout";
 import { AdminLayout } from "./components/layouts/AdminLayout";
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
       { path: "employer/shift/:id/confirmed", Component: ConfirmedShiftScreen },
       { path: "employer/analytics", Component: AnalyticsScreen },
       { path: "employer/profile", Component: CompanyProfileScreen },
+      { path: "employer/team", Component: TeamManagementScreen },
     ],
   },
   {
