@@ -49,8 +49,14 @@ export function CompanyProfileScreen() {
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-4">
-        <div className="bg-gradient-to-br from-[#0F172A] to-[#334155] px-6 pt-12 pb-8">
-        <div className="flex items-start gap-4 mb-6">
+        <div className="relative overflow-hidden px-6 pt-12 pb-8">
+        <img
+          src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"
+          alt="Шапка профиля компании"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A]/85 to-[#334155]/80" />
+        <div className="relative flex items-start gap-4 mb-6">
           <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-white">
             <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80" alt="Coffee Lab" className="h-full w-full object-cover" />
           </div>
@@ -185,7 +191,7 @@ export function CompanyProfileScreen() {
 
         <div className="space-y-2">
           <button
-            onClick={() => alert("Настройки появятся в следующей версии")}
+            onClick={() => navigate("/employer/profile/settings")}
             className="w-full flex items-center justify-between rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none"
           >
             <div className="flex items-center gap-3">

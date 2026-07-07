@@ -1,0 +1,174 @@
+import { ChangeEvent, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, Building2, Camera, ImagePlus, Palette } from "lucide-react";
+
+import { EmployerTabBar } from "../shared/EmployerTabBar";
+
+const defaultAvatar = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
+const defaultCover = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
+
+export function CompanySettingsScreen() {
+  document.title = "GIGO - Company Settings";
+
+  const navigate = useNavigate();
+  const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
+  const [coverPreview, setCoverPreview] = useState(defaultCover);
+  const [companyName, setCompanyName] = useState("Coffee Lab");
+
+  const appearanceSummary = useMemo(() => {
+    const avatarChanged = avatarPreview !== defaultAvatar;
+    const coverChanged = coverPreview !== defaultCover;
+
+    if (avatarChanged && coverChanged) {
+      return "Аватар и шапка обновлены";
+    }
+
+    if (avatarChanged) {
+      return "Обновлён аватар компании";
+    }
+
+    if (coverChanged) {
+      return "Обновлена картинка в шапке";
+    }
+
+    return "Пока используются стандартные изображения профиля";
+  }, [avatarPreview, coverPreview]);
+
+  const handleImageUpload = (
+    event: ChangeEvent<HTMLInputElement>,
+    type: "avatar" | "cover",
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const previewUrl = URL.createObjectURL(file);
+
+    if (type === "avatar") {
+      setAvatarPreview(previewUrl);
+    } else {
+      setCoverPreview(previewUrl);
+    }
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      <div className="sticky top-0 z-10 border-b border-border bg-white px-6 pb-5 pt-12">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate("/employer/profile")}
+            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </button>
+          <div>
+            <h1 className="text-2xl">Настройки компании</h1>
+            <p className="text-sm text-muted-foreground">
+              Управляйте внешним видом кабинета компании
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto pb-28">
+        <div className="space-y-6 px-6 py-6">
+          <div className="overflow-hidden rounded-[28px] border border-[#D1D5DB] bg-white shadow-none">
+            <div className="relative h-40 bg-slate-100">
+              <img
+                src={coverPreview}
+                alt="Обложка профиля компании"
+                className="h-full w-full object-cover"
+              />
+              <label className="absolute bottom-4 right-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm shadow-sm">
+                <ImagePlus className="h-4 w-4" />
+                Сменить шапку
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) => handleImageUpload(event, "cover")}
+                />
+              </label>
+            </div>
+
+            <div className="relative px-6 pb-6 pt-16">
+              <div className="absolute -top-12 left-6 h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-white shadow-sm">
+                <img
+                  src={avatarPreview}
+                  alt="Аватар компании"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl">{companyName}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{appearanceSummary}</p>
+                </div>
+
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-sm">
+                  <Camera className="h-4 w-4" />
+                  Сменить аватар
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => handleImageUpload(event, "avatar")}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+            <div className="mb-4 flex items-center gap-2">
+              <Palette className="h-5 w-5 text-muted-foreground" />
+              <h3 className="text-lg">Внешний вид кабинета</h3>
+            </div>
+
+            <div className="space-y-4 text-sm">
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">Название компании</span>
+                <input
+                  value={companyName}
+                  onChange={(event) => setCompanyName(event.target.value)}
+                  className="h-12 w-full rounded-2xl border border-[#D1D5DB] bg-white px-4 outline-none"
+                />
+              </label>
+
+              <div className="rounded-2xl bg-muted p-4">
+                <div className="mb-2 flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="font-medium">Что можно настроить сейчас</span>
+                </div>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  <li>• фото аватара компании</li>
+                  <li>• картинку в шапке профиля</li>
+                  <li>• название компании в верхнем блоке</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/employer/profile")}
+              className="flex-1 rounded-2xl border border-[#D1D5DB] bg-white px-4 py-3 text-sm"
+            >
+              Назад
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/employer/profile")}
+              className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white"
+            >
+              Сохранить изменения
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <EmployerTabBar />
+    </div>
+  );
+}
