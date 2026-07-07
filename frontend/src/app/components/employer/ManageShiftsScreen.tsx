@@ -66,7 +66,7 @@ export function ManageShiftsScreen() {
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
         {activeTab === "active" && shifts.active.map((shift) => (
-          <div key={shift.id} className="bg-white rounded-2xl p-5 shadow-md">
+          <div key={shift.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg mb-1">{shift.title}</h3>
@@ -93,7 +93,7 @@ export function ManageShiftsScreen() {
         ))}
 
         {activeTab === "scheduled" && shifts.scheduled.map((shift) => (
-          <div key={shift.id} className="bg-white rounded-2xl p-5 shadow-md opacity-80">
+          <div key={shift.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none opacity-80">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg mb-1">{shift.title}</h3>
@@ -119,7 +119,7 @@ export function ManageShiftsScreen() {
         ))}
 
         {activeTab === "completed" && shifts.completed.map((shift) => (
-          <div key={shift.id} className="bg-white rounded-2xl p-5 shadow-md">
+          <div key={shift.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg mb-1">{shift.title}</h3>
