@@ -61,11 +61,11 @@ export function TeamManagementScreen() {
         <div className="space-y-4">
           {teamMembers.map((member) => (
             <div key={member.id} className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
-              <div className="mb-4 flex items-start gap-3">
-                <div className="h-12 w-12 overflow-hidden rounded-full bg-muted">
+              <div className="mb-4">
+                <div className="mb-4 h-12 w-12 overflow-hidden rounded-full bg-muted">
                   <img src={member.avatar} alt={member.name} className="h-full w-full object-cover" />
                 </div>
-                <div className="flex-1 space-y-3">
+                <div className="space-y-3">
                   <input value={member.name} onChange={(e) => updateTeamMember(member.id, "name", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
                   <input value={member.email} onChange={(e) => updateTeamMember(member.id, "email", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
                   <select value={member.role} onChange={(e) => updateTeamMember(member.id, "role", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none">
