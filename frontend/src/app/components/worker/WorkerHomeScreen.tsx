@@ -39,7 +39,7 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
     <button
       onClick={onClick}
       className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border bg-card ${
-        urgent ? "border-red-200" : "border-border"
+        urgent ? "border-red-200 dark:border-red-500/30" : "border-border"
       }`}
       style={
         urgent
@@ -73,7 +73,7 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
         </div>
       </div>
 
-      <div className={`pt-4 border-t ${urgent ? "border-red-200" : "border-border"}`}>
+      <div className={`pt-4 border-t ${urgent ? "border-red-200 dark:border-red-500/30" : "border-border"}`}>
         <div className={`text-2xl mb-4 ${urgent ? "text-red-500" : "text-primary"}`}>{shift.rate} ₽/час</div>
         <div className={`w-full px-6 py-3 rounded-xl text-center ${urgent ? "bg-red-500 text-white" : "bg-primary text-primary-foreground"}`}>
           Подробнее

@@ -401,7 +401,7 @@ export function ShiftCatalogScreen() {
             key={shift.id}
             onClick={() => navigate(`/worker/shift/${shift.id}`)}
             className={`w-full rounded-3xl border bg-card p-5 text-left transition-all ${
-              shift.urgent ? "border-red-200" : "border-border"
+              shift.urgent ? "border-red-200 dark:border-red-500/30" : "border-border"
             }`}
             style={
               shift.urgent
