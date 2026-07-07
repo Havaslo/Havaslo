@@ -197,7 +197,7 @@ export function EmployerDashboardScreen() {
 
           <div className="space-y-3">
             {todayWorkers.map((worker) => (
-              <div key={worker.id} className="bg-white rounded-2xl p-4 shadow-md">
+              <div key={worker.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none">
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
                     <img src={worker.avatar} alt={worker.name} className="h-full w-full object-cover" />
@@ -235,7 +235,7 @@ export function EmployerDashboardScreen() {
 
           <div className="space-y-3">
             {recentApplicants.map((applicant) => (
-              <div key={applicant.id} className="bg-white rounded-2xl p-4 shadow-md">
+              <div key={applicant.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none">
                 <div className="flex items-center gap-4 mb-3">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
                     <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
