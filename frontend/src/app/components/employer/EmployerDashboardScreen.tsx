@@ -105,7 +105,7 @@ export function EmployerDashboardScreen() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <div key={index} className="rounded-2xl bg-muted p-4 text-[#374151]">
+              <div key={index} className="rounded-2xl border border-[#D1D5DB] bg-muted p-4 text-[#374151]">
                 <div className="flex items-center justify-between mb-2">
                   <Icon className="w-5 h-5 text-[#6B7280]" />
                   <span className="rounded-full bg-white/80 px-2 py-1 text-xs text-[#4B5563]">
