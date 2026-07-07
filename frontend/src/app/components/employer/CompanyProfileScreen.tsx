@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
@@ -14,15 +14,11 @@ export function CompanyProfileScreen() {
 
   const navigate = useNavigate();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [locations, setLocations] = useState([
+  const [locations] = useState([
     { id: 1, name: "Coffee Lab Тверская", address: "ул. Тверская, 12" },
     { id: 2, name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48" },
     { id: 3, name: "Coffee Lab Мира", address: "пр-т Мира, 102" },
   ]);
-  const [locationModalMode, setLocationModalMode] = useState<"create" | "edit" | null>(null);
-  const [editingLocationId, setEditingLocationId] = useState<number | null>(null);
-  const [locationForm, setLocationForm] = useState({ name: "", address: "" });
-  const [locationFormError, setLocationFormError] = useState("");
   const [companyInfo, setCompanyInfo] = useState({
     name: "Coffee Lab",
     inn: "7701234567",
@@ -48,72 +44,6 @@ export function CompanyProfileScreen() {
 
   const updateCompanyField = (field: keyof typeof companyInfo, value: string) => {
     setCompanyInfo((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const editingLocation = useMemo(
-    () => locations.find((location) => location.id === editingLocationId) ?? null,
-    [editingLocationId, locations],
-  );
-
-  const resetLocationForm = () => {
-    setLocationForm({ name: "", address: "" });
-    setLocationFormError("");
-    setEditingLocationId(null);
-    setLocationModalMode(null);
-  };
-
-  const openCreateLocationModal = () => {
-    setLocationForm({ name: "", address: "" });
-    setLocationFormError("");
-    setEditingLocationId(null);
-    setLocationModalMode("create");
-  };
-
-  const openEditLocationModal = (locationId: number) => {
-    const location = locations.find((item) => item.id === locationId);
-    if (!location) return;
-
-    setLocationForm({ name: location.name, address: location.address });
-    setLocationFormError("");
-    setEditingLocationId(location.id);
-    setLocationModalMode("edit");
-  };
-
-  const updateLocationField = (field: "name" | "address", value: string) => {
-    setLocationForm((prev) => ({ ...prev, [field]: value }));
-    if (locationFormError) {
-      setLocationFormError("");
-    }
-  };
-
-  const handleLocationSubmit = () => {
-    const name = locationForm.name.trim();
-    const address = locationForm.address.trim();
-
-    if (!name || !address) {
-      setLocationFormError("Заполните название точки и адрес");
-      return;
-    }
-
-    if (locationModalMode === "edit" && editingLocationId !== null) {
-      setLocations((prev) =>
-        prev.map((location) =>
-          location.id === editingLocationId ? { ...location, name, address } : location,
-        ),
-      );
-      resetLocationForm();
-      return;
-    }
-
-    setLocations((prev) => [
-      ...prev,
-      {
-        id: prev.length ? Math.max(...prev.map((location) => location.id)) + 1 : 1,
-        name,
-        address,
-      },
-    ]);
-    resetLocationForm();
   };
 
   return (
@@ -196,7 +126,7 @@ export function CompanyProfileScreen() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg">Адреса точек</h3>
             <button
-              onClick={openCreateLocationModal}
+              onClick={() => navigate("/employer/profile/locations/new")}
               className="inline-flex h-10 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
             >
               Создать
@@ -214,7 +144,7 @@ export function CompanyProfileScreen() {
                     </div>
                   </div>
                   <button
-                    onClick={() => openEditLocationModal(location.id)}
+                    onClick={() => navigate(`/employer/profile/locations/${location.id}/edit`)}
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D1D5DB] bg-white text-muted-foreground"
                     aria-label={`Редактировать ${location.name}`}
                   >
@@ -304,75 +234,6 @@ export function CompanyProfileScreen() {
                 <span className="mb-1 block text-muted-foreground">На платформе с</span>
                 <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
               </label>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {locationModalMode && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-4 pt-10">
-          <div className="w-full max-w-md rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-lg">
-                  {locationModalMode === "create" ? "Создание точки" : "Редактирование точки"}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {locationModalMode === "create"
-                    ? "Добавьте новую точку компании"
-                    : `Обновите данные для ${editingLocation?.name ?? "точки"}`}
-                </p>
-              </div>
-              <button
-                onClick={resetLocationForm}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground"
-                aria-label="Закрыть форму точки"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-sm">
-              <label className="block">
-                <span className="mb-1 block text-muted-foreground">Название точки</span>
-                <input
-                  value={locationForm.name}
-                  onChange={(e) => updateLocationField("name", e.target.value)}
-                  placeholder="Например, Coffee Lab Патриаршие"
-                  className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none"
-                />
-              </label>
-
-              <label className="block">
-                <span className="mb-1 block text-muted-foreground">Адрес</span>
-                <input
-                  value={locationForm.address}
-                  onChange={(e) => updateLocationField("address", e.target.value)}
-                  placeholder="Например, Малый Палашёвский пер., 6"
-                  className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none"
-                />
-              </label>
-
-              {locationFormError && (
-                <p className="rounded-xl bg-[#FEF2F2] px-3 py-2 text-sm text-[#B91C1C]">
-                  {locationFormError}
-                </p>
-              )}
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  onClick={resetLocationForm}
-                  className="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-4 py-3 text-sm"
-                >
-                  Отмена
-                </button>
-                <button
-                  onClick={handleLocationSubmit}
-                  className="flex-1 rounded-xl bg-[#111827] px-4 py-3 text-sm text-white"
-                >
-                  {locationModalMode === "create" ? "Создать" : "Сохранить"}
-                </button>
-              </div>
             </div>
           </div>
         </div>
