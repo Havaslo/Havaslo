@@ -52,7 +52,7 @@ export function CompanySettingsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 border-b border-border bg-white px-6 pb-5 pt-12">
+      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-5 pt-12">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/employer/profile")}
@@ -71,14 +71,14 @@ export function CompanySettingsScreen() {
 
       <div className="flex-1 overflow-y-auto pb-28">
         <div className="space-y-6 px-6 py-6">
-          <div className="overflow-hidden rounded-[28px] border border-[#D1D5DB] bg-white shadow-none">
+          <div className="overflow-hidden rounded-[28px] border border-border bg-card shadow-none">
             <div className="relative h-40 bg-slate-100">
               <img
                 src={coverPreview}
                 alt="Обложка профиля компании"
                 className="h-full w-full object-cover"
               />
-              <label className="absolute bottom-4 right-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm shadow-sm">
+              <label className="absolute bottom-4 right-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-sm">
                 <ImagePlus className="h-4 w-4" />
                 Сменить шапку
                 <input
@@ -91,7 +91,7 @@ export function CompanySettingsScreen() {
             </div>
 
             <div className="relative px-6 pb-6 pt-16">
-              <div className="absolute -top-12 left-6 h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-white shadow-sm">
+              <div className="absolute -top-12 left-6 h-24 w-24 overflow-hidden rounded-full border-4 border-card bg-card shadow-sm">
                 <img
                   src={avatarPreview}
                   alt="Аватар компании"
@@ -105,7 +105,7 @@ export function CompanySettingsScreen() {
                   <p className="mt-1 text-sm text-muted-foreground">{appearanceSummary}</p>
                 </div>
 
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-sm">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">
                   <Camera className="h-4 w-4" />
                   Сменить аватар
                   <input
@@ -119,7 +119,7 @@ export function CompanySettingsScreen() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
             <div className="mb-4 flex items-center gap-2">
               <Palette className="h-5 w-5 text-muted-foreground" />
               <h3 className="text-lg">Внешний вид кабинета</h3>
@@ -131,7 +131,7 @@ export function CompanySettingsScreen() {
                 <input
                   value={companyName}
                   onChange={(event) => setCompanyName(event.target.value)}
-                  className="h-12 w-full rounded-2xl border border-[#D1D5DB] bg-white px-4 outline-none"
+                  className="h-12 w-full rounded-2xl border border-border bg-input-background px-4 outline-none"
                 />
               </label>
 
@@ -153,7 +153,7 @@ export function CompanySettingsScreen() {
             <button
               type="button"
               onClick={() => navigate("/employer/profile")}
-              className="flex-1 rounded-2xl border border-[#D1D5DB] bg-white px-4 py-3 text-sm"
+              className="flex-1 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground"
             >
               Назад
             </button>

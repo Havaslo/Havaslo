@@ -6,6 +6,7 @@ import {
   ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
+import { ThemeToggle } from "../shared/ThemeToggle";
 
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
@@ -99,6 +100,10 @@ export function WorkerProfileScreen() {
             <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
               <div className="h-full w-[94%] bg-white rounded-full" />
             </div>
+          </div>
+
+          <div className="flex justify-end">
+            <ThemeToggle label="Тема кабинета" />
           </div>
 
         </div>

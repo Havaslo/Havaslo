@@ -144,7 +144,7 @@ export function LocationFormScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 border-b border-border bg-white px-6 pb-5 pt-12">
+      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-5 pt-12">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/employer/profile")}
@@ -167,7 +167,7 @@ export function LocationFormScreen() {
 
       <div className="flex-1 overflow-y-auto pb-28">
         <div className="space-y-6 px-6 py-6">
-          <div className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
             <div className="mb-4">
               <h2 className="text-lg">Данные точки</h2>
               <p className="text-sm text-muted-foreground">
@@ -182,7 +182,7 @@ export function LocationFormScreen() {
                   value={formData.name}
                   onChange={(event) => updateField("name", event.target.value)}
                   placeholder="Например, Coffee Lab Патриаршие"
-                  className="h-12 w-full rounded-2xl border border-[#D1D5DB] bg-white px-4 outline-none"
+                  className="h-12 w-full rounded-2xl border border-border bg-input-background px-4 outline-none"
                 />
               </label>
 
@@ -194,7 +194,7 @@ export function LocationFormScreen() {
                     value={formData.address}
                     onChange={(event) => updateField("address", event.target.value)}
                     placeholder="Начните вводить адрес точки"
-                    className="h-12 w-full rounded-2xl border border-[#D1D5DB] bg-white pl-11 pr-11 outline-none"
+                    className="h-12 w-full rounded-2xl border border-border bg-input-background pl-11 pr-11 outline-none"
                   />
                   {formData.address && (
                     <button
@@ -215,7 +215,7 @@ export function LocationFormScreen() {
                 </div>
 
                 {(addressSuggestions.length > 0 || suggestionError) && (
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+                  <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card">
                     {suggestionError ? (
                       <div className="px-4 py-3 text-sm text-[#B91C1C]">{suggestionError}</div>
                     ) : (
@@ -248,7 +248,7 @@ export function LocationFormScreen() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+          <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg">Точка на карте</h2>
@@ -284,7 +284,7 @@ export function LocationFormScreen() {
             <button
               type="button"
               onClick={() => navigate("/employer/profile")}
-              className="flex-1 rounded-2xl border border-[#D1D5DB] bg-white px-4 py-3 text-sm"
+              className="flex-1 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground"
             >
               Отмена
             </button>

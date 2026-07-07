@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { ThemeToggle } from "../shared/ThemeToggle";
 
 const reviews = [
   { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
@@ -73,10 +74,13 @@ export function CompanyProfileScreen() {
             </div>
           </div>
         </div>
+        <div className="relative flex justify-end">
+          <ThemeToggle label="Тема кабинета" />
+        </div>
       </div>
 
-      <div className="px-6 py-6 space-y-6">
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="px-6 py-6 space-y-6">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg">Информация о компании</h3>
           </div>
@@ -88,14 +92,14 @@ export function CompanyProfileScreen() {
           </div>
           <button
             onClick={() => setIsEditModalOpen(true)}
-            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm text-foreground"
           >
             <Pencil className="h-4 w-4" />
             Редактировать
           </button>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-lg">Команда компании</h3>
@@ -121,19 +125,19 @@ export function CompanyProfileScreen() {
           </div>
           <button
             onClick={() => navigate("/employer/team")}
-            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm text-foreground"
           >
             <Pencil className="h-4 w-4" />
             Редактировать
           </button>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg">Адреса точек</h3>
             <button
               onClick={() => navigate("/employer/profile/locations/new")}
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-card px-4 text-sm text-foreground"
             >
               Создать
             </button>
@@ -151,7 +155,7 @@ export function CompanyProfileScreen() {
                   </div>
                   <button
                     onClick={() => navigate(`/employer/profile/locations/${location.id}/edit`)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D1D5DB] bg-white text-muted-foreground"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground"
                     aria-label={`Редактировать ${location.name}`}
                   >
                     <Pencil className="h-4 w-4" />
@@ -162,7 +166,7 @@ export function CompanyProfileScreen() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Отзывы исполнителей</h3>
           <div className="space-y-4">
             {reviews.map((review) => (
@@ -192,7 +196,7 @@ export function CompanyProfileScreen() {
         <div className="space-y-2">
           <button
             onClick={() => navigate("/employer/profile/settings")}
-            className="w-full flex items-center justify-between rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none"
+            className="w-full flex items-center justify-between rounded-2xl border border-border bg-card p-4 shadow-none"
           >
             <div className="flex items-center gap-3">
               <Settings className="w-5 h-5 text-muted-foreground" />
@@ -202,7 +206,7 @@ export function CompanyProfileScreen() {
           </button>
           <button
             onClick={() => navigate("/")}
-            className="w-full flex items-center justify-between rounded-2xl border border-[#D1D5DB] bg-white p-4 text-destructive shadow-none"
+            className="w-full flex items-center justify-between rounded-2xl border border-border bg-card p-4 text-destructive shadow-none"
           >
             <div className="flex items-center gap-3">
               <LogOut className="w-5 h-5" />
@@ -216,7 +220,7 @@ export function CompanyProfileScreen() {
 
       {isEditModalOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-4 pt-10">
-          <div className="w-full max-w-md rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+          <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-none">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="whitespace-nowrap text-lg">Редактирование компании</h3>
               <button onClick={() => setIsEditModalOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground">
@@ -226,19 +230,19 @@ export function CompanyProfileScreen() {
             <div className="space-y-4 text-sm">
               <label className="block">
                 <span className="mb-1 block text-muted-foreground">Название компании</span>
-                <input value={companyInfo.name} onChange={(e) => updateCompanyField("name", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                <input value={companyInfo.name} onChange={(e) => updateCompanyField("name", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
               </label>
               <label className="block">
                 <span className="mb-1 block text-muted-foreground">ИНН</span>
-                <input value={companyInfo.inn} onChange={(e) => updateCompanyField("inn", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                <input value={companyInfo.inn} onChange={(e) => updateCompanyField("inn", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
               </label>
               <label className="block">
                 <span className="mb-1 block text-muted-foreground">Опубликовано смен</span>
-                <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
               </label>
               <label className="block">
                 <span className="mb-1 block text-muted-foreground">На платформе с</span>
-                <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
               </label>
             </div>
           </div>
