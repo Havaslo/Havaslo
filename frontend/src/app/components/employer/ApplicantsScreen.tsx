@@ -20,7 +20,7 @@ const applicants = [
     phone: "+7 (999) 123-45-67",
     telegram: "@maxim_i",
     whatsapp: "+79991234567",
-    avatar: "👤",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: ["medbook", "selfemployed", "verified"],
   },
@@ -40,7 +40,7 @@ const applicants = [
     phone: "+7 (999) 234-56-78",
     telegram: "@anna_k",
     whatsapp: "+79992345678",
-    avatar: "👩",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: ["medbook", "selfemployed", "verified", "top"],
   },
@@ -60,7 +60,7 @@ const applicants = [
     phone: "+7 (999) 345-67-89",
     telegram: "@dmitry_m",
     whatsapp: "+79993456789",
-    avatar: "👨",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
     violations: [{ type: "late", label: "Опоздание", date: "3 мая" }],
     badges: ["medbook", "verified"],
   },
@@ -80,7 +80,7 @@ const applicants = [
     phone: "+7 (999) 456-78-90",
     telegram: "@elena_s",
     whatsapp: "+79994567890",
-    avatar: "👩",
+    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: ["selfemployed", "verified"],
   },
@@ -129,11 +129,11 @@ export function ApplicantsScreen() {
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 pb-8">
         {applicants.map((applicant) => (
-          <div key={applicant.id} className="bg-white rounded-3xl p-5 shadow-lg">
+          <div key={applicant.id} className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
             {/* Header */}
             <div className="flex items-start gap-4 mb-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center text-3xl flex-shrink-0 relative">
-                {applicant.avatar}
+              <div className="relative h-16 w-16 overflow-hidden rounded-full bg-muted flex-shrink-0">
+                <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
                 {applicant.violations.length > 0 && (
                   <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs">
                     !
