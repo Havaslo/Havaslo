@@ -52,51 +52,51 @@ export function WorkerProfileScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-24">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-[32px]">
+        <div className="bg-muted px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0 overflow-hidden ring-2 ring-white/30">
+            <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0 overflow-hidden ring-2 ring-border">
               <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Аватар" className="h-full w-full object-cover" />
             </div>
-            <div className="flex-1 text-white pt-2">
+            <div className="flex-1 pt-2">
               <h1 className="text-2xl mb-1">Максим Иванов</h1>
-              <p className="text-white/80 mb-1 text-sm">Москва · Патриаршие</p>
+              <p className="text-muted-foreground mb-1 text-sm">Москва · Патриаршие</p>
             </div>
           </div>
 
           <div className="space-y-3 mb-4">
             <div className="grid grid-cols-3 gap-3 mb-3">
-              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Star className="w-4 h-4 text-white fill-white" />
-                  <span className="text-white/80 text-sm">Рейтинг</span>
+                  <Star className="w-4 h-4 text-[#FF6B00] fill-[#FF6B00]" />
+                  <span className="text-muted-foreground text-sm">Рейтинг</span>
                 </div>
-                <div className="text-2xl text-white">4.8</div>
+                <div className="text-2xl">4.8</div>
               </div>
-              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <BriefcaseIcon className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">Смены</span>
+                  <BriefcaseIcon className="w-4 h-4 text-[#FF6B00]" />
+                  <span className="text-muted-foreground text-sm">Смены</span>
                 </div>
-                <div className="text-2xl text-white">147</div>
+                <div className="text-2xl">147</div>
               </div>
-              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Award className="w-4 h-4 text-white" />
-                  <span className="text-white/80 text-sm">Баллы</span>
+                  <Award className="w-4 h-4 text-[#FF6B00]" />
+                  <span className="text-muted-foreground text-sm">Баллы</span>
                 </div>
-                <div className="text-2xl text-white">128</div>
+                <div className="text-2xl">128</div>
               </div>
             </div>
           </div>
 
           {/* Reliability mini */}
-          <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4 mb-4">
+          <div className="bg-card rounded-2xl p-4 mb-4">
             <div className="flex items-center gap-2 mb-2">
-              <Shield className="w-4 h-4 text-white" />
-              <span className="text-white text-sm">Надёжность</span>
-              <span className="ml-auto text-white font-semibold">94%</span>
+              <Shield className="w-4 h-4 text-[#FF6B00]" />
+              <span className="text-sm">Надёжность</span>
+              <span className="ml-auto font-semibold">94%</span>
             </div>
-            <div className="w-full h-1.5 bg-card/20 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-background rounded-full overflow-hidden">
               <div className="h-full w-[94%] bg-[#FF6B00] rounded-full" />
             </div>
           </div>
