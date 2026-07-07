@@ -47,10 +47,10 @@ export function WorkerSettingsScreen() {
             </div>
 
             <div className="flex items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-              <div className="flex items-center gap-4">
+              <div className="flex items-start gap-4">
                 <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-card text-3xl">
                   {avatarPreview ? (
-                    <img src={avatarPreview} alt="Аватар профиля" className="h-full w-full object-cover" />
+                    <img src={avatarPreview} alt="Аватар профиля" className="h-full w-full rounded-full object-cover" />
                   ) : (
                     <span>{defaultAvatar}</span>
                   )}
