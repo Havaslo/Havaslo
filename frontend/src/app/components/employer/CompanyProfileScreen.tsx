@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil } from "lucide-react";
+import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 
 const reviews = [
@@ -14,6 +14,7 @@ export function CompanyProfileScreen() {
 
   const navigate = useNavigate();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [companyInfo, setCompanyInfo] = useState({
     name: "Coffee Lab",
     inn: "7701234567",
@@ -94,7 +95,7 @@ export function CompanyProfileScreen() {
 
           <div className="space-y-4">
             {teamMembers.map((member) => (
-              <div key={member.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4">
+              <div key={member.id} className="rounded-2xl bg-muted p-4">
                 <div className="flex items-start gap-3">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted">
                     <img src={member.avatar} alt={member.name} className="h-full w-full object-cover" />
@@ -109,7 +110,7 @@ export function CompanyProfileScreen() {
             ))}
           </div>
           <button
-            onClick={() => alert("Управление командой откроется на отдельной странице")}
+            onClick={() => setIsTeamModalOpen(true)}
             className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
           >
             <Pencil className="h-4 w-4" />
@@ -192,8 +193,10 @@ export function CompanyProfileScreen() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-4 pt-10">
           <div className="w-full max-w-md rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="text-lg">Редактирование компании</h3>
-              <button onClick={() => setIsEditModalOpen(false)} className="text-sm text-muted-foreground">Закрыть</button>
+              <h3 className="whitespace-nowrap text-lg">Редактирование компании</h3>
+              <button onClick={() => setIsEditModalOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground">
+                <X className="h-4 w-4" />
+              </button>
             </div>
             <div className="space-y-4 text-sm">
               <label className="block">
@@ -204,16 +207,30 @@ export function CompanyProfileScreen() {
                 <span className="mb-1 block text-muted-foreground">ИНН</span>
                 <input value={companyInfo.inn} onChange={(e) => updateCompanyField("inn", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="mb-1 block text-muted-foreground">Опубликовано смен</span>
-                  <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-muted-foreground">На платформе с</span>
-                  <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
-                </label>
-              </div>
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">Опубликовано смен</span>
+                <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">На платформе с</span>
+                <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isTeamModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pb-4 pt-10">
+          <div className="w-full max-w-md rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="whitespace-nowrap text-lg">Редактирование команды</h3>
+              <button onClick={() => setIsTeamModalOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              Здесь позже будет управление командой: добавление, удаление и назначение ролей.
             </div>
           </div>
         </div>
