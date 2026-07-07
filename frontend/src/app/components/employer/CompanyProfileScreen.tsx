@@ -68,13 +68,6 @@ export function CompanyProfileScreen() {
         <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg">Информация о компании</h3>
-            <button
-              onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Редактирование
-            </button>
           </div>
           <div className="space-y-3 text-sm">
             <div><span className="text-muted-foreground">Название компании:</span> <span className="ml-2">{companyInfo.name}</span></div>
@@ -82,6 +75,13 @@ export function CompanyProfileScreen() {
             <div><span className="text-muted-foreground">Опубликовано смен:</span> <span className="ml-2">{companyInfo.shiftsPublished}</span></div>
             <div><span className="text-muted-foreground">На платформе с:</span> <span className="ml-2">{companyInfo.since}</span></div>
           </div>
+          <button
+            onClick={() => setIsEditModalOpen(true)}
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+          >
+            <Pencil className="h-4 w-4" />
+            Редактировать
+          </button>
         </div>
 
         <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
@@ -90,12 +90,6 @@ export function CompanyProfileScreen() {
               <h3 className="text-lg">Команда компании</h3>
               <p className="text-sm text-muted-foreground">Пользователи корпоративного аккаунта</p>
             </div>
-            <button
-              onClick={() => alert("Управление командой откроется на отдельной странице")}
-              className="rounded-xl border border-[#D1D5DB] bg-white px-4 py-2 text-sm"
-            >
-              Редактировать
-            </button>
           </div>
 
           <div className="space-y-4">
@@ -114,6 +108,13 @@ export function CompanyProfileScreen() {
               </div>
             ))}
           </div>
+          <button
+            onClick={() => alert("Управление командой откроется на отдельной странице")}
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+          >
+            <Pencil className="h-4 w-4" />
+            Редактировать
+          </button>
         </div>
 
         <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
