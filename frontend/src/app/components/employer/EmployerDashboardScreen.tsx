@@ -40,7 +40,7 @@ const todayWorkers = [
     time: "10:00-18:00",
     status: "working",
     rating: 4.8,
-    avatar: "👤",
+      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
   },
   {
     id: 2,
@@ -49,7 +49,7 @@ const todayWorkers = [
     time: "12:00-22:00",
     status: "confirmed",
     rating: 5.0,
-    avatar: "👩",
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
   },
 ];
 
@@ -61,7 +61,7 @@ const recentApplicants = [
     rating: 4.9,
     shifts: 298,
     time: "5 мин назад",
-    avatar: "👨",
+      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
   },
   {
     id: 2,
@@ -70,7 +70,7 @@ const recentApplicants = [
     rating: 4.9,
     shifts: 276,
     time: "12 мин назад",
-    avatar: "👩",
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
   },
 ];
 
@@ -81,17 +81,21 @@ export function EmployerDashboardScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-gradient-to-br from-[#0F172A] to-[#334155] px-6 pt-8 pb-4 sticky top-0 z-10">
+      <div className="sticky top-0 z-10 bg-[#D9DDE3] px-6 pt-8 pb-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl text-white mb-0.5">Coffee Lab</h1>
-            <p className="text-white/60 text-sm">Панель управления</p>
+            <h1 className="mb-0.5 text-xl text-[#1F2937]">Coffee Lab</h1>
+            <p className="text-sm text-[#4B5563]">Панель управления</p>
           </div>
           <button
             onClick={() => navigate("/employer/profile")}
-            className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+            className="h-10 w-10 overflow-hidden rounded-full border border-white/70 bg-white shadow-sm"
           >
-            👤
+            <img
+              src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"
+              alt="Аватар компании"
+              className="h-full w-full object-cover"
+            />
           </button>
         </div>
       </div>
@@ -101,15 +105,17 @@ export function EmployerDashboardScreen() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-2xl p-4 text-white shadow-lg`}>
+              <div key={index} className="rounded-2xl bg-[#E5E7EB] p-4 text-[#374151] shadow-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <Icon className="w-5 h-5" />
-                  <span className="text-xs bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
+                  <Icon className="w-5 h-5 text-[#6B7280]" />
+                  <span className="rounded-full bg-white/80 px-2 py-1 text-xs text-[#4B5563]">
                     {stat.trend}
                   </span>
                 </div>
-                <div className="text-3xl mb-1">{stat.value}</div>
-                <div className="text-xs text-white/80">{stat.label}</div>
+                <div className={`mb-1 text-3xl bg-gradient-to-br ${stat.color} bg-clip-text text-transparent`}>
+                  {stat.value}
+                </div>
+                <div className="text-xs text-[#6B7280]">{stat.label}</div>
               </div>
             );
           })}
@@ -193,8 +199,8 @@ export function EmployerDashboardScreen() {
             {todayWorkers.map((worker) => (
               <div key={worker.id} className="bg-white rounded-2xl p-4 shadow-md">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center text-2xl flex-shrink-0">
-                    {worker.avatar}
+                  <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
+                    <img src={worker.avatar} alt={worker.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
@@ -231,8 +237,8 @@ export function EmployerDashboardScreen() {
             {recentApplicants.map((applicant) => (
               <div key={applicant.id} className="bg-white rounded-2xl p-4 shadow-md">
                 <div className="flex items-center gap-4 mb-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-[#0F172A] to-[#334155] rounded-full flex items-center justify-center text-2xl flex-shrink-0">
-                    {applicant.avatar}
+                  <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
+                    <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
