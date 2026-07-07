@@ -52,7 +52,7 @@ export function WorkerProfileScreen() {
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-24">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-[32px]">
+        <div className="bg-gradient-to-br from-[#FF6B00]/80 to-[#FF8533]/80 px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0">
               👤
@@ -97,7 +97,7 @@ export function WorkerProfileScreen() {
               <span className="ml-auto text-white font-semibold">94%</span>
             </div>
             <div className="w-full h-1.5 bg-card/20 rounded-full overflow-hidden">
-              <div className="h-full w-[94%] bg-card rounded-full" />
+              <div className="h-full w-[94%] bg-[#FF6B00] rounded-full" />
             </div>
           </div>
 
