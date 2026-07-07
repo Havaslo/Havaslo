@@ -46,18 +46,18 @@ export function WorkerSettingsScreen() {
               <h3 className="text-lg">Фото профиля</h3>
             </div>
 
-            <div className="flex items-center justify-between gap-4 rounded-2xl bg-muted p-4">
-              <div className="flex items-start gap-4">
+            <div className="space-y-4 rounded-2xl bg-muted p-4">
+              <div className="flex flex-col items-start gap-4">
+                <div>
+                  <div className="text-sm font-medium">Аватар профиля</div>
+                  <div className="text-sm text-muted-foreground">Можно загрузить новое фото</div>
+                </div>
                 <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-card text-3xl">
                   {avatarPreview ? (
                     <img src={avatarPreview} alt="Аватар профиля" className="h-full w-full rounded-full object-cover" />
                   ) : (
                     <span>{defaultAvatar}</span>
                   )}
-                </div>
-                <div>
-                  <div className="text-sm font-medium">Аватар профиля</div>
-                  <div className="text-sm text-muted-foreground">Можно загрузить новое фото</div>
                 </div>
               </div>
 
