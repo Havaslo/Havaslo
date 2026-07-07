@@ -81,7 +81,7 @@ export function EmployerDashboardScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-[#D9DDE3] px-6 pt-8 pb-4">
+      <div className="sticky top-0 z-10 bg-muted px-6 pt-8 pb-4">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="mb-0.5 text-xl text-[#1F2937]">Coffee Lab</h1>
@@ -105,7 +105,7 @@ export function EmployerDashboardScreen() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <div key={index} className="rounded-2xl bg-[#E5E7EB] p-4 text-[#374151] shadow-sm">
+              <div key={index} className="rounded-2xl bg-muted p-4 text-[#374151] shadow-sm">
                 <div className="flex items-center justify-between mb-2">
                   <Icon className="w-5 h-5 text-[#6B7280]" />
                   <span className="rounded-full bg-white/80 px-2 py-1 text-xs text-[#4B5563]">
