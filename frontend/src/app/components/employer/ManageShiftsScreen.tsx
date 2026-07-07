@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Users, Clock, MapPin, Plus } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const shifts = {
   active: [
@@ -26,18 +27,21 @@ export function ManageShiftsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl">Смены</h1>
-          <button
-            onClick={() => navigate("/employer/create-shift")}
-            className="w-10 h-10 bg-primary text-primary-foreground rounded-full flex items-center justify-center"
-          >
-            <Plus className="w-5 h-5" />
-          </button>
-        </div>
+      <div className="bg-white">
+        <EmployerPageHeader
+          title="Смены"
+          rightSlot={
+            <button
+              onClick={() => navigate("/employer/create-shift")}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              aria-label="Создать смену"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          }
+        />
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 overflow-x-auto px-6 pb-4 scrollbar-hide">
           <button onClick={() => setActiveTab("active")} className={`px-4 py-2 rounded-xl ${activeTab === "active" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
             Активные ({shifts.active.length})
           </button>

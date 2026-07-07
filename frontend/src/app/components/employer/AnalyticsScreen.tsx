@@ -1,16 +1,14 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, TrendingUp, TrendingDown, DollarSign, Users, Star, Calendar } from "lucide-react";
+import { TrendingUp, TrendingDown, DollarSign, Star, Calendar } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 export function AnalyticsScreen() {
   document.title = "GIGO - Employer Analytics";
 
-  const navigate = useNavigate();
-
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6 sticky top-0 z-10">
-        <h1 className="text-2xl">Аналитика</h1>
+      <div className="sticky top-0 z-10 bg-white">
+        <EmployerPageHeader title="Аналитика" />
       </div>
       <div className="flex-1 overflow-y-auto">
 

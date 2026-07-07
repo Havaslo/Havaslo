@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, MapPin, Clock, Phone, CheckCircle, Star, MessageCircle } from "lucide-react";
+import { MapPin, Clock, Phone, CheckCircle, Star, MessageCircle } from "lucide-react";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const confirmedWorkers = [
   { id: 1, name: "Максим И.", rating: 4.8, phone: "+7 (999) 123-45-67", status: "confirmed", avatar: "👤" },
@@ -10,22 +10,11 @@ const confirmedWorkers = [
 export function ConfirmedShiftScreen() {
   document.title = "GIGO - Confirmed Shift";
 
-  const navigate = useNavigate();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center gap-4 mb-4">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center">
-            <ArrowLeft className="w-6 h-6" />
-          </button>
-          <div className="flex-1">
-            <h1 className="text-2xl">Подтвержденная смена</h1>
-            <p className="text-muted-foreground">Бариста</p>
-          </div>
-        </div>
-      </div>
+      <EmployerPageHeader title="Подтвержденная смена" subtitle="Бариста" />
 
       <div className="flex-1 overflow-y-auto px-6 py-4">
         <div className="bg-white rounded-3xl p-6 shadow-lg mb-6">

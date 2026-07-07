@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Star, Briefcase, FileCheck, Phone, MessageCircle, Shield, AlertTriangle, CheckCircle, XCircle, Award } from "lucide-react";
+import { Star, Briefcase, FileCheck, Phone, MessageCircle, Shield, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const applicants = [
   {
@@ -120,18 +121,11 @@ export function ApplicantsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center gap-4 mb-4">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center">
-            <ArrowLeft className="w-6 h-6" />
-          </button>
-          <div className="flex-1">
-            <h1 className="text-2xl">Отклики</h1>
-            <p className="text-muted-foreground">Бариста • Сегодня 10:00–18:00</p>
-          </div>
-          <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">{applicants.length} чел.</span>
-        </div>
-      </div>
+      <EmployerPageHeader
+        title="Отклики"
+        subtitle="Бариста • Сегодня 10:00–18:00"
+        badge={<span className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">{applicants.length} чел.</span>}
+      />
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 pb-8">
         {applicants.map((applicant) => (
