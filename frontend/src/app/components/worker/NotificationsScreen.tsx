@@ -101,8 +101,8 @@ export function NotificationsScreen() {
           <button
             key={notification.id}
             onClick={() => handleNotificationClick(notification)}
-            className={`w-full text-left rounded-2xl border p-4 transition-all ${
-              notification.unread ? "border-[#D7DCE3] bg-card" : "border-[#D7DCE3] bg-card"
+            className={`w-full text-left rounded-2xl border border-border bg-card p-4 transition-all ${
+              notification.unread ? "shadow-sm hover:shadow-md" : "shadow-sm hover:shadow-md"
             }`}
           >
             <div className="flex items-start gap-4">
