@@ -114,7 +114,7 @@ export function WorkerHomeScreen() {
             <div className="w-16 h-16 rounded-[9999px] bg-[#FF6B00] flex items-center justify-center text-white text-2xl shadow-sm overflow-hidden flex-shrink-0">
               М
             </div>
-            <h2 className="text-2xl text-black mb-1">Добрый день, Максим 👋</h2>
+            <h2 className="text-2xl text-black dark:text-white mb-1">Добрый день, Максим 👋</h2>
           </div>
         </div>
 
