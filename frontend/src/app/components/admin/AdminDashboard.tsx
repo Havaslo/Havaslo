@@ -99,7 +99,7 @@ export function AdminDashboard() {
             <button
               key={item.id}
               onClick={() => { setActiveTab(item.id); setMenuOpen(false); }}
-              className={`w-full p-3 rounded-xl text-left transition-all flex items-center justify-between ${activeTab === item.id ? "bg-white/20" : "hover:bg-white/10"}`}
+              className={`w-full p-3 rounded-xl text-left transition-all flex items-center justify-between ${activeTab === item.id ? "bg-card/20" : "hover:bg-card/10"}`}
             >
               <span>
                 <Icon className="w-5 h-5 inline mr-2" />
@@ -112,7 +112,7 @@ export function AdminDashboard() {
           );
         })}
       </nav>
-      <button onClick={() => navigate("/")} className="p-3 bg-white/10 rounded-xl hover:bg-white/20 transition-all">Выйти</button>
+      <button onClick={() => navigate("/")} className="p-3 bg-card/10 rounded-xl hover:bg-card/20 transition-all">Выйти</button>
     </>
   );
 
@@ -124,7 +124,7 @@ export function AdminDashboard() {
           <h1 className="text-xl">GIGO Admin</h1>
           <p className="text-white/60 text-xs">Панель управления</p>
         </div>
-        <button onClick={() => setMenuOpen(!menuOpen)} className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+        <button onClick={() => setMenuOpen(!menuOpen)} className="w-10 h-10 bg-card/20 rounded-xl flex items-center justify-center">
           {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
@@ -154,7 +154,7 @@ export function AdminDashboard() {
                   <div key={i} className={`bg-gradient-to-br ${stat.color} rounded-2xl p-4 text-white shadow-lg`}>
                     <div className="flex items-center justify-between mb-3">
                       <Icon className="w-6 h-6" />
-                      <span className="text-xs bg-white/20 px-2 py-0.5 rounded-full">{stat.change}</span>
+                      <span className="text-xs bg-card/20 px-2 py-0.5 rounded-full">{stat.change}</span>
                     </div>
                     <div className="text-2xl mb-1">{stat.value}</div>
                     <div className="text-xs text-white/80">{stat.label}</div>
@@ -164,7 +164,7 @@ export function AdminDashboard() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white rounded-3xl p-4 shadow-lg">
+              <div className="bg-card rounded-3xl p-4 shadow-lg">
                 <h3 className="text-lg mb-4">Новые пользователи</h3>
                 <div className="space-y-3">
                   {recentUsers.map((user) => (
@@ -184,7 +184,7 @@ export function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-4 shadow-lg">
+              <div className="bg-card rounded-3xl p-4 shadow-lg">
                 <h3 className="text-lg mb-4">Последние жалобы</h3>
                 <div className="space-y-3">
                   {recentComplaints.slice(0, 3).map((c) => (
@@ -217,22 +217,22 @@ export function AdminDashboard() {
 
             {/* KPIs */}
             <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-white rounded-2xl p-4 shadow-lg text-center">
+              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
                 <div className="text-3xl text-primary mb-1">{analyticsData.closeRate}%</div>
                 <div className="text-xs text-muted-foreground">Закрываемость смен</div>
               </div>
-              <div className="bg-white rounded-2xl p-4 shadow-lg text-center">
+              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
                 <div className="text-3xl text-primary mb-1">{analyticsData.avgApplicants}</div>
                 <div className="text-xs text-muted-foreground">Откликов на смену</div>
               </div>
-              <div className="bg-white rounded-2xl p-4 shadow-lg text-center">
+              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
                 <div className="text-3xl text-primary mb-1">{analyticsData.activeShifts}</div>
                 <div className="text-xs text-muted-foreground">Активных смен</div>
               </div>
             </div>
 
             {/* Avg rates */}
-            <div className="bg-white rounded-3xl p-5 shadow-lg mb-5">
+            <div className="bg-card rounded-3xl p-5 shadow-lg mb-5">
               <h3 className="text-lg mb-4">Средняя ставка по категориям</h3>
               <div className="space-y-3">
                 {Object.entries(analyticsData.avgRate).map(([cat, rate]) => (
@@ -251,7 +251,7 @@ export function AdminDashboard() {
 
             {/* Deficit & peaks */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <div className="bg-white rounded-3xl p-5 shadow-lg">
+              <div className="bg-card rounded-3xl p-5 shadow-lg">
                 <h3 className="text-base mb-3 flex items-center gap-2">
                   <AlertCircle className="w-5 h-5 text-red-500" />
                   Дефицит исполнителей
@@ -264,7 +264,7 @@ export function AdminDashboard() {
                   ))}
                 </div>
               </div>
-              <div className="bg-white rounded-3xl p-5 shadow-lg">
+              <div className="bg-card rounded-3xl p-5 shadow-lg">
                 <h3 className="text-base mb-3 flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
                   Пиковая активность
@@ -289,7 +289,7 @@ export function AdminDashboard() {
             </div>
 
             {/* Problem points */}
-            <div className="bg-white rounded-3xl p-5 shadow-lg">
+            <div className="bg-card rounded-3xl p-5 shadow-lg">
               <h3 className="text-base mb-3 flex items-center gap-2">
                 <Flag className="w-5 h-5 text-orange-500" />
                 Проблемные точки
@@ -315,7 +315,7 @@ export function AdminDashboard() {
         {activeTab === "users" && (
           <div className="p-4 md:p-8">
             <h2 className="text-2xl md:text-3xl mb-6">Пользователи</h2>
-            <div className="bg-white rounded-3xl p-4 shadow-lg">
+            <div className="bg-card rounded-3xl p-4 shadow-lg">
               <input type="search" placeholder="Поиск..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
               <div className="space-y-2">
                 {[...recentUsers, ...recentUsers].map((user, i) => (
@@ -341,7 +341,7 @@ export function AdminDashboard() {
         {activeTab === "companies" && (
           <div className="p-4 md:p-8">
             <h2 className="text-2xl md:text-3xl mb-6">Компании</h2>
-            <div className="bg-white rounded-3xl p-4 shadow-lg">
+            <div className="bg-card rounded-3xl p-4 shadow-lg">
               <input type="search" placeholder="Поиск компаний..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
               <div className="space-y-3">
                 {companies.map((company) => (
@@ -377,7 +377,7 @@ export function AdminDashboard() {
         {activeTab === "shifts" && (
           <div className="p-4 md:p-8">
             <h2 className="text-2xl md:text-3xl mb-6">Смены</h2>
-            <div className="bg-white rounded-3xl p-4 shadow-lg">
+            <div className="bg-card rounded-3xl p-4 shadow-lg">
               <input type="search" placeholder="Поиск смен..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
               <div className="space-y-3">
                 {shifts.map((shift) => (
@@ -414,7 +414,7 @@ export function AdminDashboard() {
         {activeTab === "complaints" && (
           <div className="p-4 md:p-8">
             <h2 className="text-2xl md:text-3xl mb-6">Жалобы и нарушения</h2>
-            <div className="bg-white rounded-3xl p-4 shadow-lg space-y-4">
+            <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
               {recentComplaints.map((c) => {
                 const vtype = violationTypes[c.type];
                 return (
@@ -467,7 +467,7 @@ export function AdminDashboard() {
         {activeTab === "reviews" && (
           <div className="p-4 md:p-8">
             <h2 className="text-2xl md:text-3xl mb-6">Модерация отзывов</h2>
-            <div className="bg-white rounded-3xl p-4 shadow-lg space-y-4">
+            <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
               {reviews.map((r) => (
                 <div key={r.id} className={`p-4 border-2 rounded-2xl transition-all ${
                   r.status === "flagged" ? "border-red-300 bg-red-50/30" :

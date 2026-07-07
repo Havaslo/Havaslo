@@ -74,7 +74,7 @@ export function NotificationsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-6 pb-4">
+      <div className="bg-card px-6 pt-6 pb-4">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-xl">Уведомления</h1>
           <button onClick={() => setReadAll(true)} className="text-primary text-sm">Прочитать все</button>
@@ -102,7 +102,7 @@ export function NotificationsScreen() {
             key={notification.id}
             onClick={() => handleNotificationClick(notification)}
             className={`w-full text-left rounded-2xl border p-4 transition-all ${
-              notification.unread ? "border-[#D7DCE3] bg-white" : "border-[#D7DCE3] bg-white"
+              notification.unread ? "border-[#D7DCE3] bg-card" : "border-[#D7DCE3] bg-card"
             }`}
           >
             <div className="flex items-start gap-4">

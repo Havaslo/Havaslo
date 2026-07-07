@@ -38,7 +38,7 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
   return (
     <button
       onClick={onClick}
-      className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border bg-white ${
+      className={`flex-shrink-0 w-[88%] rounded-3xl p-5 transition-all text-left border bg-card ${
         urgent ? "border-red-200" : "border-border"
       }`}
       style={
@@ -123,7 +123,7 @@ export function WorkerHomeScreen() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl">Смены рядом</h3>
-              <button onClick={() => navigate("/worker/map")} className="flex items-center gap-1 rounded-full border border-[#FF6B00] bg-white px-3 py-1.5 text-sm text-[#FF6B00]">
+              <button onClick={() => navigate("/worker/map")} className="flex items-center gap-1 rounded-full border border-[#FF6B00] bg-card px-3 py-1.5 text-sm text-[#FF6B00]">
                 <span>Карта</span>
                 <MapPin className="w-4 h-4" />
               </button>
@@ -137,7 +137,7 @@ export function WorkerHomeScreen() {
 
             <button
               onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
             >
               Все вакансии
             </button>
@@ -156,7 +156,7 @@ export function WorkerHomeScreen() {
             </div>
             <button
               onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
             >
               Все срочные вакансии
             </button>
@@ -175,7 +175,7 @@ export function WorkerHomeScreen() {
             </div>
             <button
               onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
             >
               Все рекомендованные вакансии
             </button>
@@ -194,16 +194,16 @@ export function WorkerHomeScreen() {
               {topEmployers.map((employer, index) => (
                 <div
                   key={index}
-                  className="bg-white rounded-2xl p-4 shadow-md text-center relative"
+                  className="bg-card rounded-2xl p-4 shadow-md text-center relative"
                 >
                   <button
                     onClick={() => toggleFavorite(employer.name)}
-                    className="absolute top-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-sm transition-colors"
+                    className="absolute top-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-card/90 shadow-sm transition-colors"
                     aria-label={favorites.has(employer.name) ? "Убрать из избранного" : "Добавить в избранное"}
                   >
                     <Heart className={`w-5 h-5 transition-colors ${favorites.has(employer.name) ? "text-red-500 fill-red-500" : "text-muted-foreground"}`} />
                   </button>
-                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-card ring-1 ring-black/5">
                     <img src={employer.logo} alt={employer.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="text-sm mb-1 text-center">{employer.name}</div>

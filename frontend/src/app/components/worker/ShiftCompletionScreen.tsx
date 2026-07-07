@@ -40,7 +40,7 @@ export function ShiftCompletionScreen() {
           Ваш отзыв отправлен
         </p>
 
-        <div className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-lg mb-6">
+        <div className="w-full max-w-sm bg-card rounded-3xl p-6 shadow-lg mb-6">
           <div className="text-center mb-6">
             <div className="text-5xl mb-3">{shift.logo}</div>
             <h3 className="text-xl mb-1">{shift.title}</h3>
@@ -86,7 +86,7 @@ export function ShiftCompletionScreen() {
             Вы отработали {shift.duration} часов в {shift.company}
           </p>
 
-          <div className="bg-white rounded-3xl p-6 shadow-lg mb-8">
+          <div className="bg-card rounded-3xl p-6 shadow-lg mb-8">
             <div className="text-sm text-muted-foreground mb-2">Ваш заработок</div>
             <div className="text-5xl text-primary mb-1">+{shift.earned} ₽</div>
             <div className="text-muted-foreground">{shift.duration} часов × {shift.rate} ₽/час</div>
@@ -116,7 +116,7 @@ export function ShiftCompletionScreen() {
             ))}
           </div>
 
-          <div className="bg-white rounded-3xl p-6 shadow-lg mb-8">
+          <div className="bg-card rounded-3xl p-6 shadow-lg mb-8">
             <label className="block text-left mb-3">
               Комментарий (необязательно)
             </label>
@@ -130,7 +130,7 @@ export function ShiftCompletionScreen() {
         </div>
       </div>
 
-      <div className="bg-white border-t border-border px-6 py-4">
+      <div className="bg-card border-t border-border px-6 py-4">
         <button
           onClick={handleSubmit}
           disabled={rating === 0}

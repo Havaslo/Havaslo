@@ -129,7 +129,7 @@ export function ApplicantsScreen() {
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 pb-8">
         {applicants.map((applicant) => (
-          <div key={applicant.id} className="rounded-3xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+          <div key={applicant.id} className="rounded-3xl border border-border bg-card p-5 shadow-none">
             {/* Header */}
             <div className="flex items-start gap-4 mb-4">
               <div className="relative h-16 w-16 overflow-hidden rounded-full bg-muted flex-shrink-0">

@@ -90,21 +90,21 @@ export function ShiftDetailScreen() {
 
           <button
             onClick={() => navigate(-1)}
-            className="absolute top-6 left-6 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+            className="absolute top-6 left-6 w-10 h-10 bg-card/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
 
           <button
             onClick={handleShare}
-            className="absolute top-6 right-6 w-10 h-10 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+            className="absolute top-6 right-6 w-10 h-10 bg-card/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
           >
             <Share2 className="w-5 h-5" />
           </button>
 
           <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/60 to-transparent text-white">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-4xl">
+              <div className="w-16 h-16 bg-card rounded-2xl flex items-center justify-center text-4xl">
                 <img src={shift.logoUrl} alt={`${shift.company} logo`} className="h-full w-full rounded-2xl object-cover" />
               </div>
               <div className="flex-1">
@@ -122,7 +122,7 @@ export function ShiftDetailScreen() {
           </div>
         </div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <h2 className="text-2xl mb-4">{shift.title}</h2>
 
           <div className="grid grid-cols-2 gap-4 mb-4">
@@ -154,7 +154,7 @@ export function ShiftDetailScreen() {
 
         <div className="h-3 bg-background"></div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <MapPin className="w-5 h-5 text-primary" />
             <h3 className="text-lg">Адрес</h3>
@@ -179,14 +179,14 @@ export function ShiftDetailScreen() {
 
         <div className="h-3 bg-background"></div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <h3 className="text-lg mb-3">Описание</h3>
           <p className="text-muted-foreground leading-relaxed">{shift.description}</p>
         </div>
 
         <div className="h-3 bg-background"></div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center gap-2 mb-4">
             <FileCheck className="w-5 h-5 text-primary" />
             <h3 className="text-lg">Требования</h3>
@@ -205,7 +205,7 @@ export function ShiftDetailScreen() {
 
         <div className="h-3 bg-background"></div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center gap-2 mb-3">
             <Shirt className="w-5 h-5 text-primary" />
             <h3 className="text-lg">Форма одежды</h3>
@@ -215,7 +215,7 @@ export function ShiftDetailScreen() {
 
         <div className="h-3 bg-background"></div>
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <h3 className="text-lg mb-4">Фотографии</h3>
           <div className="-mx-6 overflow-x-auto px-6 scrollbar-hide">
             <div className="flex w-max gap-3">
@@ -233,7 +233,7 @@ export function ShiftDetailScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-border px-6 py-4">
+      <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-6 py-4">
         <button
           onClick={handleApply}
           className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-98"
@@ -244,7 +244,7 @@ export function ShiftDetailScreen() {
 
       {showConfirmModal && (
         <div className="absolute inset-0 bg-black/50 flex items-center justify-center px-6">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full">
+          <div className="bg-card rounded-3xl p-8 max-w-sm w-full">
             <div className="w-16 h-16 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
               ✓
             </div>
@@ -277,7 +277,7 @@ export function ShiftDetailScreen() {
           <div className="flex justify-end p-6">
             <button
               onClick={() => setSelectedPhoto(null)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-card/15 text-white backdrop-blur"
               aria-label="Закрыть фото"
             >
               <X className="h-5 w-5" />

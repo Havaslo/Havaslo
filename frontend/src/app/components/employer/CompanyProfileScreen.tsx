@@ -57,7 +57,7 @@ export function CompanyProfileScreen() {
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A]/85 to-[#334155]/80" />
         <div className="relative flex items-start gap-4 mb-6">
-          <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-white">
+          <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-card">
             <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80" alt="Coffee Lab" className="h-full w-full object-cover" />
           </div>
           <div className="flex-1 text-white pt-2">
@@ -168,7 +168,7 @@ export function CompanyProfileScreen() {
             {reviews.map((review) => (
               <div key={review.id} className="p-4 bg-muted rounded-2xl">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="h-10 w-10 overflow-hidden rounded-full bg-white">
+                  <div className="h-10 w-10 overflow-hidden rounded-full bg-card">
                     <img src={review.avatar} alt={review.worker} className="h-full w-full object-cover" />
                   </div>
                   <div className="flex-1">

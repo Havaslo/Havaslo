@@ -234,7 +234,7 @@ export function CreateShiftScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-12 pb-6 sticky top-0 z-10 border-b border-border">
+      <div className="bg-card px-6 pt-12 pb-6 sticky top-0 z-10 border-b border-border">
         <div className="flex items-center gap-4">
           <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center">
             <ArrowLeft className="w-6 h-6" />
@@ -280,7 +280,7 @@ export function CreateShiftScreen() {
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder="Нужен повар сегодня с 14:00 до 22:00, Тверская, 700 ₽..."
-                className="w-full h-20 p-4 bg-white border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary text-sm"
+                className="w-full h-20 p-4 bg-card border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary text-sm"
               />
               <button
                 type="button"
@@ -344,7 +344,7 @@ export function CreateShiftScreen() {
                   value={formData.title}
                   onChange={(e) => updateField("title", e.target.value)}
                   placeholder="Например: Бариста на утреннюю смену"
-                  className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                  className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                   required
                 />
               </div>
@@ -381,7 +381,7 @@ export function CreateShiftScreen() {
                     type="date"
                     value={formData.date}
                     onChange={(e) => updateField("date", e.target.value)}
-                    className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                    className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
@@ -397,7 +397,7 @@ export function CreateShiftScreen() {
                     value={formData.spots}
                     onChange={(e) => updateField("spots", parseInt(e.target.value))}
                     min="1"
-                    className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                    className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
@@ -416,7 +416,7 @@ export function CreateShiftScreen() {
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => updateField("startTime", e.target.value)}
-                    className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                    className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
@@ -431,7 +431,7 @@ export function CreateShiftScreen() {
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => updateField("endTime", e.target.value)}
-                    className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                    className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                     required
                   />
                 </div>
@@ -453,12 +453,12 @@ export function CreateShiftScreen() {
                     setLocationError(null);
                   }}
                   placeholder="ул. Тверская, 12"
-                  className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                  className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                   required
                 />
 
                 {(isSuggestingAddress || addressSuggestions.length > 0) && (
-                  <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+                  <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                     {isSuggestingAddress && (
                       <div className="px-4 py-3 text-sm text-muted-foreground">Ищем адреса…</div>
                     )}
@@ -489,12 +489,12 @@ export function CreateShiftScreen() {
                       value={mapLink}
                       onChange={(e) => setMapLink(e.target.value)}
                       placeholder="https://yandex.ru/maps/..."
-                      className="h-12 flex-1 rounded-2xl border-2 border-border bg-white px-4 focus:outline-none focus:border-primary"
+                      className="h-12 flex-1 rounded-2xl border-2 border-border bg-card px-4 focus:outline-none focus:border-primary"
                     />
                     <button
                       type="button"
                       onClick={applyMapLink}
-                      className="rounded-2xl bg-white px-4 text-sm shadow-sm"
+                      className="rounded-2xl bg-card px-4 text-sm shadow-sm"
                     >
                       Применить
                     </button>
@@ -511,7 +511,7 @@ export function CreateShiftScreen() {
                       <p className="mt-1 text-sm">Нажмите на карту, чтобы поставить пин максимально точно — вплоть до дома или входа.</p>
                     </div>
                     {selectedCoordinates && (
-                      <div className="rounded-full bg-white px-3 py-2 text-xs shadow-sm">
+                      <div className="rounded-full bg-card px-3 py-2 text-xs shadow-sm">
                         {selectedCoordinates[1].toFixed(5)}, {selectedCoordinates[0].toFixed(5)}
                       </div>
                     )}
@@ -546,7 +546,7 @@ export function CreateShiftScreen() {
                   value={formData.rate}
                   onChange={(e) => updateField("rate", e.target.value)}
                   placeholder="500"
-                  className={`w-full h-14 px-4 bg-white border-2 rounded-2xl focus:outline-none ${rateWarning ? "border-yellow-400 focus:border-yellow-500" : "border-border focus:border-primary"}`}
+                  className={`w-full h-14 px-4 bg-card border-2 rounded-2xl focus:outline-none ${rateWarning ? "border-yellow-400 focus:border-yellow-500" : "border-border focus:border-primary"}`}
                   required
                 />
                 {marketRate && (
@@ -569,7 +569,7 @@ export function CreateShiftScreen() {
                   value={formData.description}
                   onChange={(e) => updateField("description", e.target.value)}
                   placeholder="Краткое описание смены и обязанностей..."
-                  className="w-full h-32 p-4 bg-white border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary"
+                  className="w-full h-32 p-4 bg-card border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary"
                   required
                 />
               </div>
@@ -581,7 +581,7 @@ export function CreateShiftScreen() {
                   value={formData.requirements}
                   onChange={(e) => updateField("requirements", e.target.value)}
                   placeholder="Опыт работы, навыки, документы..."
-                  className="w-full h-24 p-4 bg-white border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary"
+                  className="w-full h-24 p-4 bg-card border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -598,7 +598,7 @@ export function CreateShiftScreen() {
                   value={formData.dress}
                   onChange={(e) => updateField("dress", e.target.value)}
                   placeholder="Черная футболка, джинсы"
-                  className="w-full h-14 px-4 bg-white border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                  className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                 />
               </div>
 
@@ -616,7 +616,7 @@ export function CreateShiftScreen() {
         </div>
 
         {mode === "full" && (
-          <div className="sticky bottom-0 bg-white border-t border-border px-6 py-4">
+          <div className="sticky bottom-0 bg-card border-t border-border px-6 py-4">
             <button type="submit" className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all">
               Опубликовать смену
             </button>

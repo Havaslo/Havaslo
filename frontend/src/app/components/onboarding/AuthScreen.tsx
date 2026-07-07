@@ -26,7 +26,7 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-white">
+    <div className="h-screen flex flex-col bg-card">
       <div className="p-6 flex items-center">
         <button
           onClick={() => step === "code" ? setStep("phone") : navigate(-1)}

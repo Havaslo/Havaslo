@@ -7,19 +7,19 @@ export function AnalyticsScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-white">
+      <div className="sticky top-0 z-10 bg-card">
         <EmployerPageHeader title="Аналитика" />
       </div>
       <div className="flex-1 overflow-y-auto">
 
       <div className="px-6 py-6 space-y-6">
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h2 className="text-lg mb-4">Период: Июнь 2026</h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="p-4 bg-gradient-to-br from-[#22C55E] to-[#16A34A] rounded-2xl text-white">
               <div className="flex items-center justify-between mb-2">
                 <Calendar className="w-5 h-5" />
-                <div className="flex items-center gap-1 text-xs bg-white/20 px-2 py-1 rounded-full">
+                <div className="flex items-center gap-1 text-xs bg-card/20 px-2 py-1 rounded-full">
                   <TrendingUp className="w-3 h-3" /><span>+12%</span>
                 </div>
               </div>
@@ -29,7 +29,7 @@ export function AnalyticsScreen() {
             <div className="p-4 bg-gradient-to-br from-[#FF6B00] to-[#FF8533] rounded-2xl text-white">
               <div className="flex items-center justify-between mb-2">
                 <DollarSign className="w-5 h-5" />
-                <div className="flex items-center gap-1 text-xs bg-white/20 px-2 py-1 rounded-full">
+                <div className="flex items-center gap-1 text-xs bg-card/20 px-2 py-1 rounded-full">
                   <TrendingDown className="w-3 h-3" /><span>-5%</span>
                 </div>
               </div>
@@ -39,7 +39,7 @@ export function AnalyticsScreen() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Финансы</h3>
           <div className="space-y-4">
             <div className="p-4 bg-muted rounded-2xl">
@@ -59,7 +59,7 @@ export function AnalyticsScreen() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Лучшие исполнители</h3>
           <div className="space-y-3">
             {[
@@ -84,7 +84,7 @@ export function AnalyticsScreen() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Самые успешные смены</h3>
           <div className="space-y-3">
             {[

@@ -30,7 +30,7 @@ export function ShiftConfirmationScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-white px-6 pt-6 pb-4">
+      <div className="bg-card px-6 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => navigate(-1)}
@@ -43,9 +43,9 @@ export function ShiftConfirmationScreen() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
-        <div className="bg-white rounded-3xl p-6 border border-gray-200 mb-6">
+        <div className="bg-card rounded-3xl p-6 border border-gray-200 mb-6">
           <div className="mb-6 flex flex-col items-start">
-            <div className="mb-4 h-16 w-16 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-border/60">
+            <div className="mb-4 h-16 w-16 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border/60">
               <img src={shift.logoUrl} alt={`${shift.company} logo`} className="h-full w-full object-cover" />
             </div>
             <div>
@@ -84,7 +84,7 @@ export function ShiftConfirmationScreen() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 border border-gray-200 text-center">
+        <div className="bg-card rounded-3xl p-8 border border-gray-200 text-center">
           {status === "waiting" ? (
             <>
               <div className="w-48 h-48 mx-auto mb-6 bg-muted rounded-3xl flex items-center justify-center">

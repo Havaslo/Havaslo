@@ -31,7 +31,7 @@ export function ConfirmedShiftScreen() {
       <EmployerPageHeader title="Подтвержденная смена" subtitle="Бариста" />
 
       <div className="flex-1 overflow-y-auto px-6 py-4">
-        <div className="mb-6 rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="mb-6 rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Детали смены</h3>
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -49,7 +49,7 @@ export function ConfirmedShiftScreen() {
           <h3 className="text-lg mb-4">Назначенные сотрудники ({confirmedWorkers.length})</h3>
           <div className="space-y-3">
             {confirmedWorkers.map((worker) => (
-              <div key={worker.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+              <div key={worker.id} className="rounded-2xl border border-border bg-card p-5 shadow-none">
                 <div className="flex items-start gap-4 mb-4">
                   <div className="h-14 w-14 overflow-hidden rounded-full bg-muted flex-shrink-0">
                     <img src={worker.avatar} alt={worker.name} className="h-full w-full object-cover" />
@@ -100,7 +100,7 @@ export function ConfirmedShiftScreen() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <h3 className="text-lg mb-4">Чек-лист выхода</h3>
           <div className="space-y-3">
             <label className="flex items-center gap-3 p-3 bg-muted rounded-xl">

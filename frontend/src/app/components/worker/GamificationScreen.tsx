@@ -59,7 +59,7 @@ export function GamificationScreen() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="w-9 h-9 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
+            className="w-9 h-9 bg-card/20 backdrop-blur-md rounded-full flex items-center justify-center text-white"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -86,7 +86,7 @@ export function GamificationScreen() {
             <p className="text-white/80 text-sm">Уровень {currentLevel.id} из {levels.length}</p>
           </div>
 
-          <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-3 mb-3">
+          <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-3 mb-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-white/80">
                 {nextLevel ? `До «${nextLevel.name}»` : "Максимальный уровень"}
@@ -94,9 +94,9 @@ export function GamificationScreen() {
               {nextLevel && <span className="text-xs">{currentShifts} / {nextLevel.minShifts} смен</span>}
             </div>
             {nextLevel && (
-              <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-card/20 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-white rounded-full transition-all"
+                  className="h-full bg-card rounded-full transition-all"
                   style={{ width: `${(currentShifts / nextLevel.minShifts) * 100}%` }}
                 />
               </div>
@@ -104,17 +104,17 @@ export function GamificationScreen() {
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-2 text-center">
+            <div className="bg-card/20 backdrop-blur-sm rounded-xl p-2 text-center">
               <Star className="w-3 h-3 fill-white mx-auto mb-1" />
               <div className="text-lg mb-0.5">4.8</div>
               <div className="text-xs text-white/80">Рейтинг</div>
             </div>
-            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-2 text-center">
+            <div className="bg-card/20 backdrop-blur-sm rounded-xl p-2 text-center">
               <TrendingUp className="w-3 h-3 mx-auto mb-1" />
               <div className="text-lg mb-0.5">{currentShifts}</div>
               <div className="text-xs text-white/80">Смен</div>
             </div>
-            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-2 text-center">
+            <div className="bg-card/20 backdrop-blur-sm rounded-xl p-2 text-center">
               <div className="text-lg mb-0.5">⭐ {currentStars}</div>
               <div className="text-xs text-white/80">Звёзды</div>
             </div>
@@ -127,7 +127,7 @@ export function GamificationScreen() {
             <Flame className="w-6 h-6 text-primary" />
             <h3 className="text-xl">Серия выходов</h3>
           </div>
-          <div className="bg-white rounded-3xl p-6 shadow-lg">
+          <div className="bg-card rounded-3xl p-6 shadow-lg">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <div className="text-4xl text-primary mb-1">7 дней</div>
@@ -158,7 +158,7 @@ export function GamificationScreen() {
             {achievements.map((a) => (
               <div
                 key={a.id}
-                className={`bg-white rounded-2xl p-3 shadow-lg ${a.earned ? "border-2 border-primary" : "opacity-60"}`}
+                className={`bg-card rounded-2xl p-3 shadow-lg ${a.earned ? "border-2 border-primary" : "opacity-60"}`}
               >
                 <div className="flex items-start gap-2 mb-2">
                   <div className="text-2xl flex-shrink-0">{a.icon}</div>
@@ -212,13 +212,13 @@ export function GamificationScreen() {
             </button>
           </div>
 
-          <div className="bg-white rounded-3xl p-4 shadow-lg space-y-2">
+          <div className="bg-card rounded-3xl p-4 shadow-lg space-y-2">
             {tab === "week" && topWorkers.map((w) => (
               <div
                 key={w.rank}
                 className={`flex items-center gap-3 p-3 rounded-2xl ${w.highlight ? "bg-primary/10 border-2 border-primary" : "bg-muted"}`}
               >
-                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center relative flex-shrink-0">
+                <div className="w-10 h-10 bg-card rounded-full flex items-center justify-center relative flex-shrink-0">
                   <span className="text-xl">{w.avatar}</span>
                   {w.badge && <div className="absolute -top-1 -right-1 text-base">{w.badge}</div>}
                 </div>
@@ -247,7 +247,7 @@ export function GamificationScreen() {
                     key={w.rank}
                     className={`flex items-center gap-3 p-3 rounded-2xl ${w.highlight ? "bg-primary/10 border-2 border-primary" : "bg-muted"}`}
                   >
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                    <div className="w-10 h-10 bg-card rounded-full flex items-center justify-center text-xl flex-shrink-0">
                       {w.avatar}
                     </div>
                     <div className="flex-1">
@@ -274,7 +274,7 @@ export function GamificationScreen() {
                     key={w.rank}
                     className={`flex items-center gap-3 p-3 rounded-2xl ${w.highlight ? "bg-primary/10 border-2 border-primary" : "bg-muted"}`}
                   >
-                    <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                    <div className="w-10 h-10 bg-card rounded-full flex items-center justify-center text-xl flex-shrink-0">
                       {w.avatar}
                     </div>
                     <div className="flex-1">

@@ -197,7 +197,7 @@ export function ShiftCatalogScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="border-b border-black/8 bg-white px-6 pt-6 pb-4">
+      <div className="border-b border-border bg-card px-6 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => navigate(-1)}
@@ -255,7 +255,7 @@ export function ShiftCatalogScreen() {
 
         {showFilters && (
           <div className="fixed inset-0 z-20 flex items-end bg-black/40">
-            <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-white p-5 shadow-2xl">
+            <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-card p-5 shadow-2xl">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -321,7 +321,7 @@ export function ShiftCatalogScreen() {
                         className={`rounded-2xl border px-4 py-3 text-left text-sm transition-all ${
                           selectedWorkType === type
                             ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-white text-foreground"
+                            : "border-border bg-card text-foreground"
                         }`}
                       >
                         {type}
@@ -334,12 +334,12 @@ export function ShiftCatalogScreen() {
                   <div className="mb-3 text-base">Стоимость подработки</div>
                   <div className="rounded-3xl bg-muted/60 px-4 py-5">
                     <div className="mb-4 flex items-center justify-between gap-3">
-                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                      <div className="rounded-2xl bg-card px-4 py-3 shadow-sm">
                         <div className="text-xs text-muted-foreground">От</div>
                         <div className="mt-1 text-lg text-foreground">{priceRange[0]} ₽</div>
                       </div>
                       <div className="text-sm text-muted-foreground">—</div>
-                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                      <div className="rounded-2xl bg-card px-4 py-3 shadow-sm">
                         <div className="text-xs text-muted-foreground">До</div>
                         <div className="mt-1 text-lg text-foreground">{priceRange[1]} ₽</div>
                       </div>
@@ -376,7 +376,7 @@ export function ShiftCatalogScreen() {
                 </section>
               </div>
 
-              <div className="sticky bottom-0 mt-6 flex gap-3 bg-white pt-4">
+              <div className="sticky bottom-0 mt-6 flex gap-3 bg-card pt-4">
                 <button
                   onClick={resetFilters}
                   className="flex-1 rounded-2xl border border-border px-4 py-3 text-sm"
@@ -400,7 +400,7 @@ export function ShiftCatalogScreen() {
           <button
             key={shift.id}
             onClick={() => navigate(`/worker/shift/${shift.id}`)}
-            className={`w-full rounded-3xl border bg-white p-5 text-left transition-all ${
+            className={`w-full rounded-3xl border bg-card p-5 text-left transition-all ${
               shift.urgent ? "border-red-200" : "border-border"
             }`}
             style={

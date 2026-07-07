@@ -114,7 +114,7 @@ export function WorkerMapScreen() {
 
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-white to-transparent">
           <div className="flex items-center gap-2 mb-3">
-            <div className="flex-1 bg-white rounded-2xl shadow-lg">
+            <div className="flex-1 bg-card rounded-2xl shadow-lg">
               <div className="flex items-center gap-3 px-4 py-3">
                 <Search className="w-5 h-5 text-muted-foreground" />
                 <input
@@ -126,7 +126,7 @@ export function WorkerMapScreen() {
             </div>
             <button
               onClick={() => setIsFilterOpen(true)}
-              className="relative w-12 h-12 bg-white rounded-2xl shadow-lg flex items-center justify-center"
+              className="relative w-12 h-12 bg-card rounded-2xl shadow-lg flex items-center justify-center"
             >
               <Filter className="w-5 h-5" />
               {activeFiltersCount > 0 && (
@@ -145,7 +145,7 @@ export function WorkerMapScreen() {
                 className={`flex-shrink-0 px-4 py-2 rounded-full transition-all shadow-md ${
                   selectedCategory === category.id
                     ? "text-white"
-                    : "bg-white text-foreground"
+                    : "bg-card text-foreground"
                 }`}
                 style={{
                   backgroundColor: selectedCategory === category.id ? category.color : undefined,
@@ -159,7 +159,7 @@ export function WorkerMapScreen() {
 
         {selectedShift && (
           <div className="absolute bottom-0 left-0 right-0 p-4">
-            <div className="bg-white rounded-3xl p-6 shadow-2xl">
+            <div className="bg-card rounded-3xl p-6 shadow-2xl">
               <div className="flex items-start gap-4 mb-4">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF6B00] to-[#FF8533] flex items-center justify-center text-3xl flex-shrink-0">
                   {selectedShift.urgent ? "🔥" : "💼"}
@@ -209,7 +209,7 @@ export function WorkerMapScreen() {
 
         {isFilterOpen && (
           <div className="absolute inset-0 z-20 flex items-end bg-black/40">
-            <div className="w-full max-h-[85vh] overflow-y-auto rounded-t-[32px] bg-white p-5 shadow-2xl">
+            <div className="w-full max-h-[85vh] overflow-y-auto rounded-t-[32px] bg-card p-5 shadow-2xl">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -256,7 +256,7 @@ export function WorkerMapScreen() {
                         className={`rounded-2xl border px-4 py-3 text-left text-sm transition-all ${
                           selectedWorkType === type
                             ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-white text-foreground"
+                            : "border-border bg-card text-foreground"
                         }`}
                       >
                         {type}
@@ -269,12 +269,12 @@ export function WorkerMapScreen() {
                   <div className="mb-3 text-base">Стоимость подработки</div>
                   <div className="rounded-3xl bg-muted/60 px-4 py-5">
                     <div className="mb-4 flex items-center justify-between gap-3">
-                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                      <div className="rounded-2xl bg-card px-4 py-3 shadow-sm">
                         <div className="text-xs text-muted-foreground">От</div>
                         <div className="mt-1 text-lg text-foreground">{priceRange[0]} ₽</div>
                       </div>
                       <div className="text-sm text-muted-foreground">—</div>
-                      <div className="rounded-2xl bg-white px-4 py-3 shadow-sm">
+                      <div className="rounded-2xl bg-card px-4 py-3 shadow-sm">
                         <div className="text-xs text-muted-foreground">До</div>
                         <div className="mt-1 text-lg text-foreground">{priceRange[1]} ₽</div>
                       </div>
@@ -297,7 +297,7 @@ export function WorkerMapScreen() {
                 </section>
               </div>
 
-              <div className="sticky bottom-0 mt-6 flex gap-3 bg-white pt-4">
+              <div className="sticky bottom-0 mt-6 flex gap-3 bg-card pt-4">
                 <button
                   onClick={resetFilters}
                   className="flex-1 rounded-2xl border border-border px-4 py-3 text-sm"

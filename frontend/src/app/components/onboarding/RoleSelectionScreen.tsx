@@ -34,7 +34,7 @@ export function RoleSelectionScreen() {
         <div className="space-y-4">
           <button
             onClick={() => handleRoleSelect("worker")}
-            className="w-full rounded-3xl border-2 border-transparent bg-white p-8 transition-all active:scale-98 hover:border-primary"
+            className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
               <img src="/role-selection-worker.svg" alt="Я ищу подработку" className="mb-6 h-32 w-auto" />
@@ -49,7 +49,7 @@ export function RoleSelectionScreen() {
 
           <button
             onClick={() => handleRoleSelect("employer")}
-            className="w-full rounded-3xl border-2 border-transparent bg-white p-8 transition-all active:scale-98 hover:border-primary"
+            className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
               <img src="/role-selection-employer.svg" alt="Я ищу сотрудников" className="mb-6 h-32 w-auto" />

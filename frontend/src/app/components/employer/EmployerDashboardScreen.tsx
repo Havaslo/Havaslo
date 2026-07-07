@@ -84,12 +84,12 @@ export function EmployerDashboardScreen() {
       <div className="sticky top-0 z-10 bg-muted px-6 pt-8 pb-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="mb-0.5 text-xl text-[#1F2937]">Coffee Lab</h1>
-            <p className="text-sm text-[#4B5563]">Панель управления</p>
+            <h1 className="mb-0.5 text-xl text-foreground">Coffee Lab</h1>
+            <p className="text-sm text-muted-foreground">Панель управления</p>
           </div>
           <button
             onClick={() => navigate("/employer/profile")}
-            className="h-10 w-10 overflow-hidden rounded-full border border-white/70 bg-white shadow-sm"
+            className="h-10 w-10 overflow-hidden rounded-full border border-white/70 bg-card shadow-sm"
           >
             <img
               src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"
@@ -105,17 +105,17 @@ export function EmployerDashboardScreen() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <div key={index} className="rounded-2xl border border-[#D1D5DB] bg-muted p-4 text-[#374151]">
+              <div key={index} className="rounded-2xl border border-border bg-muted p-4 text-[#374151]">
                 <div className="flex items-center justify-between mb-2">
-                  <Icon className="w-5 h-5 text-[#6B7280]" />
-                  <span className="rounded-full bg-white/80 px-2 py-1 text-xs text-[#4B5563]">
+                  <Icon className="w-5 h-5 text-muted-foreground" />
+                  <span className="rounded-full bg-card/80 px-2 py-1 text-xs text-muted-foreground">
                     {stat.trend}
                   </span>
                 </div>
                 <div className={`mb-1 text-3xl bg-gradient-to-br ${stat.color} bg-clip-text text-transparent`}>
                   {stat.value}
                 </div>
-                <div className="text-xs text-[#6B7280]">{stat.label}</div>
+                <div className="text-xs text-muted-foreground">{stat.label}</div>
               </div>
             );
           })}
@@ -142,7 +142,7 @@ export function EmployerDashboardScreen() {
 
           <div className="space-y-3">
             {activeShifts.map((shift) => (
-              <div key={shift.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-5 shadow-none">
+              <div key={shift.id} className="rounded-2xl border border-border bg-card p-5 shadow-none">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h3 className="text-lg mb-1">{shift.title}</h3>
@@ -197,7 +197,7 @@ export function EmployerDashboardScreen() {
 
           <div className="space-y-3">
             {todayWorkers.map((worker) => (
-              <div key={worker.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none">
+              <div key={worker.id} className="rounded-2xl border border-border bg-card p-4 shadow-none">
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
                     <img src={worker.avatar} alt={worker.name} className="h-full w-full object-cover" />
@@ -235,7 +235,7 @@ export function EmployerDashboardScreen() {
 
           <div className="space-y-3">
             {recentApplicants.map((applicant) => (
-              <div key={applicant.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4 shadow-none">
+              <div key={applicant.id} className="rounded-2xl border border-border bg-card p-4 shadow-none">
                 <div className="flex items-center gap-4 mb-3">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
                     <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />

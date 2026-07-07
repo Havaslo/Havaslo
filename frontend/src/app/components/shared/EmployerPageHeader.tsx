@@ -14,7 +14,7 @@ export function EmployerPageHeader({ title, subtitle, rightSlot, badge, bottomSl
   const navigate = useNavigate();
 
   return (
-    <div className="border-b border-black/8 bg-white px-6 pt-6 pb-4">
+    <div className="border-b border-border bg-card px-6 pt-6 pb-4">
       <div className="flex items-start gap-3 mb-4">
         <button
           onClick={() => navigate(-1)}

@@ -55,7 +55,7 @@ export function WorkerProfileScreen() {
         {/* Hero */}
         <div className="bg-gradient-to-br from-[#FF6B00] to-[#FF8533] px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center text-5xl flex-shrink-0">
+            <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0">
               👤
             </div>
             <div className="flex-1 text-white pt-2">
@@ -66,21 +66,21 @@ export function WorkerProfileScreen() {
 
           <div className="space-y-3 mb-4">
             <div className="grid grid-cols-3 gap-3 mb-3">
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Star className="w-4 h-4 text-white fill-white" />
                   <span className="text-white/80 text-sm">Рейтинг</span>
                 </div>
                 <div className="text-2xl text-white">4.8</div>
               </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <BriefcaseIcon className="w-4 h-4 text-white" />
                   <span className="text-white/80 text-sm">Смены</span>
                 </div>
                 <div className="text-2xl text-white">147</div>
               </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+              <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <Award className="w-4 h-4 text-white" />
                   <span className="text-white/80 text-sm">Баллы</span>
@@ -91,14 +91,14 @@ export function WorkerProfileScreen() {
           </div>
 
           {/* Reliability mini */}
-          <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4 mb-4">
+          <div className="bg-card/20 backdrop-blur-sm rounded-2xl p-4 mb-4">
             <div className="flex items-center gap-2 mb-2">
               <Shield className="w-4 h-4 text-white" />
               <span className="text-white text-sm">Надёжность</span>
               <span className="ml-auto text-white font-semibold">94%</span>
             </div>
-            <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-              <div className="h-full w-[94%] bg-white rounded-full" />
+            <div className="w-full h-1.5 bg-card/20 rounded-full overflow-hidden">
+              <div className="h-full w-[94%] bg-card rounded-full" />
             </div>
           </div>
 
@@ -108,7 +108,7 @@ export function WorkerProfileScreen() {
 
         </div>
 
-        <div className="px-6 py-6 bg-white space-y-4">
+        <div className="px-6 py-6 bg-card space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="p-4 bg-muted rounded-2xl">
               <div className="flex items-center gap-2 mb-1 text-muted-foreground">
@@ -161,7 +161,7 @@ export function WorkerProfileScreen() {
 
         <div className="h-3 bg-background" />
 
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl">Резюме</h3>
           </div>
@@ -176,7 +176,7 @@ export function WorkerProfileScreen() {
                   <div className="text-xs text-muted-foreground">{resume.updatedAt}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-white px-2.5 py-1 text-xs text-muted-foreground">{resume.status}</span>
+                  <span className="rounded-full bg-card px-2.5 py-1 text-xs text-muted-foreground">{resume.status}</span>
                   <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </div>
               </button>
@@ -187,7 +187,7 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Achievements */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl">Достижения</h3>
             <button onClick={() => navigate("/worker/gamification")} className="text-primary flex items-center gap-1 text-sm">
@@ -225,7 +225,7 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Violations */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <button
             onClick={() => setShowViolations(!showViolations)}
             className="flex items-center justify-between w-full mb-2"
@@ -265,7 +265,7 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Favourite employers */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center gap-2 mb-4">
             <Heart className="w-5 h-5 text-red-500 fill-red-500" />
             <h3 className="text-xl">Избранные работодатели</h3>
@@ -273,7 +273,7 @@ export function WorkerProfileScreen() {
           <div className="flex gap-3">
             {favoriteEmployers.map((e) => (
               <div key={e.name} className="flex-1 bg-muted rounded-2xl p-3 text-center">
-                <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+                <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-card ring-1 ring-black/5">
                   <img src={e.logo} alt={e.name} className="h-full w-full object-cover" />
                 </div>
                 <div className="text-sm mb-1">{e.name}</div>
@@ -293,13 +293,13 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Reviews */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <h3 className="text-xl mb-4">Отзывы работодателей</h3>
           <div className="space-y-4">
             {reviews.map((review) => (
               <div key={review.id} className="p-4 bg-muted rounded-2xl">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl flex-shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-card flex items-center justify-center text-2xl flex-shrink-0">
                     {review.logo}
                   </div>
                   <div className="flex-1">
@@ -323,7 +323,7 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Community coming soon */}
-        <div className="px-6 py-6 bg-white">
+        <div className="px-6 py-6 bg-card">
           <div className="flex items-center gap-3 p-4 bg-muted rounded-2xl opacity-60">
             <span className="text-2xl">🌐</span>
             <div className="flex-1">
@@ -337,7 +337,7 @@ export function WorkerProfileScreen() {
         <div className="h-3 bg-background" />
 
         {/* Settings */}
-        <div className="px-6 py-6 bg-white space-y-2">
+        <div className="px-6 py-6 bg-card space-y-2">
           <button
             onClick={() => alert("Настройки появятся в следующей версии")}
             className="w-full flex items-center justify-between p-4 hover:bg-muted rounded-2xl transition-all"
