@@ -48,15 +48,6 @@ export function WorkerSettingsScreen() {
 
             <div className="space-y-4 rounded-2xl bg-muted p-4">
               <div className="flex flex-col items-start gap-4">
-                {theme === "dark" && (
-                  <div className="w-full overflow-hidden rounded-2xl border border-border/60 bg-[#111827]">
-                    <img
-                      src="/role-selection-worker.svg"
-                      alt="Изображение профиля работника"
-                      className="h-32 w-full object-cover object-top"
-                    />
-                  </div>
-                )}
                 <div>
                   <div className="text-sm font-medium">Аватар профиля</div>
                   <div className="text-sm text-muted-foreground">Можно загрузить новое фото</div>
