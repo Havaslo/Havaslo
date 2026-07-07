@@ -118,18 +118,37 @@ export function CompanyProfileScreen() {
         </div>
 
         <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
-          <h3 className="text-lg mb-4">Адреса точек</h3>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h3 className="text-lg">Адреса точек</h3>
+            <button
+              onClick={() => alert("Создание точки появится в следующей версии")}
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm"
+            >
+              Создать
+            </button>
+          </div>
           <div className="space-y-3">
             {[
               { name: "Coffee Lab Тверская", address: "ул. Тверская, 12" },
               { name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48" },
               { name: "Coffee Lab Мира", address: "пр-т Мира, 102" },
             ].map((location, i) => (
-              <div key={i} className="p-4 bg-muted rounded-xl">
-                <div className="font-medium mb-1">{location.name}</div>
-                <div className="text-sm text-muted-foreground flex items-center gap-1">
-                  <MapPin className="w-4 h-4" />
-                  {location.address}
+              <div key={i} className="rounded-xl bg-muted p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="mb-1 font-medium">{location.name}</div>
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                      <MapPin className="w-4 h-4" />
+                      {location.address}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => alert(`Редактирование точки \"${location.name}\" появится в следующей версии`)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D1D5DB] bg-white text-muted-foreground"
+                    aria-label={`Редактировать ${location.name}`}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             ))}
