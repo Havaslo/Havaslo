@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Star, Settings, LogOut, ChevronRight } from "lucide-react";
+import { MapPin, Star, Settings, LogOut, ChevronRight, Plus, Pencil } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 
 const reviews = [
@@ -12,6 +13,49 @@ export function CompanyProfileScreen() {
   document.title = "GIGO - Company Profile";
 
   const navigate = useNavigate();
+  const [companyInfo, setCompanyInfo] = useState({
+    name: "Coffee Lab",
+    inn: "7701234567",
+    shiftsPublished: "247",
+    since: "Января 2025",
+  });
+  const [teamMembers, setTeamMembers] = useState([
+    {
+      id: 1,
+      name: "Мария П.",
+      role: "Администратор",
+      email: "maria@coffeelab.ru",
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
+    },
+    {
+      id: 2,
+      name: "Игорь С.",
+      role: "Менеджер",
+      email: "igor@coffeelab.ru",
+      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
+    },
+  ]);
+
+  const updateCompanyField = (field: keyof typeof companyInfo, value: string) => {
+    setCompanyInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const addTeamMember = () => {
+    setTeamMembers((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        name: "Новый пользователь",
+        role: "Менеджер",
+        email: "new@coffeelab.ru",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
+      },
+    ]);
+  };
+
+  const updateTeamMember = (id: number, field: "name" | "email" | "role", value: string) => {
+    setTeamMembers((prev) => prev.map((member) => (member.id === id ? { ...member, [field]: value } : member)));
+  };
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -22,7 +66,7 @@ export function CompanyProfileScreen() {
             <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80" alt="Coffee Lab" className="h-full w-full object-cover" />
           </div>
           <div className="flex-1 text-white pt-2">
-            <h1 className="text-2xl mb-2">Coffee Lab</h1>
+            <h1 className="text-2xl mb-2">{companyInfo.name}</h1>
             <div className="flex items-center gap-2 mb-2">
               <Star className="w-5 h-5 fill-white" />
               <span className="text-xl">4.8</span>
@@ -38,11 +82,65 @@ export function CompanyProfileScreen() {
 
       <div className="px-6 py-6 space-y-6">
         <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
-          <h3 className="text-lg mb-4">Информация о компании</h3>
-          <div className="space-y-3 text-sm">
-            <div><span className="text-muted-foreground">ИНН:</span> <span className="ml-2">7701234567</span></div>
-            <div><span className="text-muted-foreground">Опубликовано смен:</span> <span className="ml-2">247</span></div>
-            <div><span className="text-muted-foreground">На платформе с:</span> <span className="ml-2">Января 2025</span></div>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h3 className="text-lg">Информация о компании</h3>
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
+              <Pencil className="h-3.5 w-3.5" />
+              Редактирование
+            </span>
+          </div>
+          <div className="space-y-4 text-sm">
+            <label className="block">
+              <span className="mb-1 block text-muted-foreground">Название компании</span>
+              <input value={companyInfo.name} onChange={(e) => updateCompanyField("name", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-muted-foreground">ИНН</span>
+              <input value={companyInfo.inn} onChange={(e) => updateCompanyField("inn", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">Опубликовано смен</span>
+                <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">На платформе с</span>
+                <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-[#D1D5DB] bg-white p-6 shadow-none">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg">Команда компании</h3>
+              <p className="text-sm text-muted-foreground">Добавляйте пользователей в корпоративный аккаунт и назначайте роли.</p>
+            </div>
+            <button onClick={addTeamMember} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm text-primary-foreground">
+              <Plus className="h-4 w-4" />
+              Добавить
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {teamMembers.map((member) => (
+              <div key={member.id} className="rounded-2xl border border-[#D1D5DB] bg-white p-4">
+                <div className="mb-4 flex items-start gap-3">
+                  <div className="h-12 w-12 overflow-hidden rounded-full bg-muted">
+                    <img src={member.avatar} alt={member.name} className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex-1 grid gap-3">
+                    <input value={member.name} onChange={(e) => updateTeamMember(member.id, "name", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                    <input value={member.email} onChange={(e) => updateTeamMember(member.id, "email", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none" />
+                    <select value={member.role} onChange={(e) => updateTeamMember(member.id, "role", e.target.value)} className="h-11 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 outline-none">
+                      <option>Администратор</option>
+                      <option>Менеджер</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
