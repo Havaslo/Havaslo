@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Building2, Camera, ImagePlus, Palette } from "lucide-react";
 
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { useTheme } from "../../contexts/ThemeContext";
 
 const defaultAvatar = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 const defaultCover = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
@@ -11,6 +12,7 @@ export function CompanySettingsScreen() {
   document.title = "GIGO - Company Settings";
 
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
   const [coverPreview, setCoverPreview] = useState(defaultCover);
   const [companyName, setCompanyName] = useState("Coffee Lab");
@@ -134,6 +136,26 @@ export function CompanySettingsScreen() {
                   className="h-12 w-full rounded-2xl border border-border bg-input-background px-4 outline-none"
                 />
               </label>
+
+              <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
+                <div>
+                  <div className="text-sm font-medium">Тема кабинета</div>
+                  <div className="text-sm text-muted-foreground">
+                    {theme === "dark" ? "Тёмная" : "Светлая"}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
+                  aria-pressed={theme === "dark"}
+                  className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${theme === "dark" ? "bg-[#111827]" : "bg-muted"}`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${theme === "dark" ? "translate-x-6" : "translate-x-1"}`}
+                  />
+                </button>
+              </div>
 
               <div className="rounded-2xl bg-muted p-4">
                 <div className="mb-2 flex items-center gap-2">

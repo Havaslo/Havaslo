@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
-import { ThemeToggle } from "../shared/ThemeToggle";
 
 const reviews = [
   { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
@@ -73,9 +72,6 @@ export function CompanyProfileScreen() {
               <span>3 точки в Москве</span>
             </div>
           </div>
-        </div>
-        <div className="relative flex justify-end">
-          <ThemeToggle label="Тема кабинета" />
         </div>
       </div>
 
