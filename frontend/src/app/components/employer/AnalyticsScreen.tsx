@@ -49,13 +49,6 @@ export function AnalyticsScreen() {
               </div>
               <div className="text-2xl">284,500 ₽</div>
             </div>
-            <div className="p-4 bg-muted rounded-2xl">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-muted-foreground">Средний чек смены</span>
-                <DollarSign className="w-5 h-5 text-primary" />
-              </div>
-              <div className="text-2xl">5,200 ₽</div>
-            </div>
           </div>
         </div>
 
@@ -63,9 +56,9 @@ export function AnalyticsScreen() {
           <h3 className="text-lg mb-4">Лучшие исполнители</h3>
           <div className="space-y-3">
             {[
-              { name: "Максим И.", shifts: 12, rating: 4.8, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
-              { name: "Анна К.", shifts: 10, rating: 5.0, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80" },
-              { name: "Дмитрий М.", shifts: 8, rating: 4.9, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80" },
+              { name: "Максим И.", shifts: 12, hours: 96, rating: 4.8, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
+              { name: "Анна К.", shifts: 10, hours: 84, rating: 5.0, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80" },
+              { name: "Дмитрий М.", shifts: 8, hours: 68, rating: 4.9, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80" },
             ].map((worker, i) => (
               <div key={i} className="flex items-center gap-4 p-3 bg-muted rounded-xl">
                 <div className="h-10 w-10 overflow-hidden rounded-full bg-muted">
@@ -73,35 +66,11 @@ export function AnalyticsScreen() {
                 </div>
                 <div className="flex-1">
                   <div className="font-medium">{worker.name}</div>
-                  <div className="text-sm text-muted-foreground">{worker.shifts} смен в этом месяце</div>
+                  <div className="text-sm text-muted-foreground">{worker.shifts} смен • {worker.hours} ч в этом месяце</div>
                 </div>
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 text-[#F59E0B] fill-[#F59E0B]" />
                   <span>{worker.rating}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
-          <h3 className="text-lg mb-4">Самые успешные смены</h3>
-          <div className="space-y-3">
-            {[
-              { position: "Бариста", date: "1 июня", workers: 3, rating: 5.0 },
-              { position: "Официант", date: "31 мая", workers: 2, rating: 4.9 },
-              { position: "Курьер", date: "30 мая", workers: 5, rating: 4.8 },
-            ].map((shift, i) => (
-              <div key={i} className="p-4 bg-muted rounded-xl">
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <div className="font-medium">{shift.position}</div>
-                    <div className="text-sm text-muted-foreground">{shift.date} • {shift.workers} сотрудников</div>
-                  </div>
-                  <div className="flex items-center gap-1 text-success">
-                    <Star className="w-4 h-4 fill-success" />
-                    <span>{shift.rating}</span>
-                  </div>
                 </div>
               </div>
             ))}
