@@ -43,6 +43,7 @@ export function WorkerProfileScreen() {
   document.title = "GIGO - Worker Profile";
 
   const navigate = useNavigate();
+  const isEmployerViewer = localStorage.getItem("userRole") === "employer";
   const [showViolations, setShowViolations] = useState(false);
   const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
 
@@ -133,51 +134,53 @@ export function WorkerProfileScreen() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-muted p-4">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <div className="text-base">Работодатели в этом месяце</div>
-                <div className="text-sm text-muted-foreground">У одного работодателя — не более {monthlyHoursLimit} часов в месяц</div>
+          {!isEmployerViewer && (
+            <div className="rounded-2xl bg-muted p-4">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-base">Работодатели в этом месяце</div>
+                  <div className="text-sm text-muted-foreground">У одного работодателя — не более {monthlyHoursLimit} часов в месяц</div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {monthlyEmployerHours.map((employer) => {
+                  const progress = Math.min((employer.hours / monthlyHoursLimit) * 100, 100);
+                  return (
+                    <div key={employer.company} className="rounded-2xl bg-card p-4">
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-black/5">
+                            <img src={employer.logo} alt={employer.company} className="h-full w-full object-cover" />
+                          </div>
+                          <div>
+                            <div className="font-medium">{employer.company}</div>
+                            <div className="text-sm text-muted-foreground">{employer.shifts} смен в этом месяце</div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl">{employer.hours} ч</div>
+                          <div className="text-xs text-muted-foreground">Осталось {monthlyHoursLimit - employer.hours} ч</div>
+                        </div>
+                      </div>
+
+                      <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-[#FF6B00]"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>0 ч</span>
+                        <span>Лимит {monthlyHoursLimit} ч</span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-
-            <div className="space-y-3">
-              {monthlyEmployerHours.map((employer) => {
-                const progress = Math.min((employer.hours / monthlyHoursLimit) * 100, 100);
-                return (
-                  <div key={employer.company} className="rounded-2xl bg-card p-4">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-black/5">
-                          <img src={employer.logo} alt={employer.company} className="h-full w-full object-cover" />
-                        </div>
-                        <div>
-                          <div className="font-medium">{employer.company}</div>
-                          <div className="text-sm text-muted-foreground">{employer.shifts} смен в этом месяце</div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xl">{employer.hours} ч</div>
-                        <div className="text-xs text-muted-foreground">Осталось {monthlyHoursLimit - employer.hours} ч</div>
-                      </div>
-                    </div>
-
-                    <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-[#FF6B00]"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span>0 ч</span>
-                      <span>Лимит {monthlyHoursLimit} ч</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          )}
 
           {/* Documents */}
           <div className="grid grid-cols-2 gap-4">
