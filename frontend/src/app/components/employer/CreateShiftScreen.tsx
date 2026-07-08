@@ -92,7 +92,7 @@ export function CreateShiftScreen() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 [&>*]:min-w-0">
             <div>
               <label className="block mb-3">
                 <span className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export function CreateShiftScreen() {
                 type="date"
                 value={formData.date}
                 onChange={(e) => updateField("date", e.target.value)}
-                className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                className="block w-full min-w-0 h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                 required
               />
             </div>
@@ -120,13 +120,13 @@ export function CreateShiftScreen() {
                 value={formData.spots}
                 onChange={(e) => updateField("spots", parseInt(e.target.value))}
                 min="1"
-                className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                className="block w-full min-w-0 h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                 required
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 [&>*]:min-w-0">
             <div>
               <label className="block mb-3">
                 <span className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export function CreateShiftScreen() {
                 type="time"
                 value={formData.startTime}
                 onChange={(e) => updateField("startTime", e.target.value)}
-                className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                className="block w-full min-w-0 h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                 required
               />
             </div>
@@ -153,7 +153,7 @@ export function CreateShiftScreen() {
                 type="time"
                 value={formData.endTime}
                 onChange={(e) => updateField("endTime", e.target.value)}
-                className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
+                className="block w-full min-w-0 h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
                 required
               />
             </div>
