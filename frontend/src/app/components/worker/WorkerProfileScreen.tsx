@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Star, Award, FileCheck, Briefcase as BriefcaseIcon, Settings, LogOut, ChevronRight,
@@ -16,7 +16,7 @@ const achievements = [
   { id: 6, title: "Ночная сова", icon: MoonStar, earned: false },
 ];
 
-const resumes = [
+const initialResumes = [
   { id: 1, title: "Бариста · сервис и касса", updatedAt: "Обновлено 2 дня назад", status: "Основное" },
   { id: 2, title: "Курьер · доставки по району", updatedAt: "Обновлено 1 неделю назад", status: "Черновик" },
 ];
@@ -45,6 +45,29 @@ export function WorkerProfileScreen() {
 
   const navigate = useNavigate();
   const [showViolations, setShowViolations] = useState(false);
+  const [resumes, setResumes] = useState(initialResumes);
+
+  useEffect(() => {
+    const storedResume = window.sessionStorage.getItem("gigo-created-resume");
+
+    if (!storedResume) {
+      return;
+    }
+
+    try {
+      const parsedResume = JSON.parse(storedResume) as { id: number; title: string; updatedAt: string; status: string };
+
+      setResumes((current) => {
+        if (current.some((resume) => resume.id === parsedResume.id)) {
+          return current;
+        }
+
+        return [parsedResume, ...current];
+      });
+    } catch {
+      // no-op for prototype data
+    }
+  }, []);
 
   const violationStatusColor = (status: string) => {
     if (status === "closed") return "bg-green-50 text-green-700";
@@ -183,6 +206,12 @@ export function WorkerProfileScreen() {
         <div className="px-6 py-6 bg-card">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl">Резюме</h3>
+            <button
+              onClick={() => navigate("/worker/profile/resumes/new")}
+              className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground shadow-lg"
+            >
+              Создать
+            </button>
           </div>
           <div className="space-y-3">
             {resumes.map((resume) => (
