@@ -4,6 +4,7 @@ import { Star, Phone, MessageCircle, Shield, AlertTriangle } from "lucide-react"
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const EMPLOYER_HOURS_LIMIT = 60;
+const CURRENT_SHIFT_HOURS = 8;
 
 const applicants = [
   {
@@ -11,7 +12,7 @@ const applicants = [
     name: "Максим И.",
     age: 24,
     rating: 4.8,
-    employerHours: 126,
+    employerHours: 52,
     completedShifts: 147,
     noShows: 1,
     cancellations: 3,
@@ -30,7 +31,7 @@ const applicants = [
     name: "Анна К.",
     age: 29,
     rating: 5.0,
-    employerHours: 218,
+    employerHours: 59,
     completedShifts: 342,
     noShows: 0,
     cancellations: 1,
@@ -49,7 +50,7 @@ const applicants = [
     name: "Дмитрий М.",
     age: 31,
     rating: 4.2,
-    employerHours: 74,
+    employerHours: 37,
     completedShifts: 271,
     noShows: 5,
     cancellations: 22,
@@ -68,7 +69,7 @@ const applicants = [
     name: "Елена С.",
     age: 27,
     rating: 4.9,
-    employerHours: 91,
+    employerHours: 12,
     completedShifts: 272,
     noShows: 0,
     cancellations: 4,
@@ -89,6 +90,19 @@ function ReliabilityBar({ value }: { value: number }) {
   return (
     <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
       <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
+function HoursLimitBar({ value, limit, blocked }: { value: number; limit: number; blocked: boolean }) {
+  const progress = Math.min((value / limit) * 100, 100);
+
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-background/80">
+      <div
+        className={`h-full rounded-full transition-all ${blocked ? "bg-red-400" : "bg-primary"}`}
+        style={{ width: `${progress}%` }}
+      />
     </div>
   );
 }
@@ -116,15 +130,17 @@ export function ApplicantsScreen() {
 
   const applicantsWithLimits = applicants.map((applicant) => ({
     ...applicant,
-    hoursLimitReached: applicant.employerHours >= EMPLOYER_HOURS_LIMIT,
+    shiftHours: CURRENT_SHIFT_HOURS,
     remainingHours: Math.max(EMPLOYER_HOURS_LIMIT - applicant.employerHours, 0),
+    projectedHours: applicant.employerHours + CURRENT_SHIFT_HOURS,
+    hoursLimitReached: applicant.employerHours + CURRENT_SHIFT_HOURS > EMPLOYER_HOURS_LIMIT,
   }));
 
   return (
     <div className="h-screen flex flex-col bg-background">
       <EmployerPageHeader
         title="Отклики"
-        subtitle="Бариста • Сегодня 10:00–18:00"
+        subtitle={`Бариста • Сегодня 10:00–18:00 • ${CURRENT_SHIFT_HOURS} ч`}
         badge={<span className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">{applicants.length} чел.</span>}
       />
 
@@ -198,12 +214,28 @@ export function ApplicantsScreen() {
 
             {/* Documents row */}
             <div className="mb-4">
-              <div className={`rounded-2xl p-4 text-center ${applicant.hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
-                <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
-                <div className={`text-2xl ${applicant.hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
-                <div className={`mt-2 text-xs ${applicant.hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
+              <div className={`rounded-2xl p-4 ${applicant.hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
+                    <div className={`text-2xl ${applicant.hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-muted-foreground mb-1">После этой смены</div>
+                    <div className={`text-lg ${applicant.hoursLimitReached ? "text-red-300" : "text-foreground"}`}>{applicant.projectedHours} ч</div>
+                  </div>
+                </div>
+
+                <HoursLimitBar value={applicant.employerHours} limit={EMPLOYER_HOURS_LIMIT} blocked={applicant.hoursLimitReached} />
+
+                <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>0 ч</span>
+                  <span>{EMPLOYER_HOURS_LIMIT} ч</span>
+                </div>
+
+                <div className={`mt-3 text-xs ${applicant.hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
                   {applicant.hoursLimitReached
-                    ? `Лимит ${EMPLOYER_HOURS_LIMIT} ч достигнут — приглашение недоступно`
+                    ? `С этой сменой будет ${applicant.projectedHours} ч — выбрать работника нельзя`
                     : `До лимита осталось ${applicant.remainingHours} ч`}
                 </div>
               </div>
@@ -212,7 +244,7 @@ export function ApplicantsScreen() {
             {applicant.hoursLimitReached && (
               <div className="mb-4 flex items-start gap-2 rounded-2xl bg-red-500/10 px-3 py-3 text-sm text-red-300 ring-1 ring-red-400/20">
                 <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                <span>Работник не может работать у одного работодателя более 60 часов.</span>
+                <span>После добавления этой смены лимит 60 часов будет превышен, поэтому выбрать этого работника нельзя.</span>
               </div>
             )}
 
@@ -271,7 +303,7 @@ export function ApplicantsScreen() {
                 disabled={applicant.hoursLimitReached}
                 className={`flex-1 h-12 rounded-2xl ${applicant.hoursLimitReached ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary text-primary-foreground"}`}
               >
-                {applicant.hoursLimitReached ? "Лимит часов достигнут" : "Пригласить"}
+                {applicant.hoursLimitReached ? "Превышение лимита часов" : "Пригласить"}
               </button>
               <button
                 onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
