@@ -1,12 +1,13 @@
 import { FormEvent, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, FileText, Eye, Briefcase, Sparkles, MapPin, ShieldCheck, Plus, X } from "lucide-react";
+import { ArrowLeft, FileText, Eye, Briefcase, Sparkles, MapPin, ShieldCheck, Plus, X, ChevronDown } from "lucide-react";
 
 const roleOptions = ["Бариста", "Официант", "Курьер", "Сотрудник склада", "Промоутер", "Администратор"];
 
 const experienceOptions = ["Без опыта", "До 6 месяцев", "1–2 года", "3+ года"];
 
-const documentOptions = ["Медкнижка", "Самозанятость", "Паспорт проверен", "Готов к ночным сменам"];
+const permissionOptions = ["Готов к ночным сменам", "Совершеннолетний"];
+const parentPermissionOption = "Есть разрешение от родителей";
 
 type VisibilityStatus = "Основное" | "Черновик";
 
@@ -22,7 +23,7 @@ export function ResumeCreateScreen() {
   const [skills, setSkills] = useState<string[]>(["Работа с кассой", "Общение с гостями"]);
   const [experience, setExperience] = useState("1–2 года");
   const [area, setArea] = useState("Москва, центр");
-  const [documents, setDocuments] = useState<string[]>(["Медкнижка"]);
+  const [permissions, setPermissions] = useState<string[]>(["Совершеннолетний"]);
 
   const canSave = useMemo(() => title.trim().length > 0 && about.trim().length > 0, [title, about]);
 
@@ -37,12 +38,22 @@ export function ResumeCreateScreen() {
     setSkills((current) => current.filter((item) => item !== skill));
   };
 
-  const toggleDocument = (document: string) => {
-    setDocuments((current) =>
-      current.includes(document)
-        ? current.filter((item) => item !== document)
-        : [...current, document],
-    );
+  const togglePermission = (permission: string) => {
+    setPermissions((current) => {
+      if (permission === "Совершеннолетний") {
+        const isSelected = current.includes(permission);
+
+        if (isSelected) {
+          return current.filter((item) => item !== permission);
+        }
+
+        return [...current.filter((item) => item !== parentPermissionOption), permission];
+      }
+
+      return current.includes(permission)
+        ? current.filter((item) => item !== permission)
+        : [...current, permission];
+    });
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -62,7 +73,7 @@ export function ResumeCreateScreen() {
       skills,
       experience,
       area: area.trim(),
-      documents,
+      permissions,
     };
 
     window.sessionStorage.setItem("gigo-created-resume", JSON.stringify(createdResume));
@@ -131,21 +142,19 @@ export function ResumeCreateScreen() {
 
           <label className="block space-y-2">
             <span className="flex items-center gap-2 text-sm"><Briefcase className="h-4 w-4 text-primary" />Желаемая роль</span>
-            <div className="grid grid-cols-2 gap-2">
-              {roleOptions.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setRole(option)}
-                  className={`rounded-2xl border px-4 py-3 text-left text-sm transition-all ${
-                    role === option
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-muted text-foreground"
-                  }`}
-                >
-                  {option}
-                </button>
-              ))}
+            <div className="relative">
+              <select
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+                className="w-full appearance-none rounded-2xl border border-border bg-muted px-4 py-3 pr-11 outline-none transition focus:border-primary"
+              >
+                {roleOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             </div>
           </label>
         </div>
@@ -220,7 +229,7 @@ export function ResumeCreateScreen() {
         <div className="rounded-3xl border border-border bg-card p-5 space-y-5">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <MapPin className="h-4 w-4 text-primary" />
-            Локация и документы
+            Локация и разрешения
           </div>
 
           <label className="block space-y-2">
@@ -234,15 +243,15 @@ export function ResumeCreateScreen() {
           </label>
 
           <div className="space-y-2">
-            <span className="flex items-center gap-2 text-sm"><ShieldCheck className="h-4 w-4 text-primary" />Документы и разрешения</span>
+            <span className="flex items-center gap-2 text-sm"><ShieldCheck className="h-4 w-4 text-primary" />Разрешения</span>
             <div className="space-y-2">
-              {documentOptions.map((option) => {
-                const selected = documents.includes(option);
+              {permissionOptions.map((option) => {
+                const selected = permissions.includes(option);
                 return (
                   <button
                     key={option}
                     type="button"
-                    onClick={() => toggleDocument(option)}
+                    onClick={() => togglePermission(option)}
                     className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all ${
                       selected
                         ? "border-primary bg-primary/10 text-primary"
@@ -254,6 +263,20 @@ export function ResumeCreateScreen() {
                   </button>
                 );
               })}
+              {!permissions.includes("Совершеннолетний") && (
+                <button
+                  type="button"
+                  onClick={() => togglePermission(parentPermissionOption)}
+                  className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all ${
+                    permissions.includes(parentPermissionOption)
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border bg-muted text-foreground"
+                  }`}
+                >
+                  <span>{parentPermissionOption}</span>
+                  <span className={`h-5 w-5 rounded-full border ${permissions.includes(parentPermissionOption) ? "border-primary bg-primary" : "border-border bg-card"}`} />
+                </button>
+              )}
             </div>
           </div>
         </div>
