@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Star, Briefcase, FileCheck, Phone, MessageCircle, Shield, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { Star, FileCheck, Phone, MessageCircle, Shield, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const applicants = [
   {
     id: 1,
     name: "Максим И.",
+    age: 24,
     rating: 4.8,
     shifts: 147,
     completedShifts: 147,
@@ -22,11 +23,12 @@ const applicants = [
     whatsapp: "+79991234567",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["medbook", "selfemployed", "verified"],
+    badges: ["medbook", "selfemployed"],
   },
   {
     id: 2,
     name: "Анна К.",
+    age: 29,
     rating: 5.0,
     shifts: 342,
     completedShifts: 342,
@@ -42,11 +44,12 @@ const applicants = [
     whatsapp: "+79992345678",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["medbook", "selfemployed", "verified", "top"],
+    badges: ["medbook", "selfemployed", "top"],
   },
   {
     id: 3,
     name: "Дмитрий М.",
+    age: 31,
     rating: 4.2,
     shifts: 298,
     completedShifts: 271,
@@ -62,11 +65,12 @@ const applicants = [
     whatsapp: "+79993456789",
     avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
     violations: [{ type: "late", label: "Опоздание", date: "3 мая" }],
-    badges: ["medbook", "verified"],
+    badges: ["medbook"],
   },
   {
     id: 4,
     name: "Елена С.",
+    age: 27,
     rating: 4.9,
     shifts: 276,
     completedShifts: 272,
@@ -82,7 +86,7 @@ const applicants = [
     whatsapp: "+79994567890",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["selfemployed", "verified"],
+    badges: ["selfemployed"],
   },
 ];
 
@@ -99,7 +103,6 @@ function BadgeChip({ type }: { type: string }) {
   const map: Record<string, { label: string; color: string; icon: string }> = {
     medbook: { label: "Медкнижка", color: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20", icon: "🩺" },
     selfemployed: { label: "Самозанятый", color: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/20", icon: "📋" },
-    verified: { label: "Проверен", color: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/20", icon: "✓" },
     top: { label: "Топ недели", color: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/20", icon: "🏆" },
   };
   const b = map[type];
@@ -144,7 +147,7 @@ export function ApplicantsScreen() {
                 <div className="flex items-start justify-between mb-1">
                   <div>
                     <h3 className="text-lg">{applicant.name}</h3>
-                    <p className="text-sm text-muted-foreground">{applicant.experience}</p>
+                    <p className="text-sm text-muted-foreground">{applicant.age} года</p>
                   </div>
                   <div className="flex items-center gap-1">
                     <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
@@ -196,12 +199,7 @@ export function ApplicantsScreen() {
             )}
 
             {/* Documents row */}
-            <div className="grid grid-cols-3 gap-2 mb-4">
-              <div className="rounded-xl bg-muted p-3 text-center">
-                <Briefcase className="w-5 h-5 mx-auto mb-1 text-primary" />
-                <div className="text-sm">{applicant.shifts}</div>
-                <div className="text-xs text-muted-foreground">смен</div>
-              </div>
+            <div className="grid grid-cols-2 gap-2 mb-4">
               <div className={`rounded-xl p-3 text-center ring-1 ${applicant.medBook ? "bg-emerald-500/10 ring-emerald-400/20" : "bg-red-500/10 ring-red-400/20"}`}>
                 <FileCheck className={`mx-auto mb-1 h-5 w-5 ${applicant.medBook ? "text-emerald-300" : "text-red-300"}`} />
                 <div className={`text-xs ${applicant.medBook ? "text-emerald-200" : "text-red-200"}`}>{applicant.medBook ? "Есть" : "Нет"}</div>
