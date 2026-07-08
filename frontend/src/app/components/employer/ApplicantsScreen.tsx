@@ -3,6 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Star, Phone, MessageCircle, Shield, AlertTriangle } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
+const EMPLOYER_HOURS_LIMIT = 60;
+
 const applicants = [
   {
     id: 1,
@@ -112,6 +114,12 @@ export function ApplicantsScreen() {
   const navigate = useNavigate();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
 
+  const applicantsWithLimits = applicants.map((applicant) => ({
+    ...applicant,
+    hoursLimitReached: applicant.employerHours >= EMPLOYER_HOURS_LIMIT,
+    remainingHours: Math.max(EMPLOYER_HOURS_LIMIT - applicant.employerHours, 0),
+  }));
+
   return (
     <div className="h-screen flex flex-col bg-background">
       <EmployerPageHeader
@@ -121,7 +129,7 @@ export function ApplicantsScreen() {
       />
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 pb-8">
-        {applicants.map((applicant) => (
+        {applicantsWithLimits.map((applicant) => (
           <div key={applicant.id} className="rounded-3xl border border-border bg-card p-5 shadow-none">
             {/* Header */}
             <div className="flex items-start gap-4 mb-4">
@@ -190,11 +198,23 @@ export function ApplicantsScreen() {
 
             {/* Documents row */}
             <div className="mb-4">
-              <div className="rounded-2xl bg-muted p-4 text-center">
+              <div className={`rounded-2xl p-4 text-center ${hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
                 <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
-                <div className="text-2xl text-primary">{applicant.employerHours} ч</div>
+                <div className={`text-2xl ${hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
+                <div className={`mt-2 text-xs ${hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
+                  {hoursLimitReached
+                    ? `Лимит ${EMPLOYER_HOURS_LIMIT} ч достигнут — приглашение недоступно`
+                    : `До лимита осталось ${remainingHours} ч`}
+                </div>
               </div>
             </div>
+
+            {applicant.hoursLimitReached && (
+              <div className="mb-4 flex items-start gap-2 rounded-2xl bg-red-500/10 px-3 py-3 text-sm text-red-300 ring-1 ring-red-400/20">
+                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                <span>Работник не может работать у одного работодателя более 60 часов.</span>
+              </div>
+            )}
 
             {/* Quick contact */}
             <div className="mb-4">
@@ -244,10 +264,14 @@ export function ApplicantsScreen() {
             {/* Actions */}
             <div className="flex gap-2">
               <button
-                onClick={() => navigate(`/employer/shift/${id}/confirmed`)}
-                className="flex-1 h-12 bg-primary text-primary-foreground rounded-2xl"
+                onClick={() => {
+                  if (applicant.hoursLimitReached) return;
+                  navigate(`/employer/shift/${id}/confirmed`);
+                }}
+                disabled={applicant.hoursLimitReached}
+                className={`flex-1 h-12 rounded-2xl ${applicant.hoursLimitReached ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary text-primary-foreground"}`}
               >
-                Пригласить
+                {applicant.hoursLimitReached ? "Лимит часов достигнут" : "Пригласить"}
               </button>
               <button
                 onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
