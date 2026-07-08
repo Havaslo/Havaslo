@@ -132,6 +132,9 @@ export function ApplicantsScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
+  const [complaintOpen, setComplaintOpen] = useState<number | null>(null);
+  const [complaintReason, setComplaintReason] = useState("Неявка на смену");
+  const [complaintDescription, setComplaintDescription] = useState("");
 
   const applicantsWithLimits = applicants.map((applicant) => ({
     ...applicant,
@@ -327,11 +330,73 @@ export function ApplicantsScreen() {
                 Профиль
               </button>
               <button
-                onClick={() => alert(`Жалоба на ${applicant.name} отправлена на рассмотрение`)}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-300 ring-1 ring-red-400/20"
+                onClick={() => {
+                  setComplaintOpen(applicant.id);
+                  setComplaintReason("Неявка на смену");
+                  setComplaintDescription("");
+                }}
+                className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500 text-white shadow-sm"
               >
                 <AlertTriangle className="w-5 h-5" />
               </button>
+
+              <Drawer open={complaintOpen === applicant.id} onOpenChange={(open) => setComplaintOpen(open ? applicant.id : null)}>
+                <DrawerContent className="rounded-t-[28px] px-6 pb-8">
+                  <DrawerHeader className="px-0 pt-5 pb-4 text-left">
+                    <DrawerTitle className="text-lg">Жалоба на {applicant.name}</DrawerTitle>
+                    <DrawerDescription>Укажите причину обращения и добавьте описание</DrawerDescription>
+                  </DrawerHeader>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="mb-2 block text-sm font-medium">Причина обращения</label>
+                      <div className="grid gap-2">
+                        {[
+                          "Неявка на смену",
+                          "Опоздание",
+                          "Нарушение правил",
+                          "Конфликтное поведение",
+                        ].map((reason) => (
+                          <button
+                            key={reason}
+                            type="button"
+                            onClick={() => setComplaintReason(reason)}
+                            className={`min-h-11 rounded-2xl px-4 py-3 text-left text-sm transition ${complaintReason === reason ? "bg-red-500 text-white" : "bg-muted text-foreground"}`}
+                          >
+                            {reason}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor={`complaint-description-${applicant.id}`} className="mb-2 block text-sm font-medium">
+                        Описание
+                      </label>
+                      <textarea
+                        id={`complaint-description-${applicant.id}`}
+                        value={complaintDescription}
+                        onChange={(event) => setComplaintDescription(event.target.value)}
+                        placeholder="Опишите, что произошло"
+                        className="min-h-28 w-full rounded-2xl border border-border bg-muted px-4 py-3 text-sm outline-none placeholder:text-muted-foreground focus:border-red-400"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        alert(`Жалоба на ${applicant.name} отправлена на рассмотрение`);
+                        setComplaintOpen(null);
+                        setComplaintDescription("");
+                        setComplaintReason("Неявка на смену");
+                      }}
+                      className="h-12 w-full rounded-2xl bg-red-500 text-sm font-medium text-white"
+                    >
+                      Отправить жалобу
+                    </button>
+                  </div>
+                </DrawerContent>
+              </Drawer>
             </div>
           </div>
         ))}
