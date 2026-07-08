@@ -198,13 +198,13 @@ export function ApplicantsScreen() {
 
             {/* Documents row */}
             <div className="mb-4">
-              <div className={`rounded-2xl p-4 text-center ${hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
+              <div className={`rounded-2xl p-4 text-center ${applicant.hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
                 <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
-                <div className={`text-2xl ${hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
-                <div className={`mt-2 text-xs ${hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
-                  {hoursLimitReached
+                <div className={`text-2xl ${applicant.hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
+                <div className={`mt-2 text-xs ${applicant.hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
+                  {applicant.hoursLimitReached
                     ? `Лимит ${EMPLOYER_HOURS_LIMIT} ч достигнут — приглашение недоступно`
-                    : `До лимита осталось ${remainingHours} ч`}
+                    : `До лимита осталось ${applicant.remainingHours} ч`}
                 </div>
               </div>
             </div>
