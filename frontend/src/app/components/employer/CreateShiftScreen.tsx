@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Calendar, Clock, MapPin, Users, DollarSign, FileText,
+  Calendar, Clock, MapPin, Users, DollarSign, FileText,
   Shirt, Sparkles, Zap, AlertCircle, Crosshair, Link as LinkIcon
 } from "lucide-react";
 import { YandexMap } from "../shared/YandexMap";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { apiRequest } from "../../lib/api";
 import { loadYandexMaps, parseYandexMapsLink } from "../../lib/yandexMaps";
 
@@ -234,33 +235,30 @@ export function CreateShiftScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="bg-card px-6 pt-12 pb-6 sticky top-0 z-10 border-b border-border">
-        <div className="flex items-center gap-4">
-          <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center">
-            <ArrowLeft className="w-6 h-6" />
-          </button>
-          <h1 className="text-2xl">Создать смену</h1>
-        </div>
-
-        {/* Mode toggle */}
-        <div className="flex gap-2 mt-4">
-          <button
-            type="button"
-            onClick={() => setMode("quick")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm transition-all ${mode === "quick" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-          >
-            <Zap className="w-4 h-4" />
-            Быстрое создание
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("full")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm transition-all ${mode === "full" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-          >
-            <FileText className="w-4 h-4" />
-            Полная форма
-          </button>
-        </div>
+      <div className="sticky top-0 z-10 bg-card">
+        <EmployerPageHeader
+          title="Создать смену"
+          bottomSlot={
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+              <button
+                type="button"
+                onClick={() => setMode("quick")}
+                className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm transition-all ${mode === "quick" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                <Zap className="w-4 h-4" />
+                Быстрое создание
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("full")}
+                className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm transition-all ${mode === "full" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              >
+                <FileText className="w-4 h-4" />
+                Полная форма
+              </button>
+            </div>
+          }
+        />
       </div>
 
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
@@ -268,24 +266,24 @@ export function CreateShiftScreen() {
 
           {/* Quick creation mode */}
           {mode === "quick" && (
-            <div className="bg-gradient-to-br from-primary/10 to-orange-50 rounded-3xl p-5">
+            <div className="rounded-3xl border border-orange-400/20 bg-[linear-gradient(135deg,rgba(24,18,16,0.96),rgba(58,30,18,0.88))] p-5 shadow-[0_16px_40px_rgba(0,0,0,0.28)] backdrop-blur-sm">
               <div className="flex items-center gap-2 mb-3">
-                <Zap className="w-5 h-5 text-primary" />
-                <h3 className="font-medium">Опишите смену одной строкой</h3>
+                <Zap className="w-5 h-5 text-orange-300" />
+                <h3 className="font-medium text-orange-50">Опишите смену одной строкой</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-3">
+              <p className="text-sm text-orange-100/75 mb-3">
                 Например: "Нужен бариста завтра с 8:00 до 20:00, Патриаршие, 500 ₽"
               </p>
               <textarea
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder="Нужен повар сегодня с 14:00 до 22:00, Тверская, 700 ₽..."
-                className="w-full h-20 p-4 bg-card border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary text-sm"
+                className="w-full h-20 resize-none rounded-2xl border border-orange-300/15 bg-black/25 p-4 text-sm text-orange-50 placeholder:text-orange-100/40 focus:outline-none focus:ring-2 focus:ring-orange-300/35"
               />
               <button
                 type="button"
                 onClick={handleQuickFill}
-                className="mt-3 w-full h-12 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center gap-2"
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-orange-500 text-white shadow-[0_10px_24px_rgba(249,115,22,0.35)] transition-colors hover:bg-orange-400"
               >
                 <Sparkles className="w-5 h-5" />
                 Автозаполнить форму
