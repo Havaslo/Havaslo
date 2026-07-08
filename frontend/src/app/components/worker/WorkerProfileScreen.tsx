@@ -103,7 +103,7 @@ export function WorkerProfileScreen() {
 
         </div>
 
-        <div className="px-6 py-6 bg-card space-y-4">
+        <div className="px-6 py-10 bg-card space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="p-4 bg-muted rounded-2xl">
               <div className="flex items-center gap-2 mb-1 text-muted-foreground">
@@ -154,7 +154,7 @@ export function WorkerProfileScreen() {
 
         </div>
 
-        <div className="h-6 bg-background" />
+        <div className="h-3 bg-background" />
 
         <div className="px-6 py-6 bg-card">
           <div className="flex items-center justify-between mb-4">
