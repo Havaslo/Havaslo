@@ -1,3 +1,5 @@
+import { useTheme } from "../../contexts/ThemeContext";
+
 type MapPoint = {
   id: number | string;
   title: string;
@@ -22,11 +24,12 @@ type YandexMapProps = {
   onEditablePinChange?: (coords: [number, number]) => void;
 };
 
-function buildMapSrc(center: [number, number], zoom: number) {
+function buildMapSrc(center: [number, number], zoom: number, theme: "light" | "dark") {
   const params = new URLSearchParams({
     ll: `${center[0]},${center[1]}`,
     z: String(zoom),
     pt: `${center[0]},${center[1]},pm2rdm`,
+    theme,
   });
 
   return `https://yandex.ru/map-widget/v1/?${params.toString()}`;
@@ -38,10 +41,11 @@ export function YandexMap({
   className = "",
   heightClassName = "h-full",
 }: YandexMapProps) {
-  const mapSrc = buildMapSrc(center, zoom);
+  const { theme } = useTheme();
+  const mapSrc = buildMapSrc(center, zoom, theme);
 
   return (
-    <div className={`relative overflow-hidden bg-slate-100 ${heightClassName} ${className}`}>
+    <div className={`relative overflow-hidden bg-slate-100 dark:bg-slate-950 ${heightClassName} ${className}`}>
       <iframe
         title="Яндекс Карта"
         src={mapSrc}
