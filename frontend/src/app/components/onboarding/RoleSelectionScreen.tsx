@@ -12,8 +12,8 @@ export function RoleSelectionScreen() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gradient-to-br from-background to-muted">
-      <div className="p-6">
+    <div className="flex min-h-dvh flex-col bg-gradient-to-br from-background to-muted">
+      <div className="p-6" style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top, 0px))" }}>
         <button
           onClick={() => navigate(-1)}
           className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center"
@@ -22,8 +22,12 @@ export function RoleSelectionScreen() {
         </button>
       </div>
 
-      <div className="flex-1 flex flex-col justify-center px-8">
-        <div className="mb-16 text-center">
+      <div
+        className="flex-1 overflow-y-auto px-8 pb-8"
+        style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}
+      >
+        <div className="flex min-h-full flex-col justify-center py-8">
+        <div className="mb-12 text-center">
           <div className="text-5xl mb-6">👋</div>
           <h1 className="text-3xl mb-3">Кто вы?</h1>
           <p className="text-muted-foreground text-lg">
@@ -61,6 +65,7 @@ export function RoleSelectionScreen() {
               </div>
             </div>
           </button>
+        </div>
         </div>
       </div>
     </div>

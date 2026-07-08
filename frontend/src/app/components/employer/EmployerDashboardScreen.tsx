@@ -80,8 +80,11 @@ export function EmployerDashboardScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 bg-muted px-6 pt-8 pb-4">
+    <div className="flex min-h-dvh flex-col bg-background">
+      <div
+        className="sticky top-0 z-10 bg-muted px-6 pb-4"
+        style={{ paddingTop: "calc(1rem + env(safe-area-inset-top, 0px))" }}
+      >
         <div className="flex items-center justify-between">
           <div>
             <h1 className="mb-0.5 text-xl text-foreground">Coffee Lab</h1>
@@ -100,7 +103,10 @@ export function EmployerDashboardScreen() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pt-6 pb-6">
+      <div
+        className="flex-1 overflow-y-auto px-6 pt-6"
+        style={{ paddingBottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))" }}
+      >
         <div className="grid grid-cols-2 gap-3 mb-6">
           {stats.map((stat, index) => {
             const Icon = stat.icon;

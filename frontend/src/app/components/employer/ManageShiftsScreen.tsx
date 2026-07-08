@@ -26,7 +26,7 @@ export function ManageShiftsScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="h-screen flex flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       <div className="bg-card">
         <EmployerPageHeader
           title="Смены"
@@ -64,7 +64,10 @@ export function ManageShiftsScreen() {
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+      <div
+        className="flex-1 overflow-y-auto px-6 py-4 space-y-3"
+        style={{ paddingBottom: "calc(6.5rem + env(safe-area-inset-bottom, 0px))" }}
+      >
         {activeTab === "active" && shifts.active.map((shift) => (
           <div key={shift.id} className="rounded-2xl border border-border bg-card p-5 shadow-none">
             <div className="flex items-start justify-between mb-4">
