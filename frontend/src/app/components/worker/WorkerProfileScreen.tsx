@@ -154,7 +154,7 @@ export function WorkerProfileScreen() {
 
         </div>
 
-        <div className="h-3 bg-background" />
+        <div className="h-6 bg-background" />
 
         <div className="px-6 py-6 bg-card">
           <div className="flex items-center justify-between mb-4">
