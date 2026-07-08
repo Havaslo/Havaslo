@@ -12,39 +12,39 @@ export function RoleSelectionScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-br from-background to-muted">
-      <div className="p-6" style={{ paddingTop: "calc(1.5rem + env(safe-area-inset-top, 0px))" }}>
+    <div className="flex h-dvh overflow-hidden flex-col bg-gradient-to-br from-background to-muted">
+      <div className="px-5 pt-5 pb-3" style={{ paddingTop: "calc(1.25rem + env(safe-area-inset-top, 0px))" }}>
         <button
           onClick={() => navigate(-1)}
-          className="w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center"
+          className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-muted"
         >
           <ArrowLeft className="w-6 h-6" />
         </button>
       </div>
 
       <div
-        className="flex-1 overflow-y-auto px-8 pb-8"
-        style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}
+        className="flex-1 px-6 pb-6"
+        style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
       >
-        <div className="flex min-h-full flex-col justify-center py-8">
-        <div className="mb-12 text-center">
-          <div className="text-5xl mb-6">👋</div>
-          <h1 className="text-3xl mb-3">Кто вы?</h1>
-          <p className="text-muted-foreground text-lg">
+        <div className="flex h-full flex-col justify-center gap-5">
+        <div className="mb-2 text-center">
+          <div className="mb-4 text-4xl">👋</div>
+          <h1 className="mb-2 text-2xl">Кто вы?</h1>
+          <p className="text-base text-muted-foreground">
             Выберите роль для начала работы
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <button
             onClick={() => handleRoleSelect("worker")}
-            className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
+            className="w-full rounded-3xl border-2 border-transparent bg-card p-6 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
-              <img src="/ya-ishchu-podrabotku.svg" alt="Я ищу подработку" className="mb-6 h-32 w-32 object-contain" />
+              <img src="/ya-ishchu-podrabotku.svg" alt="Я ищу подработку" className="mb-4 h-24 w-24 object-contain" />
               <div>
-                <h3 className="text-xl mb-1">Я ищу подработку</h3>
-                <p className="text-muted-foreground">
+                <h3 className="mb-1 text-lg">Я ищу подработку</h3>
+                <p className="text-sm text-muted-foreground">
                   Найду смены рядом с собой
                 </p>
               </div>
@@ -53,13 +53,13 @@ export function RoleSelectionScreen() {
 
           <button
             onClick={() => handleRoleSelect("employer")}
-            className="w-full rounded-3xl border-2 border-transparent bg-card p-8 transition-all active:scale-98 hover:border-primary"
+            className="w-full rounded-3xl border-2 border-transparent bg-card p-6 transition-all active:scale-98 hover:border-primary"
           >
             <div className="flex flex-col items-center text-center">
-              <img src="/ya-ishchu-sotrudnikov.svg" alt="Я ищу сотрудников" className="mb-6 h-32 w-32 object-contain" />
+              <img src="/ya-ishchu-sotrudnikov.svg" alt="Я ищу сотрудников" className="mb-4 h-24 w-24 object-contain" />
               <div>
-                <h3 className="text-xl mb-1">Я ищу сотрудников</h3>
-                <p className="text-muted-foreground">
+                <h3 className="mb-1 text-lg">Я ищу сотрудников</h3>
+                <p className="text-sm text-muted-foreground">
                   Опубликую вакансии для бизнеса
                 </p>
               </div>
