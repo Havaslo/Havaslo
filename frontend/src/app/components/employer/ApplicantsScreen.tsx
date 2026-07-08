@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Star, Phone, MessageCircle, Shield, AlertTriangle } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "../ui/drawer";
 
 const EMPLOYER_HOURS_LIMIT = 60;
 const CURRENT_SHIFT_HOURS = 8;
@@ -252,45 +253,53 @@ export function ApplicantsScreen() {
             <div className="mb-4">
               <button
                 onClick={() => setContactOpen(contactOpen === applicant.id ? null : applicant.id)}
-                className="flex items-center gap-2 text-sm text-primary mb-2"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-transparent text-sm text-foreground"
               >
                 <Phone className="w-4 h-4" />
                 Связаться
               </button>
-              {contactOpen === applicant.id && (
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={`tel:${applicant.phone}`}
-                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-sky-500/10 text-sm text-sky-300 ring-1 ring-sky-400/20"
-                  >
-                    <Phone className="w-4 h-4" />
-                    Позвонить
-                  </a>
-                  <a
-                    href={`https://t.me/${applicant.telegram.replace("@", "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-cyan-500/10 text-sm text-cyan-300 ring-1 ring-cyan-400/20"
-                  >
-                    ✈ Telegram
-                  </a>
-                  <a
-                    href={`https://wa.me/${applicant.whatsapp.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-500/10 text-sm text-emerald-300 ring-1 ring-emerald-400/20"
-                  >
-                    💬 WhatsApp
-                  </a>
-                  <button
-                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-muted text-sm text-muted-foreground"
-                    onClick={() => alert("Чат появится в следующей версии")}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Сообщение
-                  </button>
-                </div>
-              )}
+
+              <Drawer open={contactOpen === applicant.id} onOpenChange={(open) => setContactOpen(open ? applicant.id : null)}>
+                <DrawerContent className="rounded-t-[28px] px-6 pb-8">
+                  <DrawerHeader className="px-0 pt-5 pb-4 text-left">
+                    <DrawerTitle className="text-lg">Связаться с {applicant.name}</DrawerTitle>
+                    <DrawerDescription>Выберите удобный способ связи</DrawerDescription>
+                  </DrawerHeader>
+
+                  <div className="grid gap-3">
+                    <a
+                      href={`tel:${applicant.phone}`}
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sm text-sky-300"
+                    >
+                      <Phone className="w-4 h-4" />
+                      Позвонить
+                    </a>
+                    <a
+                      href={`https://t.me/${applicant.telegram.replace("@", "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-sm text-cyan-300"
+                    >
+                      ✈ Telegram
+                    </a>
+                    <a
+                      href={`https://wa.me/${applicant.whatsapp.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 text-sm text-emerald-300"
+                    >
+                      💬 WhatsApp
+                    </a>
+                    <button
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-muted text-sm text-muted-foreground"
+                      onClick={() => alert("Чат появится в следующей версии")}
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      Сообщение
+                    </button>
+                  </div>
+                </DrawerContent>
+              </Drawer>
             </div>
 
             {/* Actions */}
