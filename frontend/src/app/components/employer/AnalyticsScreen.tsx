@@ -56,9 +56,9 @@ export function AnalyticsScreen() {
           <h3 className="text-lg mb-4">Лучшие исполнители</h3>
           <div className="space-y-3">
             {[
-              { name: "Максим И.", shifts: 12, hours: 96, rating: 4.8, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
-              { name: "Анна К.", shifts: 10, hours: 84, rating: 5.0, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80" },
-              { name: "Дмитрий М.", shifts: 8, hours: 68, rating: 4.9, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80" },
+              { name: "Максим И.", shifts: 7, hours: 56, rating: 4.8, avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
+              { name: "Анна К.", shifts: 6, hours: 48, rating: 5.0, avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80" },
+              { name: "Дмитрий М.", shifts: 5, hours: 40, rating: 4.9, avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80" },
             ].map((worker, i) => (
               <div key={i} className="flex items-center gap-4 p-3 bg-muted rounded-xl">
                 <div className="h-10 w-10 overflow-hidden rounded-full bg-muted">
