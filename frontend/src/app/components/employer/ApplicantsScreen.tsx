@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Star, Phone, MessageCircle, Shield, AlertTriangle } from "lucide-react";
+import { Star, Phone, Shield, AlertTriangle, Send, MessageSquareText, MessagesSquare } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "../ui/drawer";
 
@@ -22,7 +22,8 @@ const applicants = [
     experience: "Бариста • 2 года опыта",
     phone: "+7 (999) 123-45-67",
     telegram: "@maxim_i",
-    whatsapp: "+79991234567",
+    max: "maksim.i",
+    sms: "+79991234567",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: [],
@@ -41,7 +42,8 @@ const applicants = [
     experience: "Бариста • 5 лет опыта",
     phone: "+7 (999) 234-56-78",
     telegram: "@anna_k",
-    whatsapp: "+79992345678",
+    max: "anna.k",
+    sms: "+79992345678",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: ["top"],
@@ -60,7 +62,8 @@ const applicants = [
     experience: "Бариста • 3 года опыта",
     phone: "+7 (999) 345-67-89",
     telegram: "@dmitry_m",
-    whatsapp: "+79993456789",
+    max: "dmitry.m",
+    sms: "+79993456789",
     avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
     violations: [{ type: "late", label: "Опоздание", date: "3 мая" }],
     badges: [],
@@ -79,7 +82,8 @@ const applicants = [
     experience: "Бариста • 4 года опыта",
     phone: "+7 (999) 456-78-90",
     telegram: "@elena_s",
-    whatsapp: "+79994567890",
+    max: "elena.s",
+    sms: "+79994567890",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
     violations: [],
     badges: [],
@@ -269,7 +273,7 @@ export function ApplicantsScreen() {
                   <div className="grid gap-3">
                     <a
                       href={`tel:${applicant.phone}`}
-                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-sky-400/30 bg-sky-500/10 text-sm text-sky-300"
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#22C55E] text-sm font-medium text-white"
                     >
                       <Phone className="w-4 h-4" />
                       Позвонить
@@ -278,25 +282,27 @@ export function ApplicantsScreen() {
                       href={`https://t.me/${applicant.telegram.replace("@", "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 text-sm text-cyan-300"
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#27A7E7] text-sm font-medium text-white"
                     >
-                      ✈ Telegram
+                      <Send className="w-4 h-4" />
+                      Telegram
                     </a>
                     <a
-                      href={`https://wa.me/${applicant.whatsapp.replace(/\D/g, "")}`}
+                      href={`https://max.ru/${applicant.max}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 text-sm text-emerald-300"
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#7C3AED] text-sm font-medium text-white"
                     >
-                      💬 WhatsApp
+                      <MessagesSquare className="w-4 h-4" />
+                      Max
                     </a>
-                    <button
-                      className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-muted text-sm text-muted-foreground"
-                      onClick={() => alert("Чат появится в следующей версии")}
+                    <a
+                      href={`sms:${applicant.sms}`}
+                      className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#F97316] text-sm font-medium text-white"
                     >
-                      <MessageCircle className="w-4 h-4" />
-                      Сообщение
-                    </button>
+                      <MessageSquareText className="w-4 h-4" />
+                      SMS
+                    </a>
                   </div>
                 </DrawerContent>
               </Drawer>
