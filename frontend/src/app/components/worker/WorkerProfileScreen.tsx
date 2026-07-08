@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Star, Award, FileCheck, Briefcase as BriefcaseIcon, Settings, LogOut, ChevronRight,
-  Shield, AlertTriangle, Phone, MessageCircle, Heart, Flame, Trophy, Zap, Sparkles,
+  Shield, AlertTriangle, Phone, MessageCircle, Heart, Sparkles,
   ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
@@ -35,6 +35,10 @@ const favoriteEmployers = [
   { name: "Starbucks", rating: 4.9, logo: "/employer-logos/logo-1.webp" },
   { name: "Coffee Lab", rating: 4.8, logo: "/employer-logos/logo-2.webp" },
 ];
+
+const monthlyHoursWorked = 42;
+const monthlyHoursLimit = 60;
+const monthlyHoursProgress = Math.min((monthlyHoursWorked / monthlyHoursLimit) * 100, 100);
 
 export function WorkerProfileScreen() {
   document.title = "GIGO - Worker Profile";
@@ -106,25 +110,45 @@ export function WorkerProfileScreen() {
         <div className="px-6 py-10 bg-card space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div className="p-4 bg-muted rounded-2xl">
-              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
-                <Flame className="w-4 h-4 text-[#FF6B00]" />
-                <span className="text-sm">Серия</span>
+              <div className="mb-1 text-muted-foreground">
+                <span className="text-sm whitespace-nowrap">Серия</span>
               </div>
               <div className="text-xl">7 дней</div>
             </div>
             <div className="p-4 bg-muted rounded-2xl">
-              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
-                <Trophy className="w-4 h-4 text-[#FF6B00]" />
-                <span className="text-sm">#в топе</span>
+              <div className="mb-1 text-muted-foreground">
+                <span className="text-sm whitespace-nowrap">№В топе</span>
               </div>
               <div className="text-xl">#4</div>
             </div>
             <div className="p-4 bg-muted rounded-2xl">
-              <div className="flex items-center gap-2 mb-1 text-muted-foreground">
-                <Zap className="w-4 h-4 text-[#FF6B00]" />
-                <span className="text-sm">Уровень</span>
+              <div className="mb-1 text-muted-foreground">
+                <span className="text-sm whitespace-nowrap">Уровень</span>
               </div>
               <div className="text-xl">Эксперт</div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-muted p-4">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <div className="text-base">Часы в этом месяце</div>
+                <div className="text-sm text-muted-foreground">Лимит — не более {monthlyHoursLimit} часов в месяц</div>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl">{monthlyHoursWorked} ч</div>
+                <div className="text-xs text-muted-foreground">Осталось {monthlyHoursLimit - monthlyHoursWorked} ч</div>
+              </div>
+            </div>
+            <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-background">
+              <div
+                className="h-full rounded-full bg-[#FF6B00]"
+                style={{ width: `${monthlyHoursProgress}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>0 ч</span>
+              <span>{monthlyHoursLimit} ч</span>
             </div>
           </div>
 
