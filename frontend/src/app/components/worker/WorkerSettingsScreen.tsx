@@ -13,12 +13,28 @@ export function WorkerSettingsScreen() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [profileForm, setProfileForm] = useState({
+    firstName: "Максим",
+    lastName: "Иванов",
+    age: "27",
+    gender: "Мужской",
+  });
 
   const handleAvatarUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleProfileFieldChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = event.target;
+    setProfileForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
   return (
@@ -40,6 +56,80 @@ export function WorkerSettingsScreen() {
 
       <div className="flex-1 overflow-y-auto pb-24">
         <div className="space-y-6 px-6 py-6">
+            <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
+              <div className="mb-4 flex items-center gap-2">
+                <User className="h-5 w-5 text-muted-foreground" />
+                <h3 className="text-lg">Личная информация</h3>
+              </div>
+
+              <div className="space-y-4 rounded-2xl bg-muted p-4">
+                <div className="space-y-2">
+                  <label htmlFor="firstName" className="text-sm font-medium text-foreground">
+                    Имя
+                  </label>
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    value={profileForm.firstName}
+                    onChange={handleProfileFieldChange}
+                    className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                    placeholder="Введите имя"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="lastName" className="text-sm font-medium text-foreground">
+                    Фамилия
+                  </label>
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    value={profileForm.lastName}
+                    onChange={handleProfileFieldChange}
+                    className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                    placeholder="Введите фамилию"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <label htmlFor="age" className="text-sm font-medium text-foreground">
+                      Возраст
+                    </label>
+                    <input
+                      id="age"
+                      name="age"
+                      type="number"
+                      min="18"
+                      max="99"
+                      value={profileForm.age}
+                      onChange={handleProfileFieldChange}
+                      className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                      placeholder="18"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="gender" className="text-sm font-medium text-foreground">
+                      Пол
+                    </label>
+                    <select
+                      id="gender"
+                      name="gender"
+                      value={profileForm.gender}
+                      onChange={handleProfileFieldChange}
+                      className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                    >
+                      <option value="Мужской">Мужской</option>
+                      <option value="Женский">Женский</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
             <div className="mb-4 flex items-center gap-2">
               <User className="h-5 w-5 text-muted-foreground" />
