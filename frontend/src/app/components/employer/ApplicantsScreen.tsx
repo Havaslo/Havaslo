@@ -303,7 +303,7 @@ export function ApplicantsScreen() {
                 disabled={applicant.hoursLimitReached}
                 className={`flex-1 h-12 rounded-2xl ${applicant.hoursLimitReached ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary text-primary-foreground"}`}
               >
-                {applicant.hoursLimitReached ? "Превышение лимита часов" : "Пригласить"}
+                Пригласить
               </button>
               <button
                 onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
