@@ -97,10 +97,10 @@ function ReliabilityBar({ value }: { value: number }) {
 
 function BadgeChip({ type }: { type: string }) {
   const map: Record<string, { label: string; color: string; icon: string }> = {
-    medbook: { label: "Медкнижка", color: "bg-green-100 text-green-700", icon: "🩺" },
-    selfemployed: { label: "Самозанятый", color: "bg-blue-100 text-blue-700", icon: "📋" },
-    verified: { label: "Проверен", color: "bg-purple-100 text-purple-700", icon: "✓" },
-    top: { label: "Топ недели", color: "bg-yellow-100 text-yellow-700", icon: "🏆" },
+    medbook: { label: "Медкнижка", color: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20", icon: "🩺" },
+    selfemployed: { label: "Самозанятый", color: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/20", icon: "📋" },
+    verified: { label: "Проверен", color: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/20", icon: "✓" },
+    top: { label: "Топ недели", color: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/20", icon: "🏆" },
   };
   const b = map[type];
   if (!b) return null;
@@ -187,7 +187,7 @@ export function ApplicantsScreen() {
             {applicant.violations.length > 0 && (
               <div className="mb-4 space-y-2">
                 {applicant.violations.map((v, i) => (
-                  <div key={i} className="flex items-center gap-2 px-3 py-2 bg-red-50 rounded-xl text-sm text-red-700">
+                  <div key={i} className="flex items-center gap-2 rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-300 ring-1 ring-red-400/20">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     <span>{v.label} · {v.date}</span>
                   </div>
@@ -197,21 +197,21 @@ export function ApplicantsScreen() {
 
             {/* Documents row */}
             <div className="grid grid-cols-3 gap-2 mb-4">
-              <div className="p-3 bg-muted rounded-xl text-center">
+              <div className="rounded-xl bg-muted p-3 text-center">
                 <Briefcase className="w-5 h-5 mx-auto mb-1 text-primary" />
                 <div className="text-sm">{applicant.shifts}</div>
                 <div className="text-xs text-muted-foreground">смен</div>
               </div>
-              <div className={`p-3 rounded-xl text-center ${applicant.medBook ? "bg-green-50" : "bg-red-50"}`}>
-                <FileCheck className={`w-5 h-5 mx-auto mb-1 ${applicant.medBook ? "text-green-600" : "text-red-500"}`} />
-                <div className="text-xs">{applicant.medBook ? "Есть" : "Нет"}</div>
+              <div className={`rounded-xl p-3 text-center ring-1 ${applicant.medBook ? "bg-emerald-500/10 ring-emerald-400/20" : "bg-red-500/10 ring-red-400/20"}`}>
+                <FileCheck className={`mx-auto mb-1 h-5 w-5 ${applicant.medBook ? "text-emerald-300" : "text-red-300"}`} />
+                <div className={`text-xs ${applicant.medBook ? "text-emerald-200" : "text-red-200"}`}>{applicant.medBook ? "Есть" : "Нет"}</div>
                 <div className="text-xs text-muted-foreground">Медкнижка</div>
               </div>
-              <div className={`p-3 rounded-xl text-center ${applicant.selfEmployed ? "bg-green-50" : "bg-muted"}`}>
+              <div className={`rounded-xl p-3 text-center ring-1 ${applicant.selfEmployed ? "bg-emerald-500/10 ring-emerald-400/20" : "bg-muted ring-border"}`}>
                 {applicant.selfEmployed ? (
-                  <CheckCircle className="w-5 h-5 mx-auto mb-1 text-green-600" />
+                  <CheckCircle className="mx-auto mb-1 h-5 w-5 text-emerald-300" />
                 ) : (
-                  <XCircle className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
+                  <XCircle className="mx-auto mb-1 h-5 w-5 text-muted-foreground" />
                 )}
                 <div className="text-xs text-muted-foreground">Самозанятый</div>
               </div>
@@ -230,7 +230,7 @@ export function ApplicantsScreen() {
                 <div className="grid grid-cols-2 gap-2">
                   <a
                     href={`tel:${applicant.phone}`}
-                    className="flex items-center justify-center gap-2 h-10 bg-blue-50 text-blue-700 rounded-xl text-sm"
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-sky-500/10 text-sm text-sky-300 ring-1 ring-sky-400/20"
                   >
                     <Phone className="w-4 h-4" />
                     Позвонить
@@ -239,7 +239,7 @@ export function ApplicantsScreen() {
                     href={`https://t.me/${applicant.telegram.replace("@", "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 h-10 bg-sky-50 text-sky-700 rounded-xl text-sm"
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-cyan-500/10 text-sm text-cyan-300 ring-1 ring-cyan-400/20"
                   >
                     ✈ Telegram
                   </a>
@@ -247,12 +247,12 @@ export function ApplicantsScreen() {
                     href={`https://wa.me/${applicant.whatsapp.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 h-10 bg-green-50 text-green-700 rounded-xl text-sm"
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-500/10 text-sm text-emerald-300 ring-1 ring-emerald-400/20"
                   >
                     💬 WhatsApp
                   </a>
                   <button
-                    className="flex items-center justify-center gap-2 h-10 bg-muted text-muted-foreground rounded-xl text-sm"
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-muted text-sm text-muted-foreground"
                     onClick={() => alert("Чат появится в следующей версии")}
                   >
                     <MessageCircle className="w-4 h-4" />
@@ -278,7 +278,7 @@ export function ApplicantsScreen() {
               </button>
               <button
                 onClick={() => alert(`Жалоба на ${applicant.name} отправлена на рассмотрение`)}
-                className="h-12 w-12 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 text-red-300 ring-1 ring-red-400/20"
               >
                 <AlertTriangle className="w-5 h-5" />
               </button>
