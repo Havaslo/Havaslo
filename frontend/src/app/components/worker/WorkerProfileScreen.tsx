@@ -148,7 +148,7 @@ export function WorkerProfileScreen() {
                   <div key={employer.company} className="rounded-2xl bg-card p-4">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-muted ring-1 ring-black/5">
+                        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted ring-1 ring-black/5">
                           <img src={employer.logo} alt={employer.company} className="h-full w-full object-cover" />
                         </div>
                         <div>
