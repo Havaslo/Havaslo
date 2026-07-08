@@ -32,9 +32,12 @@ const favoriteEmployers = [
   { name: "Coffee Lab", rating: 4.8, logo: "/employer-logos/logo-2.webp" },
 ];
 
-const monthlyHoursWorked = 42;
 const monthlyHoursLimit = 60;
-const monthlyHoursProgress = Math.min((monthlyHoursWorked / monthlyHoursLimit) * 100, 100);
+const monthlyEmployerHours = [
+  { company: "Coffee Lab", hours: 24, shifts: 3, logo: "☕" },
+  { company: "Burger King", hours: 18, shifts: 2, logo: "🍔" },
+  { company: "Wildberries", hours: 12, shifts: 2, logo: "📦" },
+];
 
 export function WorkerProfileScreen() {
   document.title = "GIGO - Worker Profile";
@@ -131,25 +134,48 @@ export function WorkerProfileScreen() {
           </div>
 
           <div className="rounded-2xl bg-muted p-4">
-            <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <div className="text-base">Часы в этом месяце</div>
-                <div className="text-sm text-muted-foreground">Лимит — не более {monthlyHoursLimit} часов в месяц</div>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl">{monthlyHoursWorked} ч</div>
-                <div className="text-xs text-muted-foreground">Осталось {monthlyHoursLimit - monthlyHoursWorked} ч</div>
+                <div className="text-base">Работодатели в этом месяце</div>
+                <div className="text-sm text-muted-foreground">У одного работодателя — не более {monthlyHoursLimit} часов в месяц</div>
               </div>
             </div>
-            <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-background">
-              <div
-                className="h-full rounded-full bg-[#FF6B00]"
-                style={{ width: `${monthlyHoursProgress}%` }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>0 ч</span>
-              <span>{monthlyHoursLimit} ч</span>
+
+            <div className="space-y-3">
+              {monthlyEmployerHours.map((employer) => {
+                const progress = Math.min((employer.hours / monthlyHoursLimit) * 100, 100);
+                return (
+                  <div key={employer.company} className="rounded-2xl bg-card p-4">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-xl">
+                          {employer.logo}
+                        </div>
+                        <div>
+                          <div className="font-medium">{employer.company}</div>
+                          <div className="text-sm text-muted-foreground">{employer.shifts} смен в этом месяце</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xl">{employer.hours} ч</div>
+                        <div className="text-xs text-muted-foreground">Осталось {monthlyHoursLimit - employer.hours} ч</div>
+                      </div>
+                    </div>
+
+                    <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-[#FF6B00]"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>0 ч</span>
+                      <span>Лимит {monthlyHoursLimit} ч</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
