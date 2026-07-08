@@ -112,7 +112,7 @@ export function EmployerDashboardScreen() {
                     {stat.trend}
                   </span>
                 </div>
-                <div className={`mb-1 text-3xl bg-gradient-to-br ${stat.color} bg-clip-text text-transparent`}>
+                <div className={`mb-1 text-3xl ${stat.label === "Откликов за день" ? "text-blue-500 dark:text-blue-400" : `bg-gradient-to-br ${stat.color} bg-clip-text text-transparent`}`}>
                   {stat.value}
                 </div>
                 <div className="text-xs text-muted-foreground">{stat.label}</div>
