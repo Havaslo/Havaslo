@@ -1,6 +1,7 @@
-import { FormEvent, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, FileText, Eye, Briefcase, Sparkles, MapPin, ShieldCheck, Plus, X, ChevronDown } from "lucide-react";
+import { getResumeById, upsertResume } from "../../lib/resumes";
 
 const roleOptions = ["Бариста", "Официант", "Курьер", "Сотрудник склада", "Промоутер", "Администратор"];
 
@@ -12,9 +13,14 @@ const parentPermissionOption = "Есть разрешение от родите�
 type VisibilityStatus = "Основное" | "Черновик";
 
 export function ResumeCreateScreen() {
-  document.title = "GIGO - Create Resume";
-
   const navigate = useNavigate();
+  const params = useParams();
+  const editingResumeId = params.id ? Number(params.id) : null;
+  const isEditMode = editingResumeId !== null && !Number.isNaN(editingResumeId);
+  const existingResume = isEditMode && editingResumeId !== null ? getResumeById(editingResumeId) : null;
+
+  document.title = isEditMode ? "GIGO - Edit Resume" : "GIGO - Create Resume";
+
   const [title, setTitle] = useState("");
   const [visibility, setVisibility] = useState<VisibilityStatus>("Основное");
   const [role, setRole] = useState("Бариста");
@@ -24,6 +30,21 @@ export function ResumeCreateScreen() {
   const [experience, setExperience] = useState("1–2 года");
   const [area, setArea] = useState("Москва, центр");
   const [permissions, setPermissions] = useState<string[]>(["Совершеннолетний"]);
+
+  useEffect(() => {
+    if (!existingResume) {
+      return;
+    }
+
+    setTitle(existingResume.title);
+    setVisibility(existingResume.status);
+    setRole(existingResume.role);
+    setAbout(existingResume.about);
+    setSkills(existingResume.skills);
+    setExperience(existingResume.experience);
+    setArea(existingResume.area);
+    setPermissions(existingResume.permissions);
+  }, [existingResume]);
 
   const canSave = useMemo(() => title.trim().length > 0 && about.trim().length > 0, [title, about]);
 
@@ -64,7 +85,7 @@ export function ResumeCreateScreen() {
     }
 
     const createdResume = {
-      id: Date.now(),
+      id: existingResume?.id ?? Date.now(),
       title: title.trim(),
       updatedAt: "Только что",
       status: visibility,
@@ -76,9 +97,27 @@ export function ResumeCreateScreen() {
       permissions,
     };
 
-    window.sessionStorage.setItem("gigo-created-resume", JSON.stringify(createdResume));
-    navigate("/worker/profile");
+    upsertResume(createdResume);
+    navigate(isEditMode ? `/worker/profile/resumes/${createdResume.id}` : "/worker/profile");
   };
+
+  if (isEditMode && !existingResume) {
+    return (
+      <div className="h-screen flex flex-col bg-background">
+        <div className="bg-card px-6 pt-6 pb-4 border-b border-border">
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center">
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h1 className="text-xl">Редактирование резюме</h1>
+          </div>
+        </div>
+        <div className="flex flex-1 items-center justify-center px-6 text-center text-muted-foreground">
+          Резюме не найдено
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen flex flex-col bg-background">
@@ -91,8 +130,10 @@ export function ResumeCreateScreen() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-xl">Создать резюме</h1>
-            <p className="text-sm text-muted-foreground">Заполните карточку для откликов на смены</p>
+            <h1 className="text-xl">{isEditMode ? "Редактировать резюме" : "Создать резюме"}</h1>
+            <p className="text-sm text-muted-foreground">
+              {isEditMode ? "Обновите информацию для откликов на смены" : "Заполните карточку для откликов на смены"}
+            </p>
           </div>
         </div>
       </div>
@@ -289,7 +330,7 @@ export function ResumeCreateScreen() {
           disabled={!canSave}
           className="w-full h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Сохранить резюме
+          {isEditMode ? "Сохранить изменения" : "Сохранить резюме"}
         </button>
       </div>
     </div>

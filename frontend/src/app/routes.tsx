@@ -14,6 +14,7 @@ import { NotificationsScreen } from "./components/worker/NotificationsScreen";
 import { ShiftConfirmationScreen } from "./components/worker/ShiftConfirmationScreen";
 import { ShiftCompletionScreen } from "./components/worker/ShiftCompletionScreen";
 import { ResumeCreateScreen } from "./components/worker/ResumeCreateScreen";
+import { ResumeDetailsScreen } from "./components/worker/ResumeDetailsScreen";
 import { EmployerDashboardScreen } from "./components/employer/EmployerDashboardScreen";
 import { CreateShiftScreen } from "./components/employer/CreateShiftScreen";
 import { ManageShiftsScreen } from "./components/employer/ManageShiftsScreen";
@@ -46,6 +47,8 @@ export const router = createBrowserRouter([
       { path: "worker/my-shifts", Component: MyShiftsScreen },
       { path: "worker/profile", Component: WorkerProfileScreen },
       { path: "worker/profile/resumes/new", Component: ResumeCreateScreen },
+      { path: "worker/profile/resumes/:id", Component: ResumeDetailsScreen },
+      { path: "worker/profile/resumes/:id/edit", Component: ResumeCreateScreen },
       { path: "worker/profile/settings", Component: WorkerSettingsScreen },
       { path: "worker/gamification", Component: GamificationScreen },
       { path: "worker/notifications", Component: NotificationsScreen },

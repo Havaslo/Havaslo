@@ -6,6 +6,7 @@ import {
   ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
+import { initialResumes, loadResumes, type ResumeItem } from "../../lib/resumes";
 
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
@@ -14,11 +15,6 @@ const achievements = [
   { id: 4, title: "Без отмен", icon: ShieldCheck, earned: true },
   { id: 5, title: "Звезда района", icon: MapPinned, earned: true },
   { id: 6, title: "Ночная сова", icon: MoonStar, earned: false },
-];
-
-const initialResumes = [
-  { id: 1, title: "Бариста · сервис и касса", updatedAt: "Обновлено 2 дня назад", status: "Основное" },
-  { id: 2, title: "Курьер · доставки по району", updatedAt: "Обновлено 1 неделю назад", status: "Черновик" },
 ];
 
 const reviews = [
@@ -45,28 +41,10 @@ export function WorkerProfileScreen() {
 
   const navigate = useNavigate();
   const [showViolations, setShowViolations] = useState(false);
-  const [resumes, setResumes] = useState(initialResumes);
+  const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
 
   useEffect(() => {
-    const storedResume = window.sessionStorage.getItem("gigo-created-resume");
-
-    if (!storedResume) {
-      return;
-    }
-
-    try {
-      const parsedResume = JSON.parse(storedResume) as { id: number; title: string; updatedAt: string; status: string };
-
-      setResumes((current) => {
-        if (current.some((resume) => resume.id === parsedResume.id)) {
-          return current;
-        }
-
-        return [parsedResume, ...current];
-      });
-    } catch {
-      // no-op for prototype data
-    }
+    setResumes(loadResumes());
   }, []);
 
   const violationStatusColor = (status: string) => {
@@ -217,6 +195,7 @@ export function WorkerProfileScreen() {
             {resumes.map((resume) => (
               <button
                 key={resume.id}
+                onClick={() => navigate(`/worker/profile/resumes/${resume.id}`)}
                 className="flex w-full items-center justify-between rounded-2xl bg-muted p-4 text-left transition-all hover:bg-muted/80"
               >
                 <div>
