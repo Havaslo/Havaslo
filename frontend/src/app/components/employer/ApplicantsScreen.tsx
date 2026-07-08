@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Star, FileCheck, Phone, MessageCircle, Shield, AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { Star, Phone, MessageCircle, Shield, AlertTriangle } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 const applicants = [
@@ -9,13 +9,11 @@ const applicants = [
     name: "Максим И.",
     age: 24,
     rating: 4.8,
-    shifts: 147,
+    employerHours: 126,
     completedShifts: 147,
     noShows: 1,
     cancellations: 3,
     reliability: 94,
-    medBook: true,
-    selfEmployed: true,
     verified: true,
     experience: "Бариста • 2 года опыта",
     phone: "+7 (999) 123-45-67",
@@ -23,20 +21,18 @@ const applicants = [
     whatsapp: "+79991234567",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["medbook", "selfemployed"],
+    badges: [],
   },
   {
     id: 2,
     name: "Анна К.",
     age: 29,
     rating: 5.0,
-    shifts: 342,
+    employerHours: 218,
     completedShifts: 342,
     noShows: 0,
     cancellations: 1,
     reliability: 99,
-    medBook: true,
-    selfEmployed: true,
     verified: true,
     experience: "Бариста • 5 лет опыта",
     phone: "+7 (999) 234-56-78",
@@ -44,20 +40,18 @@ const applicants = [
     whatsapp: "+79992345678",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["medbook", "selfemployed", "top"],
+    badges: ["top"],
   },
   {
     id: 3,
     name: "Дмитрий М.",
     age: 31,
     rating: 4.2,
-    shifts: 298,
+    employerHours: 74,
     completedShifts: 271,
     noShows: 5,
     cancellations: 22,
     reliability: 77,
-    medBook: true,
-    selfEmployed: false,
     verified: true,
     experience: "Бариста • 3 года опыта",
     phone: "+7 (999) 345-67-89",
@@ -65,20 +59,18 @@ const applicants = [
     whatsapp: "+79993456789",
     avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
     violations: [{ type: "late", label: "Опоздание", date: "3 мая" }],
-    badges: ["medbook"],
+    badges: [],
   },
   {
     id: 4,
     name: "Елена С.",
     age: 27,
     rating: 4.9,
-    shifts: 276,
+    employerHours: 91,
     completedShifts: 272,
     noShows: 0,
     cancellations: 4,
     reliability: 96,
-    medBook: false,
-    selfEmployed: true,
     verified: true,
     experience: "Бариста • 4 года опыта",
     phone: "+7 (999) 456-78-90",
@@ -86,7 +78,7 @@ const applicants = [
     whatsapp: "+79994567890",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
     violations: [],
-    badges: ["selfemployed"],
+    badges: [],
   },
 ];
 
@@ -101,8 +93,6 @@ function ReliabilityBar({ value }: { value: number }) {
 
 function BadgeChip({ type }: { type: string }) {
   const map: Record<string, { label: string; color: string; icon: string }> = {
-    medbook: { label: "Медкнижка", color: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20", icon: "🩺" },
-    selfemployed: { label: "Самозанятый", color: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-400/20", icon: "📋" },
     top: { label: "Топ недели", color: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/20", icon: "🏆" },
   };
   const b = map[type];
@@ -199,19 +189,10 @@ export function ApplicantsScreen() {
             )}
 
             {/* Documents row */}
-            <div className="grid grid-cols-2 gap-2 mb-4">
-              <div className={`rounded-xl p-3 text-center ring-1 ${applicant.medBook ? "bg-emerald-500/10 ring-emerald-400/20" : "bg-red-500/10 ring-red-400/20"}`}>
-                <FileCheck className={`mx-auto mb-1 h-5 w-5 ${applicant.medBook ? "text-emerald-300" : "text-red-300"}`} />
-                <div className={`text-xs ${applicant.medBook ? "text-emerald-200" : "text-red-200"}`}>{applicant.medBook ? "Есть" : "Нет"}</div>
-                <div className="text-xs text-muted-foreground">Медкнижка</div>
-              </div>
-              <div className={`rounded-xl p-3 text-center ring-1 ${applicant.selfEmployed ? "bg-emerald-500/10 ring-emerald-400/20" : "bg-muted ring-border"}`}>
-                {applicant.selfEmployed ? (
-                  <CheckCircle className="mx-auto mb-1 h-5 w-5 text-emerald-300" />
-                ) : (
-                  <XCircle className="mx-auto mb-1 h-5 w-5 text-muted-foreground" />
-                )}
-                <div className="text-xs text-muted-foreground">Самозанятый</div>
+            <div className="mb-4">
+              <div className="rounded-2xl bg-muted p-4 text-center">
+                <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
+                <div className="text-2xl text-primary">{applicant.employerHours} ч</div>
               </div>
             </div>
 
