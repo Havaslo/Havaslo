@@ -271,7 +271,7 @@ export function ApplicantsScreen() {
                 Пригласить
               </button>
               <button
-                onClick={() => navigate(`/employer/shift/${applicant.id}/applicants`)}
+                onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
                 className="h-12 px-4 bg-muted rounded-2xl text-sm"
               >
                 Профиль
