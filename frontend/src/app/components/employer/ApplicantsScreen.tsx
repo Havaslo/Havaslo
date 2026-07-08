@@ -219,15 +219,15 @@ export function ApplicantsScreen() {
 
             {/* Documents row */}
             <div className="mb-4">
-              <div className={`rounded-2xl p-4 ${applicant.hoursLimitReached ? "bg-red-500/10 ring-1 ring-red-400/20" : "bg-muted"}`}>
+              <div className={`rounded-2xl p-4 ${applicant.hoursLimitReached ? "bg-red-500/18 ring-1 ring-red-500/30" : "bg-muted"}`}>
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs text-muted-foreground mb-1">Отработано у вас</div>
-                    <div className={`text-2xl ${applicant.hoursLimitReached ? "text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
+                    <div className={`text-2xl ${applicant.hoursLimitReached ? "text-red-700 dark:text-red-300" : "text-primary"}`}>{applicant.employerHours} ч</div>
                   </div>
                   <div className="text-right">
                     <div className="text-xs text-muted-foreground mb-1">После этой смены</div>
-                    <div className={`text-lg ${applicant.hoursLimitReached ? "text-red-300" : "text-foreground"}`}>{applicant.projectedHours} ч</div>
+                    <div className={`text-lg ${applicant.hoursLimitReached ? "text-red-700 dark:text-red-300" : "text-foreground"}`}>{applicant.projectedHours} ч</div>
                   </div>
                 </div>
 
@@ -238,7 +238,7 @@ export function ApplicantsScreen() {
                   <span>{EMPLOYER_HOURS_LIMIT} ч</span>
                 </div>
 
-                <div className={`mt-3 text-xs ${applicant.hoursLimitReached ? "text-red-300" : "text-muted-foreground"}`}>
+                <div className={`mt-3 text-xs ${applicant.hoursLimitReached ? "text-red-700 dark:text-red-300" : "text-muted-foreground"}`}>
                   {applicant.hoursLimitReached
                     ? `С этой сменой будет ${applicant.projectedHours} ч — выбрать работника нельзя`
                     : `До лимита осталось ${applicant.remainingHours} ч`}
@@ -247,8 +247,8 @@ export function ApplicantsScreen() {
             </div>
 
             {applicant.hoursLimitReached && (
-              <div className="mb-4 flex items-start gap-2 rounded-2xl bg-red-500/10 px-3 py-3 text-sm text-red-300 ring-1 ring-red-400/20">
-                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <div className="mb-4 flex items-start gap-2 rounded-2xl bg-red-500/18 px-3 py-3 text-sm text-red-700 ring-1 ring-red-500/30 dark:text-red-300">
+                <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-300" />
                 <span>После добавления этой смены лимит 60 часов будет превышен, поэтому выбрать этого работника нельзя.</span>
               </div>
             )}
