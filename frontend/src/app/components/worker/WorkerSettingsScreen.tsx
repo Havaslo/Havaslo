@@ -19,6 +19,7 @@ export function WorkerSettingsScreen() {
     age: "27",
     gender: "Мужской",
   });
+  const [savedMessage, setSavedMessage] = useState("");
 
   const handleAvatarUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -31,10 +32,15 @@ export function WorkerSettingsScreen() {
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = event.target;
+    setSavedMessage("");
     setProfileForm((current) => ({
       ...current,
       [name]: value,
     }));
+  };
+
+  const handleSaveProfile = () => {
+    setSavedMessage("Изменения сохранены");
   };
 
   return (
@@ -126,6 +132,19 @@ export function WorkerSettingsScreen() {
                       <option value="Женский">Женский</option>
                     </select>
                   </div>
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveProfile}
+                    className="h-12 w-full rounded-2xl bg-[#FF6B00] px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                  >
+                    Сохранить изменения
+                  </button>
+                  {savedMessage && (
+                    <div className="text-center text-sm text-green-600">{savedMessage}</div>
+                  )}
                 </div>
               </div>
             </div>
