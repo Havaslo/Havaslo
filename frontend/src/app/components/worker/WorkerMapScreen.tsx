@@ -112,7 +112,7 @@ export function WorkerMapScreen() {
           />
         </div>
 
-        <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-white to-transparent">
+        <div className="absolute top-0 left-0 right-0 p-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="flex-1 bg-card rounded-2xl shadow-lg">
               <div className="flex items-center gap-3 px-4 py-3">
