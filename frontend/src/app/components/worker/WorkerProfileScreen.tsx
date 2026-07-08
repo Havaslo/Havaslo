@@ -34,9 +34,9 @@ const favoriteEmployers = [
 
 const monthlyHoursLimit = 60;
 const monthlyEmployerHours = [
-  { company: "Coffee Lab", hours: 24, shifts: 3, logo: "☕" },
-  { company: "Burger King", hours: 18, shifts: 2, logo: "🍔" },
-  { company: "Wildberries", hours: 12, shifts: 2, logo: "📦" },
+  { company: "Coffee Lab", hours: 24, shifts: 3, logo: "/employer-logos/logo-2.webp" },
+  { company: "Burger King", hours: 18, shifts: 2, logo: "/employer-logos/logo-1.webp" },
+  { company: "Wildberries", hours: 12, shifts: 2, logo: "/employer-logos/logo-3.webp" },
 ];
 
 export function WorkerProfileScreen() {
@@ -148,8 +148,8 @@ export function WorkerProfileScreen() {
                   <div key={employer.company} className="rounded-2xl bg-card p-4">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-muted text-xl">
-                          {employer.logo}
+                        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-muted ring-1 ring-black/5">
+                          <img src={employer.logo} alt={employer.company} className="h-full w-full object-cover" />
                         </div>
                         <div>
                           <div className="font-medium">{employer.company}</div>
