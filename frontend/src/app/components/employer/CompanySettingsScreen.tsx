@@ -149,10 +149,10 @@ export function CompanySettingsScreen() {
                   onClick={toggleTheme}
                   aria-label={theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему"}
                   aria-pressed={theme === "dark"}
-                  className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${theme === "dark" ? "bg-[#111827]" : "bg-muted"}`}
+                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors ${theme === "dark" ? "border-white/10 bg-[#0F172A]" : "border-border bg-muted"}`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 rounded-full bg-card shadow-sm transition-transform ${theme === "dark" ? "translate-x-6" : "translate-x-1"}`}
+                    className={`inline-block h-5 w-5 rounded-full shadow-sm transition-transform ${theme === "dark" ? "translate-x-6 bg-white" : "translate-x-1 bg-card"}`}
                   />
                 </button>
               </div>
