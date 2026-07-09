@@ -106,8 +106,8 @@ export function ManageShiftsScreen() {
 
         {activeTab === "active" && grouped.active.map((shift) => (
           <div key={shift.id} className="rounded-2xl border border-border bg-card p-5 shadow-none">
-            <div className="flex items-start justify-between mb-4">
-              <div>
+            <div className="mb-4">
+              <div className="w-full">
                 <h3 className="text-lg mb-1">{shift.title}</h3>
                 <div className="flex w-full items-center gap-3 text-sm text-muted-foreground">
                   <span className="flex w-full items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
@@ -116,7 +116,6 @@ export function ManageShiftsScreen() {
                   <MapPin className="w-4 h-4" />{shift.location.address}
                 </div>
               </div>
-              <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">{getShiftStatusLabel(shift.status)}</span>
             </div>
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
@@ -137,8 +136,8 @@ export function ManageShiftsScreen() {
 
         {activeTab === "scheduled" && grouped.scheduled.map((shift) => (
           <div key={shift.id} className="rounded-2xl border border-border bg-card p-5 shadow-none opacity-80">
-            <div className="flex items-start justify-between mb-4">
-              <div>
+            <div className="mb-4">
+              <div className="w-full">
                 <h3 className="text-lg mb-1">{shift.title}</h3>
                 <div className="flex w-full items-center gap-3 text-sm text-muted-foreground">
                   <span className="flex w-full items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
@@ -147,7 +146,6 @@ export function ManageShiftsScreen() {
                   <MapPin className="w-4 h-4" />{shift.location.address}
                 </div>
               </div>
-              <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">{getShiftStatusLabel(shift.status)}</span>
             </div>
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
