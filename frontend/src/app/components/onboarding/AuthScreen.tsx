@@ -66,7 +66,7 @@ export function AuthScreen() {
 
           <h1 className="text-3xl mb-3">Введите номер телефона</h1>
           <p className="text-muted-foreground text-lg mb-3">
-            Вход без SMS-кода для роли: {roleLabel}
+            Вход по номеру телефона для роли: {roleLabel}
           </p>
 
           <div className="mb-8 w-full text-left">
