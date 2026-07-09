@@ -6,6 +6,9 @@ import { Skeleton } from "../ui/skeleton";
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange, isUrgentShift } from "../../features/shifts/utils";
+import { getWorkerProfile } from "../../features/worker/api";
+import { getImageUrl } from "../../lib/image";
+import { useAuth } from "../../contexts/AuthContext";
 
 type ShiftCardProps = {
   shift: {
@@ -119,9 +122,45 @@ export function WorkerHomeScreen() {
   document.title = "GIGO - Worker Home";
 
   const navigate = useNavigate();
+  const { session } = useAuth();
   const [favorites, setFavorites] = useState<Set<string>>(new Set(topEmployers.filter(e => e.favorite).map(e => e.name)));
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [workerName, setWorkerName] = useState("Максим");
+  const [workerAvatarUrl, setWorkerAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadProfile = async () => {
+      try {
+        const profile = await getWorkerProfile(session.user.id);
+        if (isCancelled) {
+          return;
+        }
+
+        if (profile.first_name.trim()) {
+          setWorkerName(profile.first_name.trim());
+        }
+
+        setWorkerAvatarUrl(profile.avatar_url);
+      } catch {
+        if (isCancelled) {
+          return;
+        }
+      }
+    };
+
+    void loadProfile();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [session]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -227,9 +266,13 @@ export function WorkerHomeScreen() {
           <div className="bg-[#FF6B00]/20 px-6 pt-8 pb-5 rounded-b-3xl">
             <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-[9999px] bg-[#FF6B00] flex items-center justify-center text-white text-2xl shadow-sm overflow-hidden flex-shrink-0">
-              М
+              {workerAvatarUrl ? (
+                <img src={getImageUrl(workerAvatarUrl, "")} alt="Аватар" className="h-full w-full object-cover" />
+              ) : (
+                workerName.charAt(0).toUpperCase()
+              )}
             </div>
-            <h2 className="text-2xl text-black dark:text-white mb-1">Добрый день, Максим 👋</h2>
+            <h2 className="text-2xl text-black dark:text-white mb-1">Добрый день, {workerName} 👋</h2>
           </div>
         </div>
 
