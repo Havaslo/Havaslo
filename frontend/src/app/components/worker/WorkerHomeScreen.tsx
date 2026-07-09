@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
+import { Skeleton } from "../ui/skeleton";
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange, isUrgentShift } from "../../features/shifts/utils";
@@ -70,6 +71,43 @@ function ShiftCard({ shift, urgent = false, onClick }: ShiftCardProps) {
   );
 }
 
+function ShiftCardSkeleton() {
+  return (
+    <div className="w-[88%] flex-shrink-0 rounded-3xl border border-border bg-card p-5">
+      <div className="mb-4">
+        <Skeleton className="mb-2 h-7 w-40" />
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-12" />
+        </div>
+      </div>
+
+      <div className="mb-4 space-y-2">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-4 w-20" />
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <Skeleton className="mb-4 h-8 w-24" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
+function EmployerCardSkeleton() {
+  return (
+    <div className="rounded-2xl bg-card p-4 shadow-md text-center relative">
+      <Skeleton className="absolute right-2.5 top-2.5 h-10 w-10 rounded-full" />
+      <Skeleton className="mx-auto mb-3 h-14 w-14 rounded-2xl" />
+      <Skeleton className="mx-auto mb-1 h-4 w-20" />
+      <Skeleton className="mx-auto mb-1 h-3 w-12" />
+      <Skeleton className="mx-auto h-3 w-16" />
+    </div>
+  );
+}
+
 const topEmployers = [
   { name: "Starbucks", rating: 4.9, shifts: 247, logo: "/employer-logos/logo-1.webp", favorite: true },
   { name: "Додо Пицца", rating: 4.8, shifts: 189, logo: "/employer-logos/logo-2.webp", favorite: false },
@@ -83,9 +121,34 @@ export function WorkerHomeScreen() {
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState<Set<string>>(new Set(topEmployers.filter(e => e.favorite).map(e => e.name)));
   const [shifts, setShifts] = useState<Shift[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    void listPublicShifts().then(setShifts).catch(() => setShifts([]));
+    let isCancelled = false;
+
+    const loadShifts = async () => {
+      try {
+        setIsLoading(true);
+        const nextShifts = await listPublicShifts();
+        if (!isCancelled) {
+          setShifts(nextShifts);
+        }
+      } catch {
+        if (!isCancelled) {
+          setShifts([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadShifts();
+
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   const urgentShifts = useMemo(
@@ -181,7 +244,13 @@ export function WorkerHomeScreen() {
               </button>
             </div>
 
-            {nearbyShifts.length > 0 ? (
+            {isLoading ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <ShiftCardSkeleton key={`nearby-skeleton-${index}`} />
+                ))}
+              </div>
+            ) : nearbyShifts.length > 0 ? (
               <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
                 {nearbyShifts.map((shift) => (
                   <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
@@ -209,7 +278,13 @@ export function WorkerHomeScreen() {
               <Flame className="w-6 h-6 text-red-500" />
               <h3 className="text-xl">Срочные смены</h3>
             </div>
-            {urgentShifts.length > 0 ? (
+            {isLoading ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <ShiftCardSkeleton key={`urgent-skeleton-${index}`} />
+                ))}
+              </div>
+            ) : urgentShifts.length > 0 ? (
               <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
                 {urgentShifts.map((shift) => (
                   <ShiftCard key={shift.id} shift={shift} urgent onClick={() => navigate(`/worker/shift/${shift.id}`)} />
@@ -236,7 +311,13 @@ export function WorkerHomeScreen() {
               <TrendingUp className="w-6 h-6 text-primary" />
               <h3 className="text-xl">Рекомендуемые</h3>
             </div>
-            {recommendedShifts.length > 0 ? (
+            {isLoading ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <ShiftCardSkeleton key={`recommended-skeleton-${index}`} />
+                ))}
+              </div>
+            ) : recommendedShifts.length > 0 ? (
               <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
                 {recommendedShifts.map((shift) => (
                   <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
@@ -267,7 +348,9 @@ export function WorkerHomeScreen() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {topEmployers.map((employer, index) => (
+              {isLoading
+                ? Array.from({ length: 4 }).map((_, index) => <EmployerCardSkeleton key={`employer-skeleton-${index}`} />)
+                : topEmployers.map((employer, index) => (
                 <div
                   key={index}
                   className="bg-card rounded-2xl p-4 shadow-md text-center relative"

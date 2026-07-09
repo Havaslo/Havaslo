@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Search, Filter, Clock, Star, Users, SlidersHorizontal, X, MapPin } from "lucide-react";
+import { Skeleton } from "../ui/skeleton";
 
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
@@ -40,6 +41,35 @@ const hourOptions = [
 
 const PRICE_MIN = 400;
 const PRICE_MAX = 1000;
+
+function ShiftListItemSkeleton() {
+  return (
+    <div className="w-full rounded-3xl border border-border bg-card p-5 text-left">
+      <div className="mb-4">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <Skeleton className="h-7 w-40" />
+          <Skeleton className="h-6 w-16 rounded-full" />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-12" />
+        </div>
+      </div>
+
+      <div className="mb-4 space-y-2">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-4 w-48" />
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <Skeleton className="mb-4 h-8 w-24" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
 
 export function ShiftCatalogScreen() {
   document.title = "GIGO - Shift Catalog";
@@ -196,8 +226,6 @@ export function ShiftCatalogScreen() {
           ))}
         </div>
 
-        {isLoading && <div className="mt-3 text-sm text-muted-foreground">Загружаем смены...</div>}
-
         {showFilters && (
           <div className="fixed inset-0 z-20 flex items-end bg-black/40">
             <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-[32px] bg-card p-5 shadow-2xl">
@@ -341,7 +369,9 @@ export function ShiftCatalogScreen() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-        {filteredShifts.map((shift) => (
+        {isLoading
+          ? Array.from({ length: 4 }).map((_, index) => <ShiftListItemSkeleton key={`catalog-skeleton-${index}`} />)
+          : filteredShifts.map((shift) => (
           <button
             key={shift.id}
             onClick={() => navigate(`/worker/shift/${shift.id}`)}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, TrendingUp, Users, CheckCircle, Calendar, Star, Clock, MapPin } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { Skeleton } from "../ui/skeleton";
 import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile } from "../../features/employer/api";
 import { listEmployerShifts } from "../../features/shifts/api";
@@ -51,14 +52,41 @@ const recentApplicants = [
   },
 ];
 
+function ActiveShiftSkeleton() {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-none">
+      <div className="mb-4 flex items-start justify-between">
+        <div className="flex-1">
+          <Skeleton className="mb-2 h-6 w-40" />
+          <Skeleton className="mb-2 h-4 w-44" />
+          <Skeleton className="h-4 w-52" />
+        </div>
+        <Skeleton className="h-7 w-20 rounded-full" />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <Skeleton className="mb-2 h-4 w-28" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-6 w-16" />
+            <Skeleton className="h-2 w-24 rounded-full" />
+          </div>
+        </div>
+        <Skeleton className="h-10 w-24 rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
 export function EmployerDashboardScreen() {
   document.title = "GIGO - Employer Dashboard";
 
   const navigate = useNavigate();
   const { session } = useAuth();
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [companyName, setCompanyName] = useState("Coffee Lab");
-  const [companyLogoUrl, setCompanyLogoUrl] = useState("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80");
+  const [companyName, setCompanyName] = useState("");
+  const [companyLogoUrl, setCompanyLogoUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (!session) {
@@ -69,18 +97,23 @@ export function EmployerDashboardScreen() {
 
     const loadShifts = async () => {
       try {
+        setIsLoading(true);
         const [nextShifts, profile] = await Promise.all([
           listEmployerShifts(session.user.id),
           getEmployerProfile(session.user.id),
         ]);
         if (!isCancelled) {
           setShifts(nextShifts);
-          setCompanyName(profile.company_name || "Coffee Lab");
+          setCompanyName(profile.company_name);
           setCompanyLogoUrl(getImageUrl(profile.logo_url, "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"));
         }
       } catch {
         if (!isCancelled) {
           setShifts([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
         }
       }
     };
@@ -119,18 +152,22 @@ export function EmployerDashboardScreen() {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="mb-0.5 text-xl text-foreground">{companyName}</h1>
+            {isLoading ? <Skeleton className="mb-1 h-6 w-36" /> : <h1 className="mb-0.5 text-xl text-foreground">{companyName}</h1>}
             <p className="text-sm text-muted-foreground">Панель управления</p>
           </div>
           <button
             onClick={() => navigate("/employer/profile")}
             className="h-10 w-10 overflow-hidden rounded-full border border-white/70 bg-card shadow-sm"
           >
-            <img
+            {isLoading || !companyLogoUrl ? (
+              <Skeleton className="h-full w-full rounded-full" />
+            ) : (
+              <img
                 src={companyLogoUrl}
-              alt="Аватар компании"
-              className="h-full w-full object-cover"
-            />
+                alt="Аватар компании"
+                className="h-full w-full object-cover"
+              />
+            )}
           </button>
         </div>
       </div>
@@ -179,7 +216,9 @@ export function EmployerDashboardScreen() {
           </div>
 
           <div className="space-y-3">
-            {activeShifts.map((shift) => (
+            {isLoading
+              ? Array.from({ length: 3 }).map((_, index) => <ActiveShiftSkeleton key={`active-shift-skeleton-${index}`} />)
+              : activeShifts.map((shift) => (
               <div key={shift.id} className="rounded-2xl border border-border bg-card p-5 shadow-none">
                 <div className="flex items-start justify-between mb-4">
                   <div>
