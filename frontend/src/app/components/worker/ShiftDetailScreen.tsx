@@ -5,6 +5,29 @@ import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange } from "../../features/shifts/utils";
 
+function normalizeRequirements(requirements: Shift["requirements"]) {
+  if (Array.isArray(requirements)) {
+    return requirements.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  }
+
+  if (typeof requirements === "string") {
+    return requirements
+      .split(/\r?\n|;/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+}
+
+function normalizePhotos(photos: Shift["photos"]) {
+  if (Array.isArray(photos)) {
+    return photos.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  }
+
+  return [];
+}
+
 export function ShiftDetailScreen() {
   document.title = "GIGO - Shift Detail";
 
@@ -22,6 +45,9 @@ export function ShiftDetailScreen() {
     const currentShift = shifts.find((item) => String(item.id) === id);
 
     if (currentShift) {
+      const requirements = normalizeRequirements(currentShift.requirements);
+      const photos = normalizePhotos(currentShift.photos);
+
       return {
         id,
         title: currentShift.title,
@@ -39,10 +65,10 @@ export function ShiftDetailScreen() {
         spots: Math.max(currentShift.spots_total - currentShift.spots_filled, 0),
         totalSpots: currentShift.spots_total,
         description: currentShift.description,
-        requirements: currentShift.requirements?.length ? currentShift.requirements : ["Требования уточняются работодателем"],
+        requirements: requirements.length ? requirements : ["Требования уточняются работодателем"],
         dress: currentShift.dress_code ?? "Форма одежды уточняется работодателем",
-        photos: currentShift.photos?.length
-          ? currentShift.photos
+        photos: photos.length
+          ? photos
           : ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"],
         coordinates: {
           lat: currentShift.location.latitude,

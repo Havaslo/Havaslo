@@ -23,9 +23,9 @@ export type Shift = {
   spots_filled: number;
   hourly_rate: number;
   description: string;
-  requirements: string[] | null;
+  requirements: string[] | string | null;
   dress_code: string | null;
-  photos: string[];
+  photos: string[] | null;
   status: ShiftStatus;
   created_at: string;
   updated_at: string;
