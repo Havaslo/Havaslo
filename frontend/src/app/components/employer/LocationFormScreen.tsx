@@ -5,6 +5,9 @@ import { ArrowLeft, MapPin, Navigation, Search, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { YandexMap } from "../shared/YandexMap";
 import { loadYandexMaps } from "../../lib/yandexMaps";
+import { useAuth } from "../../contexts/AuthContext";
+import { createEmployerLocation, getEmployerProfile, updateEmployerLocation } from "../../features/employer/api";
+import { writeCachedEmployerProfile } from "../../features/employer/profileStorage";
 
 type LocationSuggestion = {
   title: string;
@@ -22,6 +25,7 @@ const mockLocations = [
 export function LocationFormScreen() {
   const navigate = useNavigate();
   const { locationId } = useParams();
+  const { session } = useAuth();
   const isCreateMode = locationId === "new";
   const existingLocation = useMemo(
     () => mockLocations.find((location) => String(location.id) === locationId) ?? null,
@@ -39,6 +43,7 @@ export function LocationFormScreen() {
   const [isSuggestingAddress, setIsSuggestingAddress] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [suggestionError, setSuggestionError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   document.title = isCreateMode ? "GIGO - Новая точка" : "GIGO - Редактирование точки";
 
@@ -129,6 +134,7 @@ export function LocationFormScreen() {
   };
 
   const handleSubmit = () => {
+    void (async () => {
     if (!formData.name.trim() || !formData.address.trim()) {
       setFormError("Заполните название точки и адрес");
       return;
@@ -139,7 +145,37 @@ export function LocationFormScreen() {
       return;
     }
 
-    navigate("/employer/profile");
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setFormError(null);
+
+      const payload = {
+        name: formData.name,
+        address: formData.address,
+        latitude: selectedCoordinates[1],
+        longitude: selectedCoordinates[0],
+      };
+
+      if (isCreateMode) {
+        await createEmployerLocation(session.user.id, payload);
+      } else if (locationId) {
+        await updateEmployerLocation(session.user.id, Number(locationId), payload);
+      }
+
+      const refreshedProfile = await getEmployerProfile(session.user.id);
+      writeCachedEmployerProfile(refreshedProfile);
+      navigate("/employer/profile");
+    } catch {
+      setFormError("Не удалось сохранить точку. Попробуйте ещё раз.");
+    } finally {
+      setIsSubmitting(false);
+    }
+    })();
   };
 
   return (
@@ -288,12 +324,13 @@ export function LocationFormScreen() {
             >
               Отмена
             </button>
-            <button
+              <button
               type="button"
               onClick={handleSubmit}
-              className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white"
+                disabled={isSubmitting}
+                className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
             >
-              {isCreateMode ? "Создать точку" : "Сохранить изменения"}
+                {isSubmitting ? "Сохраняем..." : isCreateMode ? "Создать точку" : "Сохранить изменения"}
             </button>
           </div>
         </div>

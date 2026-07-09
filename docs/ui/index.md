@@ -37,6 +37,8 @@
 - [Confirmed Shift](pages/confirmed-shift.md) — confirmed staffing `/employer/shift/:id/confirmed`
 - [Employer Analytics](pages/employer-analytics.md) — analytics `/employer/analytics`
 - [Company Profile](pages/company-profile.md) — employer profile `/employer/profile`
+- [Company Settings](pages/company-settings.md) — employer branding and company settings `/employer/profile/settings`
+- [Location Form](pages/location-form.md) — create and edit employer points `/employer/profile/locations/:locationId`
 
 ### Admin
 

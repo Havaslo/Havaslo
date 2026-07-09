@@ -4,6 +4,9 @@ import { ArrowLeft, Building2, Camera, ImagePlus, Palette } from "lucide-react";
 
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { useTheme } from "../../contexts/ThemeContext";
+import { useAuth } from "../../contexts/AuthContext";
+import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
+import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
 
 const defaultAvatar = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 const defaultCover = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
@@ -13,9 +16,15 @@ export function CompanySettingsScreen() {
 
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
-  const [coverPreview, setCoverPreview] = useState(defaultCover);
-  const [companyName, setCompanyName] = useState("Coffee Lab");
+  const { session } = useAuth();
+  const cachedProfile = session ? readCachedEmployerProfile(session.user.id) : null;
+  const [avatarPreview, setAvatarPreview] = useState(cachedProfile?.logo_url ?? defaultAvatar);
+  const [coverPreview, setCoverPreview] = useState(cachedProfile?.header_url ?? defaultCover);
+  const [companyName, setCompanyName] = useState(cachedProfile?.company_name ?? "Coffee Lab");
+  const [companyInn, setCompanyInn] = useState(cachedProfile?.inn ?? "7701234567");
+  const [companyDescription, setCompanyDescription] = useState(cachedProfile?.description ?? "");
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const appearanceSummary = useMemo(() => {
     const avatarChanged = avatarPreview !== defaultAvatar;
@@ -49,6 +58,32 @@ export function CompanySettingsScreen() {
       setAvatarPreview(previewUrl);
     } else {
       setCoverPreview(previewUrl);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      setSaveError(null);
+      const updatedProfile = await updateEmployerProfile(session.user.id, {
+        company_name: companyName,
+        inn: companyInn,
+        description: companyDescription,
+        logo_url: avatarPreview,
+        header_url: coverPreview,
+      });
+      writeCachedEmployerProfile(updatedProfile);
+      await getEmployerProfile(session.user.id);
+      navigate("/employer/profile");
+    } catch {
+      setSaveError("Не удалось сохранить настройки компании");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -137,6 +172,24 @@ export function CompanySettingsScreen() {
                 />
               </label>
 
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">ИНН</span>
+                <input
+                  value={companyInn}
+                  onChange={(event) => setCompanyInn(event.target.value)}
+                  className="h-12 w-full rounded-2xl border border-border bg-input-background px-4 outline-none"
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">Описание компании</span>
+                <textarea
+                  value={companyDescription}
+                  onChange={(event) => setCompanyDescription(event.target.value)}
+                  className="min-h-24 w-full rounded-2xl border border-border bg-input-background px-4 py-3 outline-none"
+                />
+              </label>
+
               <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
                 <div>
                   <div className="text-sm font-medium">Тема кабинета</div>
@@ -166,8 +219,15 @@ export function CompanySettingsScreen() {
                   <li>• фото аватара компании</li>
                   <li>• картинку в шапке профиля</li>
                   <li>• название компании в верхнем блоке</li>
+                  <li>• ИНН и описание компании</li>
                 </ul>
               </div>
+
+              {saveError && (
+                <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+                  {saveError}
+                </div>
+              )}
             </div>
           </div>
 
@@ -181,10 +241,11 @@ export function CompanySettingsScreen() {
             </button>
             <button
               type="button"
-              onClick={() => navigate("/employer/profile")}
-              className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
             >
-              Сохранить изменения
+              {isSaving ? "Сохраняем..." : "Сохранить изменения"}
             </button>
           </div>
         </div>

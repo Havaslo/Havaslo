@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
+import { useAuth } from "../../contexts/AuthContext";
+import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
+import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
+import type { EmployerProfile } from "../../features/employer/types";
 
 const reviews = [
   { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
@@ -13,17 +17,22 @@ export function CompanyProfileScreen() {
   document.title = "GIGO - Company Profile";
 
   const navigate = useNavigate();
+  const { session, logout } = useAuth();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [locations] = useState([
-    { id: 1, name: "Coffee Lab Тверская", address: "ул. Тверская, 12" },
-    { id: 2, name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48" },
-    { id: 3, name: "Coffee Lab Мира", address: "пр-т Мира, 102" },
-  ]);
+  const [profile, setProfile] = useState<EmployerProfile | null>(() => {
+    if (!session) {
+      return null;
+    }
+
+    return readCachedEmployerProfile(session.user.id);
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [companyInfo, setCompanyInfo] = useState({
-    name: "Coffee Lab",
-    inn: "7701234567",
-    shiftsPublished: "247",
-    since: "Января 2025",
+    name: profile?.company_name ?? "",
+    inn: profile?.inn ?? "",
+    description: profile?.description ?? "",
   });
   const [teamMembers, setTeamMembers] = useState([
     {
@@ -42,49 +51,132 @@ export function CompanyProfileScreen() {
     },
   ]);
 
+  useEffect(() => {
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadProfile = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const nextProfile = await getEmployerProfile(session.user.id);
+        if (isCancelled) {
+          return;
+        }
+        setProfile(nextProfile);
+        writeCachedEmployerProfile(nextProfile);
+        setCompanyInfo({
+          name: nextProfile.company_name,
+          inn: nextProfile.inn,
+          description: nextProfile.description ?? "",
+        });
+      } catch {
+        if (!isCancelled) {
+          setError("Не удалось загрузить профиль компании");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadProfile();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [navigate, session]);
+
+  const locations = useMemo(() => profile?.locations ?? [], [profile]);
+
   const updateCompanyField = (field: keyof typeof companyInfo, value: string) => {
     setCompanyInfo((prev) => ({ ...prev, [field]: value }));
   };
+
+  const handleSaveCompanyInfo = async () => {
+    if (!session || !profile) {
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      setError(null);
+      const nextProfile = await updateEmployerProfile(session.user.id, {
+        company_name: companyInfo.name,
+        inn: companyInfo.inn,
+        description: companyInfo.description,
+        logo_url: profile.logo_url,
+        header_url: profile.header_url,
+      });
+      setProfile(nextProfile);
+      writeCachedEmployerProfile(nextProfile);
+      setIsEditModalOpen(false);
+    } catch {
+      setError("Не удалось сохранить информацию о компании");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Загружаем профиль компании...</div>;
+  }
+
+  if (!profile) {
+    return <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-sm text-muted-foreground">Профиль компании пока недоступен.</div>;
+  }
 
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="flex-1 overflow-y-auto pb-4">
         <div className="relative overflow-hidden px-6 pt-12 pb-8">
         <img
-          src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"
+          src={profile.header_url ?? "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"}
           alt="Шапка профиля компании"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A]/85 to-[#334155]/80" />
         <div className="relative flex items-start gap-4 mb-6">
           <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-card">
-            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80" alt="Coffee Lab" className="h-full w-full object-cover" />
+            <img src={profile.logo_url ?? "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80"} alt={profile.company_name} className="h-full w-full object-cover" />
           </div>
           <div className="flex-1 text-white pt-2">
-            <h1 className="text-2xl mb-2">{companyInfo.name}</h1>
+            <h1 className="text-2xl mb-2">{profile.company_name}</h1>
             <div className="flex items-center gap-2 mb-2">
               <Star className="w-5 h-5 fill-white" />
-              <span className="text-xl">4.8</span>
-              <span className="text-white/60">• 247 отзывов</span>
+              <span className="text-xl">{profile.rating.toFixed(1)}</span>
+              <span className="text-white/60">• {profile.reviews_count} отзывов</span>
             </div>
             <div className="flex items-center gap-1 text-white/80">
               <MapPin className="w-4 h-4" />
-              <span>3 точки в Москве</span>
+              <span>{locations.length} точки в Москве</span>
             </div>
           </div>
         </div>
       </div>
 
         <div className="px-6 py-6 space-y-6">
+        {error && (
+          <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+            {error}
+          </div>
+        )}
+
         <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg">Информация о компании</h3>
           </div>
           <div className="space-y-3 text-sm">
-            <div><span className="text-muted-foreground">Название компании:</span> <span className="ml-2">{companyInfo.name}</span></div>
-            <div><span className="text-muted-foreground">ИНН:</span> <span className="ml-2">{companyInfo.inn}</span></div>
-            <div><span className="text-muted-foreground">Опубликовано смен:</span> <span className="ml-2">{companyInfo.shiftsPublished}</span></div>
-            <div><span className="text-muted-foreground">На платформе с:</span> <span className="ml-2">{companyInfo.since}</span></div>
+            <div><span className="text-muted-foreground">Название компании:</span> <span className="ml-2">{profile.company_name}</span></div>
+            <div><span className="text-muted-foreground">ИНН:</span> <span className="ml-2">{profile.inn}</span></div>
+            <div><span className="text-muted-foreground">Описание:</span> <span className="ml-2">{profile.description || "Описание пока не добавлено"}</span></div>
+            <div><span className="text-muted-foreground">Опубликовано смен:</span> <span className="ml-2">{profile.shifts_published_count}</span></div>
+            <div><span className="text-muted-foreground">На платформе с:</span> <span className="ml-2">{new Date(profile.joined_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}</span></div>
           </div>
           <button
             onClick={() => setIsEditModalOpen(true)}
@@ -201,7 +293,10 @@ export function CompanyProfileScreen() {
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
           <button
-            onClick={() => navigate("/")}
+            onClick={() => {
+              logout();
+              navigate("/");
+            }}
             className="w-full flex items-center justify-between rounded-2xl border border-border bg-card p-4 text-destructive shadow-none"
           >
             <div className="flex items-center gap-3">
@@ -233,13 +328,29 @@ export function CompanyProfileScreen() {
                 <input value={companyInfo.inn} onChange={(e) => updateCompanyField("inn", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
               </label>
               <label className="block">
-                <span className="mb-1 block text-muted-foreground">Опубликовано смен</span>
-                <input value={companyInfo.shiftsPublished} onChange={(e) => updateCompanyField("shiftsPublished", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
+                <span className="mb-1 block text-muted-foreground">Описание компании</span>
+                <textarea value={companyInfo.description} onChange={(e) => updateCompanyField("description", e.target.value)} className="min-h-24 w-full rounded-xl border border-border bg-input-background px-4 py-3 outline-none" />
               </label>
-              <label className="block">
-                <span className="mb-1 block text-muted-foreground">На платформе с</span>
-                <input value={companyInfo.since} onChange={(e) => updateCompanyField("since", e.target.value)} className="h-11 w-full rounded-xl border border-border bg-input-background px-4 outline-none" />
-              </label>
+              <div className="rounded-2xl bg-muted px-4 py-3 text-xs text-muted-foreground">
+                Статистика компании — опубликованные смены и дата начала работы на платформе — заполняется системой автоматически и здесь не редактируется.
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="flex-1 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveCompanyInfo}
+                  disabled={isSaving}
+                  className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
+                >
+                  {isSaving ? "Сохраняем..." : "Сохранить"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -1,46 +1,26 @@
 # Company Profile
 
-## URL
+## Route
 
 `/employer/profile`
 
-## Page Type
+## Purpose
 
-- Settings
+Shows the employer's public company card inside the employer cabinet together with points, team, reviews, and settings entry.
 
-## Goal
+## Main content
 
-Show the employer’s business identity and profile-related information.
+- company header image
+- company logo
+- company information card
+- read-only company statistics
+- saved points list
+- team section
+- reviews section
+- link to company settings
 
-## Target User
+## Behavior
 
-- Employer
-
-## Primary Action
-
-Review company profile details.
-
-## Key Information
-
-- company identity
-- marketplace trust or performance context
-- profile actions
-
-## Layout
-
-### Sections
-
-1. company summary
-2. profile details
-3. bottom navigation
-
-### Priority
-
-1. business identity
-2. secondary profile details
-3. navigation
-
-## Elements
-
-- [Root App Shell](../components/root-app-shell.md)
-- [Employer Bottom Navigation](../components/employer-bottom-navigation.md)
+- company data loads from the backend
+- editing company info no longer allows direct editing of system statistics
+- published shifts count and platform join date are displayed as backend-driven statistics
