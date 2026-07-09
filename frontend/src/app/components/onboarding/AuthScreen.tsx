@@ -11,6 +11,28 @@ function getRoleHomePath(role: UserRole) {
   return role === "worker" ? "/worker/home" : "/employer/dashboard";
 }
 
+function normalizePhoneInput(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+
+  if (!digits) {
+    return "";
+  }
+
+  if (digits[0] === "7") {
+    return `+${digits}`;
+  }
+
+  if (digits[0] === "8") {
+    return `+7${digits.slice(1)}`;
+  }
+
+  if (digits.length === 10) {
+    return `+7${digits}`;
+  }
+
+  return `+${digits}`;
+}
+
 export function AuthScreen() {
   document.title = "GIGO - Вход";
 
@@ -93,10 +115,15 @@ export function AuthScreen() {
             <input
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(normalizePhoneInput(e.target.value))}
               placeholder="+7 (___) ___-__-__"
               className="w-full h-14 px-4 bg-muted rounded-2xl text-lg focus:outline-none focus:ring-2 focus:ring-primary"
               autoFocus
+              inputMode="tel"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
             />
           </div>
 
