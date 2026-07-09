@@ -192,7 +192,7 @@ export function WorkerProfileSetupScreen() {
 
   return (
     <div className="min-h-screen bg-background px-6 py-6 pb-0">
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col rounded-[32px] border border-border bg-card p-6 shadow-none">
+      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col rounded-[32px] border border-border bg-card p-6 pb-0 shadow-none">
         <div>
           <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-[#FF6B00]/12">
             <UserRound className="h-8 w-8 text-[#FF6B00]" />
@@ -205,7 +205,7 @@ export function WorkerProfileSetupScreen() {
         </div>
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-1 flex-col">
-          <div className="space-y-5 pb-6">
+          <div className="space-y-5 pb-32">
           <div className="flex flex-col items-center gap-3">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
               {avatarUrl ? (
@@ -255,14 +255,16 @@ export function WorkerProfileSetupScreen() {
           {error ? <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">{error}</div> : null}
           </div>
 
-          <button
-            type="submit"
-            disabled={isSubmitDisabled}
-            className="sticky bottom-0 mt-auto inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-4 text-sm text-white disabled:bg-[#111827] disabled:opacity-60"
-          >
-            {isSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-            {isSaving ? "Сохраняем..." : "Продолжить"}
-          </button>
+          <div className="sticky bottom-0 mt-auto -mx-6 border-t border-border bg-white px-6 pb-6 pt-4">
+            <button
+              type="submit"
+              disabled={isSubmitDisabled}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-4 text-sm text-white disabled:bg-[#111827] disabled:opacity-60"
+            >
+              {isSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+              {isSaving ? "Сохраняем..." : "Продолжить"}
+            </button>
+          </div>
         </form>
       </div>
     </div>
