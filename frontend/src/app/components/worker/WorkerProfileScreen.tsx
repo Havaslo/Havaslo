@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Star, Award, FileCheck, Briefcase as BriefcaseIcon, Settings, LogOut, ChevronRight,
   Shield, AlertTriangle, Phone, MessageCircle, Heart, Sparkles,
   ShieldCheck, Gem, MapPinned, MoonStar
 } from "lucide-react";
+import { toast } from "sonner";
 import { TabBar } from "../shared/TabBar";
 import { initialResumes, loadResumes, type ResumeItem } from "../../lib/resumes";
+import { fetchTaxpayerStatus } from "../../features/taxpayer-status/api";
+import type { TaxpayerStatusResponse } from "../../features/taxpayer-status/types";
 
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
@@ -46,10 +49,75 @@ export function WorkerProfileScreen() {
   const isEmployerViewer = localStorage.getItem("userRole") === "employer";
   const [showViolations, setShowViolations] = useState(false);
   const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
+  const [isTaxpayerExpanded, setIsTaxpayerExpanded] = useState(false);
+  const [inn, setInn] = useState("");
+  const [savedInn, setSavedInn] = useState<string | null>(null);
+  const [taxpayerStatus, setTaxpayerStatus] = useState<TaxpayerStatusResponse | null>(null);
+  const [isTaxpayerLoading, setIsTaxpayerLoading] = useState(false);
 
   useEffect(() => {
     setResumes(loadResumes());
   }, []);
+
+  useEffect(() => {
+    const storedInn = localStorage.getItem("workerTaxpayerInn");
+    const storedStatus = localStorage.getItem("workerTaxpayerStatus");
+
+    if (storedInn) {
+      setInn(storedInn);
+      setSavedInn(storedInn);
+      setIsTaxpayerExpanded(true);
+    }
+
+    if (storedStatus) {
+      try {
+        setTaxpayerStatus(JSON.parse(storedStatus) as TaxpayerStatusResponse);
+      } catch {
+        localStorage.removeItem("workerTaxpayerStatus");
+      }
+    }
+  }, []);
+
+  const taxpayerBadge = useMemo(() => {
+    if (!taxpayerStatus) {
+      return { dot: "bg-muted-foreground/40", label: "Не подключен", card: "bg-muted" };
+    }
+
+    if (taxpayerStatus.status === "active") {
+      return { dot: "bg-green-500", label: taxpayerStatus.title, card: "bg-green-50" };
+    }
+
+    if (taxpayerStatus.status === "inactive") {
+      return { dot: "bg-red-500", label: taxpayerStatus.title, card: "bg-red-50" };
+    }
+
+    return { dot: "bg-amber-500", label: taxpayerStatus.title, card: "bg-amber-50" };
+  }, [taxpayerStatus]);
+
+  const handleTaxpayerSave = async () => {
+    const normalizedInn = inn.replace(/\D/g, "");
+
+    if (!/^\d{10,12}$/.test(normalizedInn)) {
+      toast.error("Введите корректный ИНН из 10 или 12 цифр");
+      return;
+    }
+
+    setIsTaxpayerLoading(true);
+
+    try {
+      const status = await fetchTaxpayerStatus(normalizedInn);
+      setInn(normalizedInn);
+      setSavedInn(normalizedInn);
+      setTaxpayerStatus(status);
+      localStorage.setItem("workerTaxpayerInn", normalizedInn);
+      localStorage.setItem("workerTaxpayerStatus", JSON.stringify(status));
+      toast.success("ИНН сохранён");
+    } catch {
+      toast.error("Не удалось проверить статус самозанятости");
+    } finally {
+      setIsTaxpayerLoading(false);
+    }
+  };
 
   const violationStatusColor = (status: string) => {
     if (status === "closed") return "bg-green-50 text-green-700";
@@ -194,17 +262,51 @@ export function WorkerProfileScreen() {
                 <span className="text-sm">Действительна</span>
               </div>
             </div>
-            <div className="p-4 bg-muted rounded-2xl">
+            <button
+              type="button"
+              onClick={() => setIsTaxpayerExpanded((current) => !current)}
+              className={`w-full rounded-2xl p-4 text-left transition-colors ${taxpayerBadge.card}`}
+            >
               <div className="flex items-center gap-2 mb-2 text-muted-foreground">
                 <BriefcaseIcon className="w-5 h-5" />
                 <span className="text-sm">Самозанятый</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500" />
-                <span className="text-sm">Подключен</span>
+                <div className={`w-2 h-2 rounded-full ${taxpayerBadge.dot}`} />
+                <span className="text-sm">{taxpayerBadge.label}</span>
+              </div>
+              {savedInn && <div className="mt-2 text-xs text-muted-foreground">ИНН: {savedInn}</div>}
+              {taxpayerStatus?.description && (
+                <div className="mt-2 text-xs text-muted-foreground">{taxpayerStatus.description}</div>
+              )}
+            </button>
+          </div>
+
+          {isTaxpayerExpanded && (
+            <div className="rounded-2xl bg-muted p-4">
+              <div className="mb-3 text-sm text-muted-foreground">
+                Укажите ИНН, чтобы проверить и показать статус самозанятости.
+              </div>
+              <div className="flex gap-3">
+                <input
+                  value={inn}
+                  onChange={(event) => setInn(event.target.value)}
+                  inputMode="numeric"
+                  maxLength={12}
+                  placeholder="Введите ИНН"
+                  className="h-12 flex-1 rounded-2xl border border-border bg-card px-4 text-sm outline-none transition focus:border-primary"
+                />
+                <button
+                  type="button"
+                  onClick={handleTaxpayerSave}
+                  disabled={isTaxpayerLoading}
+                  className="h-12 rounded-2xl bg-primary px-4 text-sm text-primary-foreground disabled:opacity-60"
+                >
+                  {isTaxpayerLoading ? "Проверяем..." : "Сохранить"}
+                </button>
               </div>
             </div>
-          </div>
+          )}
 
         </div>
 
