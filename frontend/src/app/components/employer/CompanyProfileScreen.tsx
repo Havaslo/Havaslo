@@ -295,7 +295,8 @@ export function CompanyProfileScreen() {
           <button
             onClick={() => {
               logout();
-              navigate("/");
+              localStorage.removeItem("userRole");
+              navigate("/role-selection", { replace: true });
             }}
             className="w-full flex items-center justify-between rounded-2xl border border-border bg-card p-4 text-destructive shadow-none"
           >

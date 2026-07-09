@@ -10,6 +10,7 @@ import { TabBar } from "../shared/TabBar";
 import { initialResumes, loadResumes, type ResumeItem } from "../../lib/resumes";
 import { fetchTaxpayerStatus } from "../../features/taxpayer-status/api";
 import type { TaxpayerStatusResponse } from "../../features/taxpayer-status/types";
+import { useAuth } from "../../contexts/AuthContext";
 
 const achievements = [
   { id: 1, title: "Новичок", icon: Sparkles, earned: true },
@@ -46,6 +47,7 @@ export function WorkerProfileScreen() {
   document.title = "GIGO - Worker Profile";
 
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const isEmployerViewer = localStorage.getItem("userRole") === "employer";
   const [showViolations, setShowViolations] = useState(false);
   const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
@@ -123,6 +125,12 @@ export function WorkerProfileScreen() {
     if (status === "closed") return "bg-green-50 text-green-700";
     if (status === "reviewing") return "bg-yellow-50 text-yellow-700";
     return "bg-red-50 text-red-700";
+  };
+
+  const handleLogout = () => {
+    logout();
+    localStorage.removeItem("userRole");
+    navigate("/role-selection", { replace: true });
   };
 
   return (
@@ -493,7 +501,7 @@ export function WorkerProfileScreen() {
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
           <button
-            onClick={() => navigate("/")}
+            onClick={handleLogout}
             className="w-full flex items-center justify-between p-4 hover:bg-muted rounded-2xl transition-all text-destructive"
           >
             <div className="flex items-center gap-3">
