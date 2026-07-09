@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.health import router as health_router
 from app.api.maps import router as maps_router
 from app.api.taxpayer_status import router as taxpayer_status_router
+from app.api.auth import router as auth_router
 from app.config.logging import setup_logging
 from app.config.settings import settings
 from app.db.connection import db
@@ -48,6 +49,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(health_router, prefix="/api")
+app.include_router(auth_router)
 app.include_router(maps_router)
 app.include_router(taxpayer_status_router)
 

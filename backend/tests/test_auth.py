@@ -1,0 +1,104 @@
+from httpx import ASGITransport, AsyncClient
+
+from app.main import app
+
+
+class FakeDb:
+    def __init__(self) -> None:
+        self.users_by_phone: dict[str, dict] = {}
+        self.user_roles: dict[int, set[str]] = {}
+        self.next_user_id = 1
+
+    async def connect(self) -> None:
+        return None
+
+    async def disconnect(self) -> None:
+        return None
+
+    def load_query(self, filename: str, query_name: str) -> str:
+        return f"{filename}:{query_name}"
+
+    async def fetchrow(self, query: str, *args: object):
+        if query == "auth.sql:upsert_user_by_phone":
+            phone = str(args[0])
+            existing = self.users_by_phone.get(phone)
+            if existing is not None:
+                return existing
+
+            user = {
+                "id": self.next_user_id,
+                "phone": phone,
+                "created_at": "2024-01-01T00:00:00",
+                "updated_at": "2024-01-01T00:00:00",
+            }
+            self.users_by_phone[phone] = user
+            self.user_roles[user["id"]] = set()
+            self.next_user_id += 1
+            return user
+
+        raise AssertionError(f"Unexpected fetchrow query: {query}")
+
+    async def fetch(self, query: str, *args: object):
+        if query == "auth.sql:list_user_roles":
+            user_id = int(args[0])
+            return [{"role": role} for role in sorted(self.user_roles.get(user_id, set()))]
+
+        raise AssertionError(f"Unexpected fetch query: {query}")
+
+    async def execute(self, query: str, *args: object) -> str:
+        if query == "auth.sql:insert_user_role":
+            user_id = int(args[0])
+            role = str(args[1])
+            self.user_roles.setdefault(user_id, set()).add(role)
+            return "INSERT 0 1"
+
+        raise AssertionError(f"Unexpected execute query: {query}")
+
+
+async def test_login_creates_user_and_role(monkeypatch):
+    fake_db = FakeDb()
+    monkeypatch.setattr("app.db.connection.db", fake_db)
+    monkeypatch.setattr("app.repositories.auth_repository.db", fake_db)
+    monkeypatch.setattr("app.main.db", fake_db)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        response = await client.post(
+            "/api/auth/login",
+            json={"phone": "+7 (999) 000-11-22", "role": "worker"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["active_role"] == "worker"
+    assert body["user"]["phone"] == "79990001122"
+    assert body["user"]["roles"] == ["worker"]
+
+
+async def test_login_adds_second_role_to_existing_phone(monkeypatch):
+    fake_db = FakeDb()
+    fake_db.users_by_phone["79990001122"] = {
+        "id": 1,
+        "phone": "79990001122",
+        "created_at": "2024-01-01T00:00:00",
+        "updated_at": "2024-01-01T00:00:00",
+    }
+    fake_db.user_roles[1] = {"worker"}
+    fake_db.next_user_id = 2
+
+    monkeypatch.setattr("app.db.connection.db", fake_db)
+    monkeypatch.setattr("app.repositories.auth_repository.db", fake_db)
+    monkeypatch.setattr("app.main.db", fake_db)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        response = await client.post(
+            "/api/auth/login",
+            json={"phone": "+7 (999) 000-11-22", "role": "employer"},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["user"]["id"] == 1
+    assert body["user"]["roles"] == ["employer", "worker"]
+    assert body["active_role"] == "employer"

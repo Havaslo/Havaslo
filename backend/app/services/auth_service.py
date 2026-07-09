@@ -1,0 +1,20 @@
+from app.repositories.auth_repository import insert_user_role, list_user_roles, upsert_user_by_phone
+from app.schemas.auth_schema import LoginRequest, LoginResponse, UserResponse
+
+
+async def login_with_phone(data: LoginRequest) -> LoginResponse:
+    user_row = await upsert_user_by_phone(data.phone)
+    await insert_user_role(user_row["id"], data.role)
+    role_rows = await list_user_roles(user_row["id"])
+    roles = [row["role"] for row in role_rows]
+
+    return LoginResponse(
+        user=UserResponse(
+            id=user_row["id"],
+            phone=user_row["phone"],
+            roles=roles,
+            created_at=user_row["created_at"],
+            updated_at=user_row["updated_at"],
+        ),
+        active_role=data.role,
+    )
