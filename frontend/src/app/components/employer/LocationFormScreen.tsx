@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Navigation, Search, X } from "lucide-react";
 
-import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { YandexMap } from "../shared/YandexMap";
 import { loadYandexMaps } from "../../lib/yandexMaps";
 import { useAuth } from "../../contexts/AuthContext";
@@ -180,7 +179,7 @@ export function LocationFormScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-5 pt-12">
+      <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-4 pt-6">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/employer/profile")}
@@ -189,7 +188,7 @@ export function LocationFormScreen() {
             <ArrowLeft className="h-6 w-6" />
           </button>
           <div>
-            <h1 className="text-2xl">
+            <h1 className="text-xl">
               {isCreateMode ? "Новая точка" : "Редактирование точки"}
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -201,7 +200,7 @@ export function LocationFormScreen() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto pb-28">
+      <div className="flex-1 overflow-y-auto pb-32">
         <div className="space-y-6 px-6 py-6">
           <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
             <div className="mb-4">
@@ -316,27 +315,19 @@ export function LocationFormScreen() {
             )}
           </div>
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/employer/profile")}
-              className="flex-1 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground"
-            >
-              Отмена
-            </button>
-              <button
-              type="button"
-              onClick={handleSubmit}
-                disabled={isSubmitting}
-                className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
-            >
-                {isSubmitting ? "Сохраняем..." : isCreateMode ? "Создать точку" : "Сохранить изменения"}
-            </button>
-          </div>
         </div>
       </div>
 
-      <EmployerTabBar />
+      <div className="sticky bottom-0 border-t border-border bg-card px-6 py-4">
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isSubmitting}
+          className="w-full rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
+        >
+          {isSubmitting ? "Сохраняем..." : isCreateMode ? "Создать точку" : "Сохранить изменения"}
+        </button>
+      </div>
     </div>
   );
 }
