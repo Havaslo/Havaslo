@@ -70,7 +70,13 @@ export function AuthScreen() {
       setSession({
         user: response.user,
         activeRole: response.active_role,
+        requiresProfileSetup: response.requires_profile_setup,
       });
+
+      if (response.active_role === "worker" && response.requires_profile_setup) {
+        navigate("/worker/profile/setup", { replace: true });
+        return;
+      }
 
       navigate(getRoleHomePath(response.active_role));
     } catch (caughtError) {

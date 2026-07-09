@@ -8,6 +8,7 @@ class FakeDb:
     def __init__(self) -> None:
         self.users_by_phone: dict[str, dict] = {}
         self.user_roles: dict[int, set[str]] = {}
+        self.worker_profiles: dict[int, dict] = {}
         self.next_user_id = 1
 
     async def connect(self) -> None:
@@ -43,9 +44,35 @@ class FakeDb:
 
         if query == "worker_profile.sql:ensure_worker_profile":
             user_id = int(args[0])
-            return {"user_id": user_id}
+            profile = self.worker_profiles.get(user_id)
+            if profile is None:
+                profile = {
+                    "user_id": user_id,
+                    "phone": self._phone_by_user_id(user_id),
+                    "first_name": "",
+                    "last_name": "",
+                    "middle_name": None,
+                    "birth_date": None,
+                    "city": None,
+                    "bio": None,
+                    "avatar_url": None,
+                    "created_at": "2024-01-01T00:00:00",
+                    "updated_at": "2024-01-01T00:00:00",
+                }
+                self.worker_profiles[user_id] = profile
+            return profile
+
+        if query == "worker_profile.sql:get_worker_profile":
+            user_id = int(args[0])
+            return self.worker_profiles.get(user_id)
 
         raise AssertionError(f"Unexpected fetchrow query: {query}")
+
+    def _phone_by_user_id(self, user_id: int) -> str:
+        for user in self.users_by_phone.values():
+            if user["id"] == user_id:
+                return user["phone"]
+        return ""
 
     async def fetch(self, query: str, *args: object):
         if query == "auth.sql:list_user_roles":
@@ -84,6 +111,7 @@ async def test_login_creates_user_and_role(monkeypatch):
     assert body["active_role"] == "worker"
     assert body["user"]["phone"] == "79990001122"
     assert body["user"]["roles"] == ["worker"]
+    assert body["requires_profile_setup"] is True
 
 
 async def test_login_adds_second_role_to_existing_phone(monkeypatch):
@@ -115,6 +143,48 @@ async def test_login_adds_second_role_to_existing_phone(monkeypatch):
     assert body["user"]["id"] == 1
     assert body["user"]["roles"] == ["employer", "worker"]
     assert body["active_role"] == "employer"
+    assert body["requires_profile_setup"] is False
+
+
+async def test_login_worker_without_missing_fields_skips_profile_setup(monkeypatch):
+    fake_db = FakeDb()
+    fake_db.users_by_phone["79990001122"] = {
+        "id": 1,
+        "phone": "79990001122",
+        "created_at": "2024-01-01T00:00:00",
+        "updated_at": "2024-01-01T00:00:00",
+    }
+    fake_db.user_roles[1] = {"worker"}
+    fake_db.worker_profiles[1] = {
+        "user_id": 1,
+        "phone": "79990001122",
+        "first_name": "Анна",
+        "last_name": "Иванова",
+        "middle_name": None,
+        "birth_date": "1999-04-16",
+        "city": None,
+        "bio": None,
+        "avatar_url": "/uploads/worker-avatar.jpg",
+        "created_at": "2024-01-01T00:00:00",
+        "updated_at": "2024-01-01T00:00:00",
+    }
+    fake_db.next_user_id = 2
+
+    monkeypatch.setattr("app.db.connection.db", fake_db)
+    monkeypatch.setattr("app.repositories.auth_repository.db", fake_db)
+    monkeypatch.setattr("app.repositories.employer_profile_repository.db", fake_db)
+    monkeypatch.setattr("app.repositories.worker_profile_repository.db", fake_db)
+    monkeypatch.setattr("app.main.db", fake_db)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        response = await client.post(
+            "/api/auth/login",
+            json={"phone": "+7 (999) 000-11-22", "role": "worker"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["requires_profile_setup"] is False
 
 
 @pytest.mark.asyncio

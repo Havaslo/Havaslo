@@ -31,3 +31,4 @@ class UserResponse(BaseModel):
 class LoginResponse(BaseModel):
     user: UserResponse
     active_role: UserRole
+    requires_profile_setup: bool = False
