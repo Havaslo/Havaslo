@@ -41,6 +41,7 @@ def _to_shift_response(row) -> ShiftResponse:
         description=row["description"],
         requirements=row["requirements"],
         dress_code=row["dress_code"],
+        photos=row.get("photos") or row.get("company_photos"),
         status=row["status"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
@@ -75,6 +76,7 @@ async def create_employer_shift(user_id: int, data: UpsertShiftRequest) -> Shift
         data.description,
         data.requirements,
         data.dress_code,
+        data.photos,
         data.status,
     )
     detailed_row = await get_shift_by_id(row["id"])
@@ -106,6 +108,7 @@ async def edit_employer_shift(user_id: int, shift_id: int, data: UpsertShiftRequ
         data.description,
         data.requirements,
         data.dress_code,
+        data.photos,
         data.status,
     )
     detailed_row = await get_shift_by_id(row["id"])

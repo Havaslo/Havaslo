@@ -16,6 +16,7 @@ export type EmployerProfile = {
   description: string | null;
   logo_url: string | null;
   header_url: string | null;
+  photos: string[] | null;
   rating: number;
   reviews_count: number;
   shifts_published_count: number;
@@ -31,6 +32,7 @@ export type EmployerProfileInput = {
   description?: string;
   logo_url?: string | null;
   header_url?: string | null;
+  photos?: string[] | null;
 };
 
 export type EmployerLocationInput = {

@@ -12,9 +12,10 @@ INSERT INTO shifts (
     description,
     requirements,
     dress_code,
+    photos,
     status
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
 RETURNING *;
 
 -- name: update_shift
@@ -31,7 +32,8 @@ SET
     description = $11,
     requirements = $12,
     dress_code = $13,
-    status = $14,
+    photos = $14,
+    status = $15,
     updated_at = NOW()
 WHERE id = $1 AND employer_user_id = $2
 RETURNING *;
@@ -56,12 +58,14 @@ SELECT
     s.description,
     s.requirements,
     s.dress_code,
+    s.photos,
     s.status,
     s.created_at,
     s.updated_at,
     ep.company_name,
     ep.logo_url,
     ep.header_url,
+    ep.photos AS company_photos,
     ep.rating AS company_rating,
     el.name AS location_name,
     el.address AS location_address,
@@ -88,12 +92,14 @@ SELECT
     s.description,
     s.requirements,
     s.dress_code,
+    s.photos,
     s.status,
     s.created_at,
     s.updated_at,
     ep.company_name,
     ep.logo_url,
     ep.header_url,
+    ep.photos AS company_photos,
     ep.rating AS company_rating,
     el.name AS location_name,
     el.address AS location_address,
@@ -120,12 +126,14 @@ SELECT
     s.description,
     s.requirements,
     s.dress_code,
+    s.photos,
     s.status,
     s.created_at,
     s.updated_at,
     ep.company_name,
     ep.logo_url,
     ep.header_url,
+    ep.photos AS company_photos,
     ep.rating AS company_rating,
     el.name AS location_name,
     el.address AS location_address,
@@ -153,12 +161,14 @@ SELECT
     s.description,
     s.requirements,
     s.dress_code,
+    s.photos,
     s.status,
     s.created_at,
     s.updated_at,
     ep.company_name,
     ep.logo_url,
     ep.header_url,
+    ep.photos AS company_photos,
     ep.rating AS company_rating,
     el.name AS location_name,
     el.address AS location_address,

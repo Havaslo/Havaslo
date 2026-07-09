@@ -42,6 +42,7 @@ async def get_employer_profile_details(user_id: int) -> EmployerProfileResponse:
         description=profile_row["description"],
         logo_url=profile_row["logo_url"],
         header_url=profile_row["header_url"],
+        photos=profile_row["photos"],
         rating=float(profile_row["rating"]),
         reviews_count=profile_row["reviews_count"],
         shifts_published_count=profile_row["shifts_published_count"],
@@ -60,6 +61,7 @@ async def save_employer_profile(user_id: int, data: UpdateEmployerProfileRequest
         data.description,
         data.logo_url,
         data.header_url,
+        data.photos,
     )
     return await get_employer_profile_details(user_id)
 

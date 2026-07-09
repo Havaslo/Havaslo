@@ -18,9 +18,10 @@ async def upsert_employer_profile(
     description: str | None,
     logo_url: str | None,
     header_url: str | None,
+    photos: list[str] | None,
 ):
     query = db.load_query("employer_profile.sql", "upsert_employer_profile")
-    return await db.fetchrow(query, user_id, company_name, inn, description, logo_url, header_url)
+    return await db.fetchrow(query, user_id, company_name, inn, description, logo_url, header_url, photos)
 
 
 async def list_employer_locations(user_id: int):

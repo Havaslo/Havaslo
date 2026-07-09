@@ -14,6 +14,7 @@ async def create_shift(
     description: str,
     requirements: str | None,
     dress_code: str | None,
+    photos: list[str] | None,
     status: str,
 ):
     query = db.load_query("shifts.sql", "create_shift")
@@ -31,6 +32,7 @@ async def create_shift(
         description,
         requirements,
         dress_code,
+        photos,
         status,
     )
 
@@ -49,6 +51,7 @@ async def update_shift(
     description: str,
     requirements: str | None,
     dress_code: str | None,
+    photos: list[str] | None,
     status: str,
 ):
     query = db.load_query("shifts.sql", "update_shift")
@@ -67,6 +70,7 @@ async def update_shift(
         description,
         requirements,
         dress_code,
+        photos,
         status,
     )
 

@@ -6,6 +6,7 @@ SELECT
     ep.description,
     ep.logo_url,
     ep.header_url,
+    ep.photos,
     ep.rating,
     ep.reviews_count,
     ep.shifts_published_count,
@@ -24,12 +25,14 @@ INSERT INTO employer_profiles (
     inn,
     description,
     logo_url,
-    header_url
+    header_url,
+    photos
 )
 SELECT
     u.id,
     '',
     '',
+    NULL,
     NULL,
     NULL,
     NULL
@@ -45,9 +48,10 @@ INSERT INTO employer_profiles (
     inn,
     description,
     logo_url,
-    header_url
+    header_url,
+    photos
 )
-VALUES ($1, $2, $3, $4, $5, $6)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (user_id)
 DO UPDATE SET
     company_name = EXCLUDED.company_name,
@@ -55,6 +59,7 @@ DO UPDATE SET
     description = EXCLUDED.description,
     logo_url = EXCLUDED.logo_url,
     header_url = EXCLUDED.header_url,
+    photos = EXCLUDED.photos,
     updated_at = NOW()
 RETURNING *;
 

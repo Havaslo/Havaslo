@@ -21,6 +21,7 @@ class EmployerProfileResponse(BaseModel):
     description: str | None = None
     logo_url: str | None = None
     header_url: str | None = None
+    photos: list[str] | None = None
     rating: float
     reviews_count: int
     shifts_published_count: int
@@ -36,6 +37,7 @@ class UpdateEmployerProfileRequest(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     logo_url: str | None = Field(default=None, max_length=2000)
     header_url: str | None = Field(default=None, max_length=2000)
+    photos: list[str] | None = None
 
 
 class UpsertEmployerLocationRequest(BaseModel):

@@ -1,0 +1,2 @@
+ALTER TABLE shifts
+ADD COLUMN IF NOT EXISTS photos TEXT[];

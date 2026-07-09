@@ -10,6 +10,7 @@ import { getEmployerProfile } from "../../features/employer/api";
 import type { EmployerLocation } from "../../features/employer/types";
 import { createEmployerShift, getEmployerShift, updateEmployerShift } from "../../features/shifts/api";
 import { ApiError } from "../../lib/api";
+import { uploadImage } from "../../features/uploads/api";
 
 const categories = ["Бариста", "Официант", "Повар", "Курьер", "Склад", "Мероприятия"];
 const marketRates: Record<string, { min: number; max: number }> = {
@@ -59,6 +60,7 @@ export function CreateShiftScreen() {
   const [companyLocations, setCompanyLocations] = useState<EmployerLocation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
 
   const marketRate = formData.category ? marketRates[formData.category] : null;
   const rateNum = parseInt(formData.rate);
@@ -153,18 +155,39 @@ export function CreateShiftScreen() {
     }));
   };
 
-  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []);
     if (!files.length) {
       return;
     }
 
-    const nextPhotos = files.map((file) => URL.createObjectURL(file));
-    setFormData((prev) => ({
-      ...prev,
-      photos: [...prev.photos, ...nextPhotos].slice(0, 6),
-    }));
-    event.target.value = "";
+    const availableSlots = Math.max(0, 6 - formData.photos.length);
+    const filesToUpload = files.slice(0, availableSlots);
+
+    if (!filesToUpload.length) {
+      event.target.value = "";
+      return;
+    }
+
+    setIsUploadingPhotos(true);
+    setFormError(null);
+
+    try {
+      const uploadedPhotos = await Promise.all(filesToUpload.map(async (file) => {
+        const uploaded = await uploadImage(file);
+        return uploaded.url;
+      }));
+
+      setFormData((prev) => ({
+        ...prev,
+        photos: [...prev.photos, ...uploadedPhotos].slice(0, 6),
+      }));
+    } catch {
+      setFormError("Не удалось загрузить фотографии смены");
+    } finally {
+      setIsUploadingPhotos(false);
+      event.target.value = "";
+    }
   };
 
   const removePhoto = (photoIndex: number) => {
@@ -202,6 +225,7 @@ export function CreateShiftScreen() {
         description: formData.description,
         requirements: formData.requirements.map((item) => item.trim()).filter(Boolean).join("\n") || undefined,
         dress_code: formData.dress || undefined,
+        photos: formData.photos,
         status: "published" as const,
       };
 
@@ -486,9 +510,9 @@ export function CreateShiftScreen() {
             </label>
             <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card px-4 py-6 text-center">
               <Camera className="mb-3 h-6 w-6 text-primary" />
-              <span className="text-sm">Добавьте фото точки, зала или рабочего места</span>
+              <span className="text-sm">{isUploadingPhotos ? "Загружаем фотографии..." : "Добавьте фото точки, зала или рабочего места"}</span>
               <span className="mt-1 text-xs text-muted-foreground">До 6 фотографий</span>
-              <input type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} />
+              <input type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} disabled={isUploadingPhotos} />
             </label>
 
             {formData.photos.length > 0 && (
@@ -530,7 +554,7 @@ export function CreateShiftScreen() {
         <div className="sticky bottom-0 p-6 bg-card/95 backdrop-blur-sm border-t border-border">
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isUploadingPhotos}
             className="w-full h-14 bg-primary text-primary-foreground rounded-2xl disabled:opacity-60"
           >
             {isSubmitting ? "Сохраняем..." : isEditMode ? "Сохранить смену" : "Опубликовать смену"}

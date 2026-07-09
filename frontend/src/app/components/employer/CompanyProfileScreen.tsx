@@ -112,6 +112,7 @@ export function CompanyProfileScreen() {
         description: companyInfo.description,
         logo_url: profile.logo_url,
         header_url: profile.header_url,
+        photos: profile.photos,
       });
       setProfile(nextProfile);
       writeCachedEmployerProfile(nextProfile);

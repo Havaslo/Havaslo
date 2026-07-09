@@ -107,6 +107,7 @@ export function CompanySettingsScreen() {
         description: companyDescription,
         logo_url: avatarPreview,
         header_url: coverPreview,
+        photos: cachedProfile?.photos ?? null,
       });
       writeCachedEmployerProfile(updatedProfile);
       await getEmployerProfile(session.user.id);

@@ -30,6 +30,7 @@ class ShiftResponse(BaseModel):
     description: str
     requirements: str | None = None
     dress_code: str | None = None
+    photos: list[str] | None = None
     status: str
     created_at: datetime
     updated_at: datetime
@@ -47,4 +48,5 @@ class UpsertShiftRequest(BaseModel):
     description: str = Field(min_length=1, max_length=5000)
     requirements: str | None = Field(default=None, max_length=3000)
     dress_code: str | None = Field(default=None, max_length=500)
+    photos: list[str] | None = None
     status: str = Field(default="published", pattern="^(draft|published|completed|cancelled)$")
