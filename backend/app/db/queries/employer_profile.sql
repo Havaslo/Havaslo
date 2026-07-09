@@ -6,7 +6,17 @@ SELECT
     ep.description,
     ep.logo_url,
     ep.header_url,
-    COALESCE(ep.photos, ARRAY[]::TEXT[]) AS photos,
+    CASE
+        WHEN EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = CURRENT_SCHEMA()
+              AND table_name = 'employer_profiles'
+              AND column_name = 'photos'
+        )
+        THEN COALESCE(to_jsonb(ep)->'photos', '[]'::jsonb)
+        ELSE '[]'::jsonb
+    END AS photos,
     ep.rating,
     ep.reviews_count,
     ep.shifts_published_count,
@@ -25,14 +35,12 @@ INSERT INTO employer_profiles (
     inn,
     description,
     logo_url,
-    header_url,
-    photos
+    header_url
 )
 SELECT
     u.id,
     '',
     '',
-    NULL,
     NULL,
     NULL,
     NULL

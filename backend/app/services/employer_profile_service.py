@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+import json
 
 from app.repositories.employer_profile_repository import (
     create_employer_location,
@@ -34,6 +35,10 @@ async def get_employer_profile_details(user_id: int) -> EmployerProfileResponse:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employer profile not found")
 
     location_rows = await list_employer_locations(user_id)
+    photos = profile_row["photos"]
+    if isinstance(photos, str):
+        photos = json.loads(photos)
+
     return EmployerProfileResponse(
         user_id=profile_row["user_id"],
         phone=profile_row["phone"],
@@ -42,7 +47,7 @@ async def get_employer_profile_details(user_id: int) -> EmployerProfileResponse:
         description=profile_row["description"],
         logo_url=profile_row["logo_url"],
         header_url=profile_row["header_url"],
-        photos=profile_row["photos"],
+        photos=photos,
         rating=float(profile_row["rating"]),
         reviews_count=profile_row["reviews_count"],
         shifts_published_count=profile_row["shifts_published_count"],
