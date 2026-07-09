@@ -13,6 +13,8 @@ export type Shift = {
   employer_user_id: number;
   location: ShiftLocation;
   company_name: string;
+  company_logo_url?: string | null;
+  company_header_url?: string | null;
   company_rating: number;
   title: string;
   category: string;

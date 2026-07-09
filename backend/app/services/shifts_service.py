@@ -27,6 +27,8 @@ def _to_shift_response(row) -> ShiftResponse:
             longitude=row["longitude"],
         ),
         company_name=row["company_name"],
+        company_logo_url=row.get("logo_url"),
+        company_header_url=row.get("header_url"),
         company_rating=float(row["company_rating"]),
         title=row["title"],
         category=row["category"],

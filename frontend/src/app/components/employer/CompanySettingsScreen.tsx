@@ -7,6 +7,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
 import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
+import { uploadImage } from "../../features/uploads/api";
 
 const defaultAvatar = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 const defaultCover = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
@@ -24,6 +25,8 @@ export function CompanySettingsScreen() {
   const [companyInn, setCompanyInn] = useState(cachedProfile?.inn ?? "");
   const [companyDescription, setCompanyDescription] = useState(cachedProfile?.description ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const appearanceSummary = useMemo(() => {
@@ -45,19 +48,47 @@ export function CompanySettingsScreen() {
     return "Пока используются стандартные изображения профиля";
   }, [avatarPreview, coverPreview]);
 
-  const handleImageUpload = (
+  const handleImageUpload = async (
     event: ChangeEvent<HTMLInputElement>,
     type: "avatar" | "cover",
   ) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const previewUrl = URL.createObjectURL(file);
+    const localPreviewUrl = URL.createObjectURL(file);
 
     if (type === "avatar") {
-      setAvatarPreview(previewUrl);
+      setAvatarPreview(localPreviewUrl);
+      setIsUploadingAvatar(true);
     } else {
-      setCoverPreview(previewUrl);
+      setCoverPreview(localPreviewUrl);
+      setIsUploadingCover(true);
+    }
+
+    setSaveError(null);
+
+    try {
+      const uploaded = await uploadImage(file);
+      if (type === "avatar") {
+        setAvatarPreview(uploaded.url);
+      } else {
+        setCoverPreview(uploaded.url);
+      }
+    } catch {
+      if (type === "avatar") {
+        setAvatarPreview(cachedProfile?.logo_url ?? defaultAvatar);
+      } else {
+        setCoverPreview(cachedProfile?.header_url ?? defaultCover);
+      }
+      setSaveError("Не удалось загрузить изображение");
+    } finally {
+      if (type === "avatar") {
+        setIsUploadingAvatar(false);
+      } else {
+        setIsUploadingCover(false);
+      }
+      event.target.value = "";
+      URL.revokeObjectURL(localPreviewUrl);
     }
   };
 
@@ -117,11 +148,12 @@ export function CompanySettingsScreen() {
               />
               <label className="absolute bottom-4 right-4 inline-flex cursor-pointer items-center gap-2 rounded-full bg-card px-4 py-2 text-sm text-foreground shadow-sm">
                 <ImagePlus className="h-4 w-4" />
-                Сменить шапку
+                {isUploadingCover ? "Загрузка..." : "Сменить шапку"}
                 <input
                   type="file"
                   accept="image/*"
                   className="hidden"
+                  disabled={isUploadingCover}
                   onChange={(event) => handleImageUpload(event, "cover")}
                 />
               </label>
@@ -144,11 +176,12 @@ export function CompanySettingsScreen() {
 
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">
                   <Camera className="h-4 w-4" />
-                  Сменить аватар
+                  {isUploadingAvatar ? "Загрузка..." : "Сменить аватар"}
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
+                    disabled={isUploadingAvatar}
                     onChange={(event) => handleImageUpload(event, "avatar")}
                   />
                 </label>
@@ -242,7 +275,7 @@ export function CompanySettingsScreen() {
             <button
               type="button"
               onClick={handleSave}
-              disabled={isSaving}
+              disabled={isSaving || isUploadingAvatar || isUploadingCover}
               className="flex-1 rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
             >
               {isSaving ? "Сохраняем..." : "Сохранить изменения"}

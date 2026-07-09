@@ -12,6 +12,7 @@ from app.api.taxpayer_status import router as taxpayer_status_router
 from app.api.auth import router as auth_router
 from app.api.employer_profile import router as employer_profile_router
 from app.api.shifts import router as shifts_router
+from app.api.uploads import router as uploads_router
 from app.config.logging import setup_logging
 from app.config.settings import settings
 from app.db.connection import db
@@ -19,6 +20,7 @@ from app.db.connection import db
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DIST_DIR = ROOT_DIR / "frontend" / "dist"
 ASSETS_DIR = DIST_DIR / "assets"
+UPLOADS_DIR = ROOT_DIR / "data" / "uploads"
 SPA_INDEX_PATH = DIST_DIR / "index.html"
 
 SPA_PREVIEW_ROUTES = [
@@ -77,6 +79,7 @@ app.include_router(address_suggestions_router)
 app.include_router(taxpayer_status_router)
 app.include_router(employer_profile_router)
 app.include_router(shifts_router)
+app.include_router(uploads_router)
 
 
 def serve_spa_index() -> FileResponse:
@@ -90,6 +93,9 @@ def serve_spa_index() -> FileResponse:
 
 if ASSETS_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
+
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 if DIST_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(DIST_DIR)), name="static")

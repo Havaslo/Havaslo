@@ -16,6 +16,8 @@ class ShiftResponse(BaseModel):
     employer_user_id: int
     location: ShiftLocationSummary
     company_name: str
+    company_logo_url: str | None = None
+    company_header_url: str | None = None
     company_rating: float
     title: str
     category: str

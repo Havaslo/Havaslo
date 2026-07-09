@@ -53,9 +53,12 @@ export function ShiftDetailScreen() {
         title: currentShift.title,
         company: currentShift.company_name,
         logoUrl:
+          currentShift.company_logo_url ??
           "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
         heroImageUrl:
-          currentShift.photos?.[0] ?? "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+          currentShift.company_header_url ??
+          currentShift.photos?.[0] ??
+          "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
         rating: currentShift.company_rating,
         reviews: 247,
         address: currentShift.location.address,
