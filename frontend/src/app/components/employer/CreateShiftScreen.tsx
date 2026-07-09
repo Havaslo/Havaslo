@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Calendar, Clock, MapPin, Users, DollarSign, FileText,
-  Shirt, AlertCircle
+  Shirt, AlertCircle, Camera, X
 } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { useAuth } from "../../contexts/AuthContext";
@@ -30,7 +30,7 @@ export function CreateShiftScreen() {
 
   const [formData, setFormData] = useState({
     title: "", category: "", date: "", startTime: "", endTime: "",
-    locationId: "", address: "", spots: 1, rate: "", description: "", requirements: "", dress: "",
+    locationId: "", address: "", spots: 1, rate: "", description: "", requirements: [""], dress: "", photos: [] as string[],
   });
   const [locationError, setLocationError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -79,8 +79,9 @@ export function CreateShiftScreen() {
             spots: shift.spots_total,
             rate: String(shift.hourly_rate),
             description: shift.description,
-            requirements: shift.requirements ?? "",
+            requirements: shift.requirements && shift.requirements.length > 0 ? shift.requirements : [""],
             dress: shift.dress_code ?? "",
+            photos: shift.photos ?? [],
           });
         }
       } catch {
@@ -104,6 +105,51 @@ export function CreateShiftScreen() {
   const updateField = (field: string, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (formError) setFormError(null);
+  };
+
+  const updateRequirement = (index: number, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: prev.requirements.map((item, itemIndex) => (itemIndex === index ? value : item)),
+    }));
+    if (formError) setFormError(null);
+  };
+
+  const addRequirement = () => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: [...prev.requirements, ""],
+    }));
+  };
+
+  const removeRequirement = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      requirements: prev.requirements.length === 1
+        ? [""]
+        : prev.requirements.filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    if (!files.length) {
+      return;
+    }
+
+    const nextPhotos = files.map((file) => URL.createObjectURL(file));
+    setFormData((prev) => ({
+      ...prev,
+      photos: [...prev.photos, ...nextPhotos].slice(0, 6),
+    }));
+    event.target.value = "";
+  };
+
+  const removePhoto = (photoIndex: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      photos: prev.photos.filter((_, index) => index !== photoIndex),
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -132,8 +178,9 @@ export function CreateShiftScreen() {
         spots_total: formData.spots,
         hourly_rate: Number(formData.rate),
         description: formData.description,
-        requirements: formData.requirements || undefined,
+        requirements: formData.requirements.map((item) => item.trim()).filter(Boolean),
         dress_code: formData.dress || undefined,
+        photos: formData.photos,
         status: "published" as const,
       };
 
@@ -364,12 +411,70 @@ export function CreateShiftScreen() {
                 Требования
               </span>
             </label>
-            <textarea
-              value={formData.requirements}
-              onChange={(e) => updateField("requirements", e.target.value)}
-              placeholder="Опыт, навыки, документы..."
-              className="w-full h-24 p-4 bg-card border-2 border-border rounded-2xl resize-none focus:outline-none focus:border-primary"
-            />
+            <div className="space-y-3">
+              {formData.requirements.map((requirement, index) => (
+                <div key={index} className="flex items-start gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
+                    {index + 1}
+                  </div>
+                  <input
+                    type="text"
+                    value={requirement}
+                    onChange={(e) => updateRequirement(index, e.target.value)}
+                    placeholder="Например: Медкнижка или опыт от 6 месяцев"
+                    className="h-12 flex-1 rounded-2xl border-2 border-border bg-card px-4 focus:outline-none focus:border-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeRequirement(index)}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+                    aria-label={`Удалить требование ${index + 1}`}
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={addRequirement}
+                className="w-full rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-primary"
+              >
+                + Добавить требование
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block mb-3">
+              <span className="flex items-center gap-2">
+                <Camera className="w-5 h-5 text-primary" />
+                Фотографии смены
+              </span>
+            </label>
+            <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card px-4 py-6 text-center">
+              <Camera className="mb-3 h-6 w-6 text-primary" />
+              <span className="text-sm">Добавьте фото точки, зала или рабочего места</span>
+              <span className="mt-1 text-xs text-muted-foreground">До 6 фотографий</span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} />
+            </label>
+
+            {formData.photos.length > 0 && (
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                {formData.photos.map((photo, index) => (
+                  <div key={`${photo}-${index}`} className="relative overflow-hidden rounded-2xl bg-muted">
+                    <img src={photo} alt={`Фото смены ${index + 1}`} className="h-28 w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(index)}
+                      className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white"
+                      aria-label={`Удалить фото ${index + 1}`}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>

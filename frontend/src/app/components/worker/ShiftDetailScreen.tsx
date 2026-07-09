@@ -1,48 +1,90 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Star, MapPin, Clock, Users, Shirt, FileCheck, Share2, X } from "lucide-react";
+import { listPublicShifts } from "../../features/shifts/api";
+import type { Shift } from "../../features/shifts/types";
+import { formatShiftDateLabel, formatShiftTimeRange } from "../../features/shifts/utils";
 
 export function ShiftDetailScreen() {
   document.title = "GIGO - Shift Detail";
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  const [shifts, setShifts] = useState<Shift[]>([]);
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const shift = {
-    id,
-    title: "Бариста",
-    company: "Coffee Lab",
-    logoUrl:
-      "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
-    heroImageUrl:
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
-    rating: 4.8,
-    reviews: 247,
-    address: "ул. Тверская, 12",
-    date: "Сегодня, 2 июня",
-    time: "10:00-18:00",
-    rate: 500,
-    spots: 2,
-    totalSpots: 3,
-    description: "Требуется опытный бариста в уютную кофейню в центре города. Работа на профессиональном оборудовании.",
-    requirements: [
-      "Опыт работы от 6 месяцев",
-      "Знание основ латте-арт",
-      "Приветливость и коммуникабельность",
-    ],
-    dress: "Черная футболка (выдается), черные джинсы, чистая обувь",
-    photos: [
-      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80",
-    ],
-    coordinates: {
-      lat: 55.7617,
-      lon: 37.6095,
-    },
-  };
+  useEffect(() => {
+    void listPublicShifts().then(setShifts).catch(() => setShifts([]));
+  }, []);
+
+  const shift = useMemo(() => {
+    const currentShift = shifts.find((item) => String(item.id) === id);
+
+    if (currentShift) {
+      return {
+        id,
+        title: currentShift.title,
+        company: currentShift.company_name,
+        logoUrl:
+          "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
+        heroImageUrl:
+          currentShift.photos?.[0] ?? "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+        rating: currentShift.company_rating,
+        reviews: 247,
+        address: currentShift.location.address,
+        date: formatShiftDateLabel(currentShift.shift_date),
+        time: formatShiftTimeRange(currentShift),
+        rate: currentShift.hourly_rate,
+        spots: Math.max(currentShift.spots_total - currentShift.spots_filled, 0),
+        totalSpots: currentShift.spots_total,
+        description: currentShift.description,
+        requirements: currentShift.requirements?.length ? currentShift.requirements : ["Требования уточняются работодателем"],
+        dress: currentShift.dress_code ?? "Форма одежды уточняется работодателем",
+        photos: currentShift.photos?.length
+          ? currentShift.photos
+          : ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"],
+        coordinates: {
+          lat: currentShift.location.latitude,
+          lon: currentShift.location.longitude,
+        },
+      };
+    }
+
+    return {
+      id,
+      title: "Бариста",
+      company: "Coffee Lab",
+      logoUrl:
+        "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
+      heroImageUrl:
+        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+      rating: 4.8,
+      reviews: 247,
+      address: "ул. Тверская, 12",
+      date: "Сегодня, 2 июня",
+      time: "10:00-18:00",
+      rate: 500,
+      spots: 2,
+      totalSpots: 3,
+      description: "Требуется опытный бариста в уютную кофейню в центре города. Работа на профессиональном оборудовании.",
+      requirements: [
+        "Опыт работы от 6 месяцев",
+        "Знание основ латте-арт",
+        "Приветливость и коммуникабельность",
+      ],
+      dress: "Черная футболка (выдается), черные джинсы, чистая обувь",
+      photos: [
+        "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80",
+      ],
+      coordinates: {
+        lat: 55.7617,
+        lon: 37.6095,
+      },
+    };
+  }, [id, shifts]);
 
   const yandexMapUrl = `https://yandex.ru/map-widget/v1/?ll=${shift.coordinates.lon}%2C${shift.coordinates.lat}&mode=search&ol=geo&ouri=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DCgg1NjY3MDM1MhJN0KDQvtGB0YHQuNGPLCDQnNC-0YHQutCy0LAsINCi0LLQtdGA0YHQutCw0Y8g0YPQu9C40YbQsCwgMTIiCg3sHkJCFW4rX0I%2C&z=16`;
 
