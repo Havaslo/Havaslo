@@ -68,11 +68,8 @@ export function AuthScreen() {
           <p className="text-muted-foreground text-lg mb-3">
             Вход без SMS-кода для роли: {roleLabel}
           </p>
-          <p className="text-sm text-muted-foreground mb-8 max-w-xs">
-            Если вы войдете с тем же номером позже в другой роли, мы привяжем ее к этому же профилю.
-          </p>
 
-          <div className="mb-3 w-full text-left">
+          <div className="mb-8 w-full text-left">
             <input
               type="tel"
               value={phone}

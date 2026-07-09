@@ -1,4 +1,5 @@
 from httpx import ASGITransport, AsyncClient
+import pytest
 
 from app.main import app
 
@@ -102,3 +103,20 @@ async def test_login_adds_second_role_to_existing_phone(monkeypatch):
     assert body["user"]["id"] == 1
     assert body["user"]["roles"] == ["employer", "worker"]
     assert body["active_role"] == "employer"
+
+
+@pytest.mark.asyncio
+async def test_login_returns_service_unavailable_when_database_is_not_ready(monkeypatch):
+    from app.db.connection import db
+
+    monkeypatch.setattr(db, "pool", None)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        response = await client.post(
+            "/api/auth/login",
+            json={"phone": "+7 (999) 000-11-22", "role": "worker"},
+        )
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Authentication service is temporarily unavailable"}
