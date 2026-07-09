@@ -198,7 +198,7 @@ export function WorkerProfileSetupScreen() {
             <UserRound className="h-8 w-8 text-[#FF6B00]" />
           </div>
 
-          <h1 className="text-3xl leading-tight">Заполните профиль работника</h1>
+          <h1 className="text-2xl leading-tight">Заполните профиль работника</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             После первого входа добавьте основные данные, чтобы откликаться на смены и показываться работодателям.
           </p>
