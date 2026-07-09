@@ -346,10 +346,7 @@ export function ApplicantsScreen() {
                 Пригласить
               </button>
               <button
-                onClick={() => {
-                  localStorage.setItem("userRole", "employer");
-                  navigate("/worker/profile");
-                }}
+                onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
                 className="h-12 px-4 bg-muted rounded-2xl text-sm"
               >
                 Профиль

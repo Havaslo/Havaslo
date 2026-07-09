@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   Star,
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
+import { getWorkerProfile } from "../../features/worker/api";
+import { getImageUrl } from "../../lib/image";
 
 const applicants = [
   {
@@ -181,8 +183,42 @@ export function ApplicantProfileScreen() {
 
   const { applicantId } = useParams();
   const [showViolations, setShowViolations] = useState(false);
+  const fallbackApplicant = applicants.find((item) => String(item.id) === applicantId) ?? applicants[0];
+  const [applicant, setApplicant] = useState(fallbackApplicant);
 
-  const applicant = applicants.find((item) => String(item.id) === applicantId) ?? applicants[0];
+  useEffect(() => {
+    if (!applicantId) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    void getWorkerProfile(Number(applicantId))
+      .then((profile) => {
+        if (isCancelled) {
+          return;
+        }
+
+        setApplicant((current) => ({
+          ...current,
+          id: profile.user_id,
+          name: `${profile.first_name} ${profile.last_name}`.trim() || current.name,
+          fullName: [profile.first_name, profile.last_name, profile.middle_name].filter(Boolean).join(" ").trim() || current.fullName,
+          experience: profile.bio || current.experience,
+          location: profile.city || current.location,
+          avatar: profile.avatar_url ? getImageUrl(profile.avatar_url, current.avatar) : current.avatar,
+        }));
+      })
+      .catch(() => {
+        if (isCancelled) {
+          return;
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [applicantId]);
   const monthlyHoursProgress = Math.min((applicant.monthlyHoursWorked / applicant.monthlyHoursLimit) * 100, 100);
 
   const violationStatusColor = (status: string) => {
