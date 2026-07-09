@@ -13,6 +13,7 @@ from app.api.auth import router as auth_router
 from app.api.employer_profile import router as employer_profile_router
 from app.api.shifts import router as shifts_router
 from app.api.uploads import router as uploads_router
+from app.api.worker_profile import router as worker_profile_router
 from app.config.logging import setup_logging
 from app.config.settings import settings
 from app.db.connection import db
@@ -80,6 +81,7 @@ app.include_router(taxpayer_status_router)
 app.include_router(employer_profile_router)
 app.include_router(shifts_router)
 app.include_router(uploads_router)
+app.include_router(worker_profile_router)
 
 
 def serve_spa_index() -> FileResponse:

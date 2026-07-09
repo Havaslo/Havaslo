@@ -1,5 +1,6 @@
 from app.repositories.auth_repository import insert_user_role, list_user_roles, upsert_user_by_phone
 from app.repositories.employer_profile_repository import ensure_employer_profile
+from app.repositories.worker_profile_repository import ensure_worker_profile
 from app.schemas.auth_schema import LoginRequest, LoginResponse, UserResponse
 
 
@@ -8,6 +9,8 @@ async def login_with_phone(data: LoginRequest) -> LoginResponse:
     await insert_user_role(user_row["id"], data.role)
     if data.role == "employer":
         await ensure_employer_profile(user_row["id"])
+    if data.role == "worker":
+        await ensure_worker_profile(user_row["id"])
     role_rows = await list_user_roles(user_row["id"])
     roles = [row["role"] for row in role_rows]
 

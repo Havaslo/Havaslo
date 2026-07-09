@@ -36,10 +36,10 @@ def _sanitize_image_url(value: str | None) -> str | None:
 
 def _sanitize_image_list(values: list[str] | None) -> list[str] | None:
     if not values:
-        return None
+        return []
 
     cleaned = [value for value in values if _is_supported_image_url(value)]
-    return cleaned or None
+    return cleaned
 
 
 def _to_location_response(row) -> EmployerLocationResponse:
