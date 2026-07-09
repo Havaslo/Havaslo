@@ -59,6 +59,7 @@ export const router = createBrowserRouter([
       // Employer routes
       { path: "employer/dashboard", Component: EmployerDashboardScreen },
       { path: "employer/create-shift", Component: CreateShiftScreen },
+      { path: "employer/shifts/:id/edit", Component: CreateShiftScreen },
       { path: "employer/manage-shifts", Component: ManageShiftsScreen },
       { path: "employer/shift/:id/applicants", Component: ApplicantsScreen },
       { path: "employer/shift/:id/applicants/:applicantId", Component: ApplicantProfileScreen },

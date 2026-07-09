@@ -1,6 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Search, Filter, Clock, Star, Users, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, Search, Filter, Clock, Star, Users, SlidersHorizontal, X, MapPin } from "lucide-react";
+
+import { listPublicShifts } from "../../features/shifts/api";
+import type { Shift } from "../../features/shifts/types";
+import { formatShiftDateLabel, formatShiftTimeRange, getShiftDurationHours } from "../../features/shifts/utils";
 
 const categories = [
   { id: "all", name: "Все", color: "#FF6B00" },
@@ -37,101 +41,6 @@ const hourOptions = [
 const PRICE_MIN = 400;
 const PRICE_MAX = 1000;
 
-const shifts = [
-  {
-    id: 1,
-    title: "Бариста",
-    company: "Coffee Lab",
-    rating: 4.8,
-    address: "ул. Тверская, 12",
-    date: "Сегодня",
-    time: "10:00-18:00",
-    duration: 8,
-    rate: 500,
-    distance: "0.5 км",
-    spots: 2,
-    logo: "☕",
-    category: "barista",
-  },
-  {
-    id: 2,
-    title: "Официант",
-    company: "Terrace Restaurant",
-    rating: 4.9,
-    address: "Кутузовский пр-т, 48",
-    date: "Завтра",
-    time: "12:00-22:00",
-    duration: 10,
-    rate: 600,
-    distance: "1.2 км",
-    spots: 3,
-    logo: "🍽️",
-    category: "waiter",
-  },
-  {
-    id: 3,
-    title: "Курьер",
-    company: "FastDelivery",
-    rating: 4.6,
-    address: "пр-т Мира, 102",
-    date: "Сегодня",
-    time: "09:00-18:00",
-    duration: 9,
-    rate: 450,
-    distance: "0.8 км",
-    spots: 5,
-    logo: "📦",
-    category: "warehouse",
-  },
-  {
-    id: 4,
-    title: "Повар",
-    company: "Burger King",
-    rating: 4.7,
-    address: "ТЦ Европейский",
-    date: "Сегодня",
-    time: "14:00-23:00",
-    duration: 9,
-    rate: 800,
-    distance: "2.3 км",
-    spots: 2,
-    logo: "🍔",
-    urgent: true,
-    category: "urgent",
-  },
-  {
-    id: 5,
-    title: "Сотрудник склада",
-    company: "Wildberries",
-    rating: 4.5,
-    address: "Ленинградское ш., 25",
-    date: "Завтра",
-    time: "08:00-20:00",
-    duration: 12,
-    rate: 700,
-    distance: "3.5 км",
-    spots: 10,
-    logo: "📦",
-    urgent: true,
-    category: "warehouse",
-  },
-  {
-    id: 6,
-    title: "Бармен",
-    company: "Sky Bar",
-    rating: 4.9,
-    address: "Москва-Сити, Башня Федерация",
-    date: "Пятница",
-    time: "18:00-02:00",
-    duration: 8,
-    rate: 900,
-    distance: "4.2 км",
-    spots: 2,
-    logo: "🍸",
-    category: "waiter",
-  },
-];
-
 export function ShiftCatalogScreen() {
   document.title = "GIGO - Shift Catalog";
 
@@ -142,7 +51,37 @@ export function ShiftCatalogScreen() {
   const [selectedHours, setSelectedHours] = useState("all");
   const [selectedWorkType, setSelectedWorkType] = useState("Все типы");
   const [priceRange, setPriceRange] = useState<[number, number]>([PRICE_MIN, PRICE_MAX]);
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadShifts = async () => {
+      try {
+        setIsLoading(true);
+        const nextShifts = await listPublicShifts();
+        if (!isCancelled) {
+          setShifts(nextShifts);
+        }
+      } catch {
+        if (!isCancelled) {
+          setShifts([]);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadShifts();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -159,35 +98,38 @@ export function ShiftCatalogScreen() {
       .filter((shift) => {
         const matchesSearch =
           shift.title.toLowerCase().includes(normalizedQuery) ||
-          shift.company.toLowerCase().includes(normalizedQuery);
+          shift.company_name.toLowerCase().includes(normalizedQuery);
+
+        const dayLabel = formatShiftDateLabel(shift.shift_date);
+        const categorySlug = shift.category.toLowerCase();
 
         const matchesCategory =
           selectedCategory === "all" ||
-          (selectedCategory === "today" && shift.date === "Сегодня") ||
-          (selectedCategory === "tomorrow" && shift.date === "Завтра") ||
-          (selectedCategory === "urgent" && shift.urgent) ||
-          shift.category === selectedCategory;
+          (selectedCategory === "today" && dayLabel === "Сегодня") ||
+          (selectedCategory === "tomorrow" && dayLabel === "Завтра") ||
+          categorySlug === selectedCategory;
 
         const matchesWorkType =
           selectedWorkType === "Все типы" || shift.title.toLowerCase() === selectedWorkType.toLowerCase();
 
-        const matchesPrice = shift.rate >= priceRange[0] && shift.rate <= priceRange[1];
+        const matchesPrice = shift.hourly_rate >= priceRange[0] && shift.hourly_rate <= priceRange[1];
+        const duration = getShiftDurationHours(shift);
 
         const matchesHours =
           selectedHours === "all" ||
-          (selectedHours === "4" && shift.duration <= 4) ||
-          (selectedHours === "8" && shift.duration > 4 && shift.duration <= 8) ||
-          (selectedHours === "12" && shift.duration > 8 && shift.duration <= 12) ||
-          (selectedHours === "12+" && shift.duration > 12);
+          (selectedHours === "4" && duration <= 4) ||
+          (selectedHours === "8" && duration > 4 && duration <= 8) ||
+          (selectedHours === "12" && duration > 8 && duration <= 12) ||
+          (selectedHours === "12+" && duration > 12);
 
         return matchesSearch && matchesCategory && matchesWorkType && matchesPrice && matchesHours;
       })
       .sort((a, b) => {
-        if (sortBy === "rate") return b.rate - a.rate;
-        if (sortBy === "rating") return b.rating - a.rating;
-        return parseFloat(a.distance) - parseFloat(b.distance);
+        if (sortBy === "rate") return b.hourly_rate - a.hourly_rate;
+        if (sortBy === "rating") return b.company_rating - a.company_rating;
+        return new Date(a.shift_date).getTime() - new Date(b.shift_date).getTime();
       });
-  }, [searchQuery, selectedCategory, selectedHours, selectedWorkType, priceRange, sortBy]);
+  }, [searchQuery, selectedCategory, selectedHours, selectedWorkType, priceRange, shifts, sortBy]);
 
   const resetFilters = () => {
     setSelectedHours("all");
@@ -252,6 +194,8 @@ export function ShiftCatalogScreen() {
             </button>
           ))}
         </div>
+
+        {isLoading && <div className="mt-3 text-sm text-muted-foreground">Загружаем смены...</div>}
 
         {showFilters && (
           <div className="fixed inset-0 z-20 flex items-end bg-black/40">
@@ -400,49 +344,38 @@ export function ShiftCatalogScreen() {
           <button
             key={shift.id}
             onClick={() => navigate(`/worker/shift/${shift.id}`)}
-            className={`w-full rounded-3xl border bg-card p-5 text-left transition-all ${
-              shift.urgent ? "border-red-200 dark:border-red-500/30" : "border-border"
-            }`}
-            style={
-              shift.urgent
-                ? {
-                    backgroundImage:
-                      "linear-gradient(to bottom right, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.06))",
-                  }
-                : undefined
-            }
+            className="w-full rounded-3xl border border-border bg-card p-5 text-left transition-all"
           >
             <div className="mb-4">
               <h3 className="mb-2 text-xl">{shift.title}</h3>
               <div className="flex flex-wrap items-center gap-3">
-                <p className="text-muted-foreground">{shift.company}</p>
+                <p className="text-muted-foreground">{shift.company_name}</p>
                 <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                  <span className="text-sm text-muted-foreground">{shift.rating}</span>
+                  <span className="text-sm text-muted-foreground">{shift.company_rating.toFixed(1)}</span>
                 </div>
               </div>
-              {shift.urgent && (
-                <span className="mt-3 inline-block rounded-full bg-red-500 px-3 py-1 text-sm text-white">
-                  🔥 Срочная смена
-                </span>
-              )}
             </div>
 
             <div className="mb-4 space-y-2 text-muted-foreground">
-              <div>{shift.date}</div>
+              <div>{formatShiftDateLabel(shift.shift_date)}</div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
-                <span>{shift.time}</span>
+                <span>{formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
-                <span>{shift.spots} мест</span>
+                <span>{shift.spots_total - shift.spots_filled} мест</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4" />
+                <span>{shift.location.address}</span>
               </div>
             </div>
 
-            <div className={`border-t pt-4 ${shift.urgent ? "border-red-200" : "border-border"}`}>
-              <div className={`mb-4 text-2xl ${shift.urgent ? "text-red-500" : "text-primary"}`}>{shift.rate} ₽/час</div>
-              <div className={`w-full rounded-xl px-6 py-3 text-center ${shift.urgent ? "bg-red-500 text-white" : "bg-primary text-primary-foreground"}`}>
+            <div className="border-t border-border pt-4">
+              <div className="mb-4 text-2xl text-primary">{shift.hourly_rate} ₽/час</div>
+              <div className="w-full rounded-xl bg-primary px-6 py-3 text-center text-primary-foreground">
                 Подробнее
               </div>
             </div>

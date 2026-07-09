@@ -1,19 +1,16 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Calendar, Clock, MapPin, Users, DollarSign, FileText,
   Shirt, AlertCircle
 } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
-import { apiRequest } from "../../lib/api";
+import { useAuth } from "../../contexts/AuthContext";
+import { getEmployerProfile } from "../../features/employer/api";
+import type { EmployerLocation } from "../../features/employer/types";
+import { createEmployerShift, getEmployerShift, updateEmployerShift } from "../../features/shifts/api";
 
 const categories = ["Бариста", "Официант", "Повар", "Курьер", "Склад", "Мероприятия"];
-const companyLocations = [
-  { id: "1", name: "Coffee Lab Тверская", address: "ул. Тверская, 12" },
-  { id: "2", name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48" },
-  { id: "3", name: "Coffee Lab Мира", address: "пр-т Мира, 102" },
-];
-
 const marketRates: Record<string, { min: number; max: number }> = {
   Бариста: { min: 420, max: 500 },
   Официант: { min: 450, max: 550 },
@@ -24,42 +21,154 @@ const marketRates: Record<string, { min: number; max: number }> = {
 };
 
 export function CreateShiftScreen() {
-  document.title = "GIGO - Create Shift";
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { session } = useAuth();
+  const isEditMode = Boolean(id);
+
+  document.title = isEditMode ? "GIGO - Редактирование смены" : "GIGO - Create Shift";
 
   const [formData, setFormData] = useState({
     title: "", category: "", date: "", startTime: "", endTime: "",
     locationId: "", address: "", spots: 1, rate: "", description: "", requirements: "", dress: "",
   });
   const [locationError, setLocationError] = useState<string | null>(null);
-
-  const navigate = useNavigate();
+  const [formError, setFormError] = useState<string | null>(null);
+  const [companyLocations, setCompanyLocations] = useState<EmployerLocation[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const marketRate = formData.category ? marketRates[formData.category] : null;
   const rateNum = parseInt(formData.rate);
   const rateWarning = marketRate && !isNaN(rateNum) && rateNum < marketRate.min;
-  const selectedLocation = companyLocations.find((location) => location.id === formData.locationId) ?? null;
+  const selectedLocation = useMemo(
+    () => companyLocations.find((location) => String(location.id) === formData.locationId) ?? null,
+    [companyLocations, formData.locationId],
+  );
+
+  useEffect(() => {
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadData = async () => {
+      try {
+        setIsLoading(true);
+        setFormError(null);
+
+        const profile = await getEmployerProfile(session.user.id);
+        if (isCancelled) return;
+
+        setCompanyLocations(profile.locations);
+
+        if (id) {
+          const shift = await getEmployerShift(session.user.id, Number(id));
+          if (isCancelled) return;
+
+          setFormData({
+            title: shift.title,
+            category: shift.category,
+            date: shift.shift_date,
+            startTime: shift.start_time.slice(0, 5),
+            endTime: shift.end_time.slice(0, 5),
+            locationId: String(shift.location.id),
+            address: shift.location.address,
+            spots: shift.spots_total,
+            rate: String(shift.hourly_rate),
+            description: shift.description,
+            requirements: shift.requirements ?? "",
+            dress: shift.dress_code ?? "",
+          });
+        }
+      } catch {
+        if (!isCancelled) {
+          setFormError("Не удалось загрузить данные смены");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [id, navigate, session]);
 
   const updateField = (field: string, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (formError) setFormError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.locationId) {
       setLocationError("Выберите точку для смены");
       return;
     }
-    navigate("/employer/manage-shifts");
+
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setFormError(null);
+
+      const payload = {
+        location_id: Number(formData.locationId),
+        title: formData.title,
+        category: formData.category,
+        shift_date: formData.date,
+        start_time: formData.startTime,
+        end_time: formData.endTime,
+        spots_total: formData.spots,
+        hourly_rate: Number(formData.rate),
+        description: formData.description,
+        requirements: formData.requirements || undefined,
+        dress_code: formData.dress || undefined,
+        status: "published" as const,
+      };
+
+      if (isEditMode && id) {
+        await updateEmployerShift(session.user.id, Number(id), payload);
+      } else {
+        await createEmployerShift(session.user.id, payload);
+      }
+
+      navigate("/employer/manage-shifts");
+    } catch {
+      setFormError("Не удалось сохранить смену. Попробуйте ещё раз.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  if (isLoading) {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Загружаем форму смены...</div>;
+  }
 
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="sticky top-0 z-10 bg-card">
-        <EmployerPageHeader title="Создать смену" />
+        <EmployerPageHeader title={isEditMode ? "Редактировать смену" : "Создать смену"} />
       </div>
 
       <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
         <div className="px-6 py-6 space-y-6">
+          {formError && (
+            <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+              {formError}
+            </div>
+          )}
+
           <div>
             <label className="block mb-3">
               <span className="flex items-center gap-2">
@@ -170,7 +279,7 @@ export function CreateShiftScreen() {
               value={formData.locationId}
               onChange={(e) => {
                 const locationId = e.target.value;
-                const location = companyLocations.find((item) => item.id === locationId);
+                  const location = companyLocations.find((item) => String(item.id) === locationId);
                 setFormData((prev) => ({
                   ...prev,
                   locationId,
@@ -283,9 +392,10 @@ export function CreateShiftScreen() {
         <div className="sticky bottom-0 p-6 bg-card/95 backdrop-blur-sm border-t border-border">
           <button
             type="submit"
-            className="w-full h-14 bg-primary text-primary-foreground rounded-2xl"
+            disabled={isSubmitting}
+            className="w-full h-14 bg-primary text-primary-foreground rounded-2xl disabled:opacity-60"
           >
-            Опубликовать смену
+            {isSubmitting ? "Сохраняем..." : isEditMode ? "Сохранить смену" : "Опубликовать смену"}
           </button>
         </div>
       </form>

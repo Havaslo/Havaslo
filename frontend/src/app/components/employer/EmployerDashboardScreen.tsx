@@ -1,36 +1,11 @@
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, TrendingUp, Users, CheckCircle, Calendar, Star, Clock, MapPin } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
-
-const stats = [
-  { label: "Открыто смен", value: "12", trend: "+3", icon: Calendar, color: "from-[#FF6B00] to-[#FF8533]" },
-  { label: "Активных сотрудников", value: "8", trend: "+2", icon: Users, color: "from-[#22C55E] to-[#16A34A]" },
-  { label: "Откликов за день", value: "24", trend: "+8", icon: TrendingUp, color: "from-[#0F172A] to-[#334155]" },
-  { label: "Закрыто смен", value: "47", trend: "+5", icon: CheckCircle, color: "from-[#8B5CF6] to-[#6D28D9]" },
-];
-
-const activeShifts = [
-  {
-    id: 1,
-    title: "Бариста",
-    date: "Сегодня",
-    time: "10:00-18:00",
-    filled: 2,
-    total: 3,
-    applicants: 5,
-    location: "Тверская, 12",
-  },
-  {
-    id: 2,
-    title: "Официант",
-    date: "Завтра",
-    time: "12:00-22:00",
-    filled: 1,
-    total: 2,
-    applicants: 8,
-    location: "Кутузовский, 48",
-  },
-];
+import { useAuth } from "../../contexts/AuthContext";
+import { listEmployerShifts } from "../../features/shifts/api";
+import { formatShiftDateLabel, formatShiftTimeRange, groupEmployerShiftStatus } from "../../features/shifts/utils";
+import type { Shift } from "../../features/shifts/types";
 
 const todayWorkers = [
   {
@@ -78,6 +53,54 @@ export function EmployerDashboardScreen() {
   document.title = "GIGO - Employer Dashboard";
 
   const navigate = useNavigate();
+  const { session } = useAuth();
+  const [shifts, setShifts] = useState<Shift[]>([]);
+
+  useEffect(() => {
+    if (!session) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadShifts = async () => {
+      try {
+        const nextShifts = await listEmployerShifts(session.user.id);
+        if (!isCancelled) {
+          setShifts(nextShifts);
+        }
+      } catch {
+        if (!isCancelled) {
+          setShifts([]);
+        }
+      }
+    };
+
+    void loadShifts();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [session]);
+
+  const activeShifts = useMemo(
+    () => shifts.filter((shift) => groupEmployerShiftStatus(shift) === "active").slice(0, 3),
+    [shifts],
+  );
+
+  const stats = useMemo(() => {
+    const publishedCount = shifts.filter((shift) => shift.status === "published").length;
+    const completedCount = shifts.filter((shift) => shift.status === "completed").length;
+    const activeCount = activeShifts.length;
+    const totalFilled = shifts.reduce((sum, shift) => sum + shift.spots_filled, 0);
+
+    return [
+      { label: "Открыто смен", value: String(publishedCount), trend: "активно", icon: Calendar, color: "from-[#FF6B00] to-[#FF8533]" },
+      { label: "Активных сотрудников", value: String(totalFilled), trend: "мест занято", icon: Users, color: "from-[#22C55E] to-[#16A34A]" },
+      { label: "Смен сегодня", value: String(activeCount), trend: "в работе", icon: TrendingUp, color: "from-[#0F172A] to-[#334155]" },
+      { label: "Закрыто смен", value: String(completedCount), trend: "завершено", icon: CheckCircle, color: "from-[#8B5CF6] to-[#6D28D9]" },
+    ];
+  }, [activeShifts.length, shifts]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -155,19 +178,17 @@ export function EmployerDashboardScreen() {
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />
-                        {shift.date}, {shift.time}
+                        {formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                       <MapPin className="w-4 h-4" />
-                      {shift.location}
+                      {shift.location.address}
                     </div>
                   </div>
-                  {shift.applicants > 0 && (
-                    <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
-                      {shift.applicants} откликов
-                    </span>
-                  )}
+                  <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+                    {shift.spots_filled}/{shift.spots_total} мест
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -176,18 +197,18 @@ export function EmployerDashboardScreen() {
                     <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1">
                         <Users className="w-5 h-5 text-primary" />
-                        <span className="text-lg">{shift.filled}/{shift.total}</span>
+                        <span className="text-lg">{shift.spots_filled}/{shift.spots_total}</span>
                       </div>
                       <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary rounded-full"
-                          style={{ width: `${(shift.filled / shift.total) * 100}%` }}
+                          style={{ width: `${(shift.spots_filled / shift.spots_total) * 100}%` }}
                         ></div>
                       </div>
                     </div>
                   </div>
                   <button
-                    onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)}
+                    onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)}
                     className="px-5 py-2 bg-primary text-primary-foreground rounded-xl"
                   >
                     Открыть
