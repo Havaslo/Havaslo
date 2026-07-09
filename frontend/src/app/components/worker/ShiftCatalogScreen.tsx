@@ -4,7 +4,7 @@ import { ArrowLeft, Search, Filter, Clock, Star, Users, SlidersHorizontal, X, Ma
 
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
-import { formatShiftDateLabel, formatShiftTimeRange, getShiftDurationHours } from "../../features/shifts/utils";
+import { formatShiftDateLabel, formatShiftTimeRange, getShiftDurationHours, isUrgentShift } from "../../features/shifts/utils";
 
 const categories = [
   { id: "all", name: "Все", color: "#FF6B00" },
@@ -107,6 +107,7 @@ export function ShiftCatalogScreen() {
           selectedCategory === "all" ||
           (selectedCategory === "today" && dayLabel === "Сегодня") ||
           (selectedCategory === "tomorrow" && dayLabel === "Завтра") ||
+          (selectedCategory === "urgent" && isUrgentShift(shift)) ||
           categorySlug === selectedCategory;
 
         const matchesWorkType =
@@ -347,7 +348,12 @@ export function ShiftCatalogScreen() {
             className="w-full rounded-3xl border border-border bg-card p-5 text-left transition-all"
           >
             <div className="mb-4">
-              <h3 className="mb-2 text-xl">{shift.title}</h3>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <h3 className="text-xl">{shift.title}</h3>
+                {isUrgentShift(shift) && (
+                  <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-xs text-red-500">Срочно</span>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-muted-foreground">{shift.company_name}</p>
                 <div className="flex items-center gap-1">

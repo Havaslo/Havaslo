@@ -68,6 +68,17 @@ export function getShiftDurationHours(shift: Shift) {
   return Math.max(1, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60)));
 }
 
+export function getShiftStartDateTime(shift: Shift) {
+  return new Date(`${shift.shift_date}T${shift.start_time}`);
+}
+
+export function isUrgentShift(shift: Shift) {
+  const startAt = getShiftStartDateTime(shift);
+  const hoursUntilStart = startAt.getTime() - Date.now();
+
+  return hoursUntilStart >= 0 && hoursUntilStart <= 24 * 60 * 60 * 1000;
+}
+
 export function groupEmployerShiftStatus(shift: Shift): "active" | "scheduled" | "completed" {
   if (shift.status === "completed") {
     return "completed";
@@ -77,7 +88,7 @@ export function groupEmployerShiftStatus(shift: Shift): "active" | "scheduled" |
     return "scheduled";
   }
 
-  const shiftDate = new Date(`${shift.shift_date}T${shift.start_time}`);
+  const shiftDate = getShiftStartDateTime(shift);
   const now = new Date();
   return shiftDate <= now ? "active" : "scheduled";
 }

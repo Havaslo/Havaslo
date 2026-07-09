@@ -1,17 +1,15 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Star, Flame, TrendingUp, MapPin, Clock, Heart, Users } from "lucide-react";
 import { TabBar } from "../shared/TabBar";
+import { listPublicShifts } from "../../features/shifts/api";
+import type { Shift } from "../../features/shifts/types";
+import { formatShiftDateLabel, formatShiftTimeRange, isUrgentShift } from "../../features/shifts/utils";
 
 const nearbyShifts = [
   { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, date: "Сегодня", time: "10:00-18:00", spots: 3, rating: 4.9 },
   { id: 2, title: "Официант", company: "Terrace", rate: 600, date: "Завтра", time: "12:00-22:00", spots: 2, rating: 4.7 },
   { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, date: "Сегодня", time: "09:00-18:00", spots: 5, rating: 4.5 },
-];
-
-const urgentShifts = [
-  { id: 4, title: "Повар", company: "Burger King", rate: 800, date: "Сегодня", time: "14:00-23:00", spots: 2, rating: 4.7 },
-  { id: 5, title: "Сотрудник склада", company: "Wildberries", rate: 700, date: "Завтра", time: "08:00-20:00", spots: 5, rating: 4.5 },
 ];
 
 const recommendedShifts = [
@@ -95,6 +93,29 @@ export function WorkerHomeScreen() {
 
   const navigate = useNavigate();
   const [favorites, setFavorites] = useState<Set<string>>(new Set(topEmployers.filter(e => e.favorite).map(e => e.name)));
+  const [shifts, setShifts] = useState<Shift[]>([]);
+
+  useEffect(() => {
+    void listPublicShifts().then(setShifts).catch(() => setShifts([]));
+  }, []);
+
+  const urgentShifts = useMemo(
+    () =>
+      shifts
+        .filter(isUrgentShift)
+        .slice(0, 5)
+        .map((shift) => ({
+          id: shift.id,
+          title: shift.title,
+          company: shift.company_name,
+          rate: shift.hourly_rate,
+          date: formatShiftDateLabel(shift.shift_date),
+          time: formatShiftTimeRange(shift),
+          spots: Math.max(shift.spots_total - shift.spots_filled, 0),
+          rating: shift.company_rating,
+        })),
+    [shifts],
+  );
 
   const toggleFavorite = (name: string) => {
     setFavorites(prev => {
@@ -149,11 +170,17 @@ export function WorkerHomeScreen() {
               <Flame className="w-6 h-6 text-red-500" />
               <h3 className="text-xl">Срочные смены</h3>
             </div>
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
-              {urgentShifts.map((shift) => (
-                <ShiftCard key={shift.id} shift={shift} urgent onClick={() => navigate(`/worker/shift/${shift.id}`)} />
-              ))}
-            </div>
+            {urgentShifts.length > 0 ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {urgentShifts.map((shift) => (
+                  <ShiftCard key={shift.id} shift={shift} urgent onClick={() => navigate(`/worker/shift/${shift.id}`)} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-red-200 bg-red-50/70 px-5 py-6 text-sm text-red-500 dark:border-red-500/30 dark:bg-red-500/10">
+                Сейчас нет смен, до начала которых осталось 24 часа или меньше.
+              </div>
+            )}
             <button
               onClick={() => navigate("/worker/catalog")}
               className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
