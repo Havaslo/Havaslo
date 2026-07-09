@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, Clock, MapPin, Plus } from "lucide-react";
+import { Users, Clock, MapPin, Plus, Pencil } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { useAuth } from "../../contexts/AuthContext";
@@ -127,8 +127,10 @@ export function ManageShiftsScreen() {
               </div>
               <div className="text-sm text-muted-foreground">0 откликов</div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-3 bg-primary text-primary-foreground rounded-xl">Редактировать</button>
+            <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-3">
+              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Редактировать">
+                <Pencil className="h-5 w-5" />
+              </button>
               <button onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)} className="px-5 py-3 bg-muted rounded-xl">Отклики</button>
             </div>
           </div>
@@ -156,8 +158,10 @@ export function ManageShiftsScreen() {
               </div>
               <div className="text-sm text-muted-foreground">0 откликов</div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-3 bg-primary text-primary-foreground rounded-xl">Редактировать</button>
+            <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-3">
+              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Редактировать">
+                <Pencil className="h-5 w-5" />
+              </button>
               <button onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)} className="px-5 py-3 bg-muted rounded-xl">Отклики</button>
             </div>
           </div>
