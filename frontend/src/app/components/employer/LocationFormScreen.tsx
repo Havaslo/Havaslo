@@ -50,8 +50,8 @@ export function LocationFormScreen() {
 
   const handleSubmit = () => {
     void (async () => {
-    if (!formData.name.trim() || !formData.address.trim()) {
-      setFormError("Заполните название точки и адрес");
+    if (!formData.name.trim()) {
+      setFormError("Заполните название точки");
       return;
     }
 
@@ -66,7 +66,7 @@ export function LocationFormScreen() {
 
       const payload = {
         name: formData.name,
-        address: formData.address,
+        address: formData.address.trim() || existingLocation?.address || formData.name.trim(),
         latitude: selectedCoordinates?.[1] ?? existingLocation?.lat ?? 55.7558,
         longitude: selectedCoordinates?.[0] ?? existingLocation?.lng ?? 37.6176,
       };
@@ -104,8 +104,8 @@ export function LocationFormScreen() {
             </h1>
             <p className="text-sm text-muted-foreground">
               {isCreateMode
-                ? "Добавьте адрес и название новой точки компании"
-                : "Обновите данные точки и проверьте адрес на карте"}
+                ? "Добавьте название новой точки компании"
+                : "Обновите название точки"}
             </p>
           </div>
         </div>
