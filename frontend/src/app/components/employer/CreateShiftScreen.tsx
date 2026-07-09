@@ -8,6 +8,12 @@ import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { apiRequest } from "../../lib/api";
 
 const categories = ["Бариста", "Официант", "Повар", "Курьер", "Склад", "Мероприятия"];
+const companyLocations = [
+  { id: "1", name: "Coffee Lab Тверская", address: "ул. Тверская, 12" },
+  { id: "2", name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48" },
+  { id: "3", name: "Coffee Lab Мира", address: "пр-т Мира, 102" },
+];
+
 const marketRates: Record<string, { min: number; max: number }> = {
   Бариста: { min: 420, max: 500 },
   Официант: { min: 450, max: 550 },
@@ -22,7 +28,7 @@ export function CreateShiftScreen() {
 
   const [formData, setFormData] = useState({
     title: "", category: "", date: "", startTime: "", endTime: "",
-    address: "", spots: 1, rate: "", description: "", requirements: "", dress: "",
+    locationId: "", address: "", spots: 1, rate: "", description: "", requirements: "", dress: "",
   });
   const [locationError, setLocationError] = useState<string | null>(null);
 
@@ -31,18 +37,16 @@ export function CreateShiftScreen() {
   const marketRate = formData.category ? marketRates[formData.category] : null;
   const rateNum = parseInt(formData.rate);
   const rateWarning = marketRate && !isNaN(rateNum) && rateNum < marketRate.min;
+  const selectedLocation = companyLocations.find((location) => location.id === formData.locationId) ?? null;
 
   const updateField = (field: string, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    if (field === "address" && locationError) {
-      setLocationError(null);
-    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.address.trim()) {
-      setLocationError("Введите адрес точки для смены");
+    if (!formData.locationId) {
+      setLocationError("Выберите точку для смены");
       return;
     }
     navigate("/employer/manage-shifts");
@@ -159,17 +163,38 @@ export function CreateShiftScreen() {
             <label className="block mb-3">
               <span className="flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-primary" />
-                Адрес точки
+                Точка
               </span>
             </label>
-            <input
-              type="text"
-              value={formData.address}
-              onChange={(e) => updateField("address", e.target.value)}
-              placeholder="Например: ул. Тверская, 12"
+            <select
+              value={formData.locationId}
+              onChange={(e) => {
+                const locationId = e.target.value;
+                const location = companyLocations.find((item) => item.id === locationId);
+                setFormData((prev) => ({
+                  ...prev,
+                  locationId,
+                  address: location?.address ?? "",
+                }));
+                setLocationError(null);
+              }}
               className="w-full h-14 px-4 bg-card border-2 border-border rounded-2xl focus:outline-none focus:border-primary"
               required
-            />
+            >
+              <option value="">Выберите точку</option>
+              {companyLocations.map((location) => (
+                <option key={location.id} value={location.id}>
+                  {location.name} — {location.address}
+                </option>
+              ))}
+            </select>
+
+            {selectedLocation && (
+              <div className="mt-3 rounded-2xl border border-border bg-muted/40 p-4 text-sm">
+                <div className="font-medium">{selectedLocation.name}</div>
+                <div className="mt-1 text-muted-foreground">{selectedLocation.address}</div>
+              </div>
+            )}
 
             {locationError && (
               <p className="text-sm text-[#B91C1C] mt-2">{locationError}</p>
