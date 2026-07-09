@@ -7,8 +7,6 @@ import { getWorkerProfile, updateWorkerProfile } from "@/app/features/worker/api
 import { uploadImage } from "@/app/features/uploads/api";
 import { getImageUrl } from "@/app/lib/image";
 
-const defaultAvatar = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80";
-
 function formatBirthDateFromAge(age: string) {
   const parsedAge = Number(age);
   if (!Number.isFinite(parsedAge) || parsedAge < 14 || parsedAge > 80) {
@@ -193,8 +191,8 @@ export function WorkerProfileSetupScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-background px-6 py-10">
-      <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-md flex-col justify-between rounded-[32px] border border-border bg-card p-6 shadow-none">
+    <div className="min-h-screen bg-background px-6 py-6 pb-0">
+      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col rounded-[32px] border border-border bg-card p-6 shadow-none">
         <div>
           <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-[#FF6B00]/12">
             <UserRound className="h-8 w-8 text-[#FF6B00]" />
@@ -206,10 +204,15 @@ export function WorkerProfileSetupScreen() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-1 flex-col">
+          <div className="space-y-5 pb-6">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-24 w-24 overflow-hidden rounded-full border border-border bg-muted">
-              <img src={getImageUrl(avatarUrl, defaultAvatar)} alt="Фото работника" className="h-full w-full object-cover" />
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-border bg-muted">
+              {avatarUrl ? (
+                <img src={getImageUrl(avatarUrl)} alt="Фото работника" className="h-full w-full object-cover" />
+              ) : (
+                <UserRound className="h-10 w-10 text-muted-foreground" />
+              )}
             </div>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">
               <Camera className="h-4 w-4" />
@@ -250,11 +253,12 @@ export function WorkerProfileSetupScreen() {
           </label>
 
           {error ? <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">{error}</div> : null}
+          </div>
 
           <button
             type="submit"
             disabled={isSubmitDisabled}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#111827] px-4 text-sm text-white disabled:opacity-60"
+            className="sticky bottom-0 mt-auto inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B00] px-4 text-sm text-white disabled:bg-[#111827] disabled:opacity-60"
           >
             {isSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
             {isSaving ? "Сохраняем..." : "Продолжить"}
