@@ -203,10 +203,11 @@ SELECT
     wp.city,
     wp.bio,
     wp.avatar_url,
-    wp.phone
+    u.phone
 FROM shift_applications sa
 JOIN shifts s ON s.id = sa.shift_id
 JOIN worker_profiles wp ON wp.user_id = sa.worker_user_id
+JOIN users u ON u.id = sa.worker_user_id
 WHERE sa.shift_id = $1
   AND s.employer_user_id = $2
 ORDER BY sa.created_at DESC;
