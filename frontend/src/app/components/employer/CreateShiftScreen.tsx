@@ -9,6 +9,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile } from "../../features/employer/api";
 import type { EmployerLocation } from "../../features/employer/types";
 import { createEmployerShift, getEmployerShift, updateEmployerShift } from "../../features/shifts/api";
+import { ApiError } from "../../lib/api";
 
 const categories = ["Бариста", "Официант", "Повар", "Курьер", "Склад", "Мероприятия"];
 const marketRates: Record<string, { min: number; max: number }> = {
@@ -173,14 +174,13 @@ export function CreateShiftScreen() {
         title: formData.title,
         category: formData.category,
         shift_date: formData.date,
-        start_time: formData.startTime,
-        end_time: formData.endTime,
+        start_time: `${formData.startTime}:00`,
+        end_time: `${formData.endTime}:00`,
         spots_total: formData.spots,
         hourly_rate: Number(formData.rate),
         description: formData.description,
-        requirements: formData.requirements.map((item) => item.trim()).filter(Boolean),
+        requirements: formData.requirements.map((item) => item.trim()).filter(Boolean).join("\n") || undefined,
         dress_code: formData.dress || undefined,
-        photos: formData.photos,
         status: "published" as const,
       };
 
@@ -191,8 +191,20 @@ export function CreateShiftScreen() {
       }
 
       navigate("/employer/manage-shifts");
-    } catch {
-      setFormError("Не удалось сохранить смену. Попробуйте ещё раз.");
+    } catch (caughtError) {
+      if (caughtError instanceof ApiError) {
+        const details = caughtError.details as { detail?: Array<{ msg?: string }> | string } | null;
+
+        if (caughtError.status === 422 && Array.isArray(details?.detail) && details.detail[0]?.msg) {
+          setFormError(`Не удалось сохранить смену: ${details.detail[0].msg}`);
+        } else if (typeof details?.detail === "string") {
+          setFormError(`Не удалось сохранить смену: ${details.detail}`);
+        } else {
+          setFormError(`Не удалось сохранить смену. Код ошибки: ${caughtError.status}.`);
+        }
+      } else {
+        setFormError("Не удалось сохранить смену. Попробуйте ещё раз.");
+      }
     } finally {
       setIsSubmitting(false);
     }
