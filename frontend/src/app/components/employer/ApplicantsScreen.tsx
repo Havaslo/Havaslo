@@ -1,11 +1,12 @@
 import { ChangeEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
 import { Star, Phone, Shield, AlertTriangle, Send, MessageSquareText, MessagesSquare, ImagePlus, X } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "../ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useAuth } from "../../contexts/AuthContext";
-import { listShiftApplicants } from "../../features/shift-applications/api";
+import { confirmShiftApplicant, listShiftApplicants } from "../../features/shift-applications/api";
 import { getImageUrl } from "../../lib/image";
 
 const EMPLOYER_HOURS_LIMIT = 60;
@@ -330,9 +331,14 @@ export function ApplicantsScreen() {
             {/* Actions */}
             <div className="flex gap-2">
               <button
-                onClick={() => {
-                  if (applicant.hoursLimitReached) return;
-                  navigate(`/employer/shift/${id}/confirmed`);
+                onClick={async () => {
+                  if (applicant.hoursLimitReached || !session || !id) return;
+                  try {
+                    await confirmShiftApplicant(Number(id), session.user.id, applicant.id);
+                    navigate(`/employer/shift/${id}/confirmed`);
+                  } catch {
+                    toast.error("Не удалось подтвердить сотрудника");
+                  }
                 }}
                 disabled={applicant.hoursLimitReached}
                 className={`flex-1 h-12 rounded-2xl ${applicant.hoursLimitReached ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary text-primary-foreground"}`}
@@ -340,7 +346,10 @@ export function ApplicantsScreen() {
                 Пригласить
               </button>
               <button
-                onClick={() => navigate(`/employer/shift/${id}/applicants/${applicant.id}`)}
+                onClick={() => {
+                  localStorage.setItem("userRole", "employer");
+                  navigate("/worker/profile");
+                }}
                 className="h-12 px-4 bg-muted rounded-2xl text-sm"
               >
                 Профиль

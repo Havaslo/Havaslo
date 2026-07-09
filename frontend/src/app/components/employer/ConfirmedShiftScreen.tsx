@@ -1,30 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { MapPin, Clock, Phone, CheckCircle, Star, MessageCircle } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
+import { useAuth } from "../../contexts/AuthContext";
+import { listConfirmedShiftApplicants } from "../../features/shift-applications/api";
+import { getImageUrl } from "../../lib/image";
 
-const confirmedWorkers = [
-  {
-    id: 1,
-    name: "Максим И.",
-    rating: 4.8,
-    phone: "+7 (999) 123-45-67",
-    status: "confirmed",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
-  },
-  {
-    id: 2,
-    name: "Анна К.",
-    rating: 5.0,
-    phone: "+7 (999) 234-56-78",
-    status: "arrived",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
-  },
-];
+type ConfirmedWorker = {
+  id: number;
+  name: string;
+  rating: number;
+  phone: string;
+  status: "confirmed" | "arrived";
+  avatar: string;
+};
 
 export function ConfirmedShiftScreen() {
   document.title = "GIGO - Confirmed Shift";
 
+  const { id } = useParams();
+  const { session } = useAuth();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
+  const [confirmedWorkers, setConfirmedWorkers] = useState<ConfirmedWorker[]>([]);
+
+  useEffect(() => {
+    if (!session || !id) {
+      return;
+    }
+
+    void listConfirmedShiftApplicants(Number(id), session.user.id)
+      .then((items) => {
+        setConfirmedWorkers(
+          items.map((item) => ({
+            id: item.worker_user_id,
+            name: `${item.first_name} ${item.last_name}`.trim(),
+            rating: 4.8,
+            phone: item.phone,
+            status: item.status === "confirmed" ? "confirmed" : "arrived",
+            avatar: item.avatar_url ? getImageUrl(item.avatar_url, "") : "",
+          })),
+        );
+      })
+      .catch(() => {
+        setConfirmedWorkers([]);
+      });
+  }, [id, session]);
 
   return (
     <div className="h-screen flex flex-col bg-background">

@@ -128,6 +128,8 @@ SELECT
     s.status,
     s.created_at,
     s.updated_at,
+    COALESCE(stats.applications_count, 0) AS applications_count,
+    COALESCE(stats.confirmed_count, 0) AS confirmed_count,
     ep.company_name,
     ep.logo_url,
     ep.header_url,
@@ -139,6 +141,14 @@ SELECT
 FROM shifts s
 JOIN employer_profiles ep ON ep.user_id = s.employer_user_id
 JOIN employer_locations el ON el.id = s.location_id
+LEFT JOIN (
+    SELECT
+        shift_id,
+        COUNT(*)::INT AS applications_count,
+        COUNT(*) FILTER (WHERE status = 'confirmed')::INT AS confirmed_count
+    FROM shift_applications
+    GROUP BY shift_id
+) stats ON stats.shift_id = s.id
 WHERE s.employer_user_id = $1
 ORDER BY s.shift_date ASC, s.start_time ASC, s.id DESC;
 
@@ -211,6 +221,42 @@ JOIN users u ON u.id = sa.worker_user_id
 WHERE sa.shift_id = $1
   AND s.employer_user_id = $2
 ORDER BY sa.created_at DESC;
+
+-- name: confirm_shift_application
+UPDATE shift_applications sa
+SET
+    status = 'confirmed',
+    updated_at = NOW()
+FROM shifts s
+WHERE sa.shift_id = s.id
+  AND sa.shift_id = $1
+  AND sa.worker_user_id = $2
+  AND s.employer_user_id = $3
+RETURNING sa.*;
+
+-- name: list_confirmed_shift_applications_for_employer
+SELECT
+    sa.id,
+    sa.shift_id,
+    sa.worker_user_id,
+    sa.status,
+    sa.created_at,
+    sa.updated_at,
+    wp.first_name,
+    wp.last_name,
+    wp.birth_date,
+    wp.city,
+    wp.bio,
+    wp.avatar_url,
+    u.phone
+FROM shift_applications sa
+JOIN shifts s ON s.id = sa.shift_id
+JOIN worker_profiles wp ON wp.user_id = sa.worker_user_id
+JOIN users u ON u.id = sa.worker_user_id
+WHERE sa.shift_id = $1
+  AND s.employer_user_id = $2
+  AND sa.status = 'confirmed'
+ORDER BY sa.updated_at DESC, sa.created_at DESC;
 
 -- name: get_shift_application_for_worker
 SELECT id, shift_id, worker_user_id, status, created_at, updated_at

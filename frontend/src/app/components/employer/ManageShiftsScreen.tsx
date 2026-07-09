@@ -125,7 +125,7 @@ export function ManageShiftsScreen() {
                   <div className="w-24 h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${(shift.spots_filled / shift.spots_total) * 100}%` }}></div></div>
                 </div>
               </div>
-              <div className="text-sm text-muted-foreground">0 откликов</div>
+              <div className="text-sm text-muted-foreground">{shift.applications_count ?? 0} откликов</div>
             </div>
             <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-3">
               <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Редактировать">
@@ -156,7 +156,7 @@ export function ManageShiftsScreen() {
                   <div className="flex items-center gap-1"><Users className="w-5 h-5 text-primary" /><span className="text-lg">{shift.spots_filled}/{shift.spots_total}</span></div>
                 </div>
               </div>
-              <div className="text-sm text-muted-foreground">0 откликов</div>
+              <div className="text-sm text-muted-foreground">{shift.applications_count ?? 0} откликов</div>
             </div>
             <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-3">
               <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-label="Редактировать">

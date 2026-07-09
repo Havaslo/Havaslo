@@ -23,6 +23,8 @@ export type Shift = {
   end_time: string;
   spots_total: number;
   spots_filled: number;
+  applications_count?: number;
+  confirmed_count?: number;
   hourly_rate: number;
   description: string;
   requirements: string[] | string | null;
