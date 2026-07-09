@@ -4,6 +4,7 @@ import { ArrowLeft, LoaderCircle, Smartphone } from "lucide-react";
 
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loginWithPhone } from "@/app/features/auth/api";
+import { ApiError } from "@/app/lib/api";
 import type { UserRole } from "@/app/features/auth/types";
 
 function getRoleHomePath(role: UserRole) {
@@ -38,8 +39,21 @@ export function AuthScreen() {
       });
 
       navigate(getRoleHomePath(response.active_role));
-    } catch {
-      setError("Не удалось выполнить вход. Попробуйте еще раз.");
+    } catch (caughtError) {
+      if (caughtError instanceof ApiError) {
+        const details = caughtError.details as { detail?: Array<{ loc?: Array<string | number>; msg?: string }> } | null;
+        const firstIssue = details?.detail?.[0];
+
+        if (caughtError.status === 422 && firstIssue?.msg) {
+          setError(`Ошибка входа: ${firstIssue.msg}.`);
+        } else if (caughtError.status === 503) {
+          setError("Сервис входа временно недоступен. Попробуйте еще раз.");
+        } else {
+          setError(`Не удалось выполнить вход. Код ошибки: ${caughtError.status}.`);
+        }
+      } else {
+        setError("Не удалось выполнить вход. Попробуйте еще раз.");
+      }
     } finally {
       setIsSubmitting(false);
     }
