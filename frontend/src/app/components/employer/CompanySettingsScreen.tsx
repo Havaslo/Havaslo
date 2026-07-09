@@ -1,4 +1,4 @@
-import { ChangeEvent, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Building2, Camera, ImagePlus, Palette } from "lucide-react";
 
@@ -28,6 +28,41 @@ export function CompanySettingsScreen() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadFreshProfile = async () => {
+      try {
+        const freshProfile = await getEmployerProfile(session.user.id);
+        if (isCancelled) {
+          return;
+        }
+
+        writeCachedEmployerProfile(freshProfile);
+        setAvatarPreview(freshProfile.logo_url ?? defaultAvatar);
+        setCoverPreview(freshProfile.header_url ?? defaultCover);
+        setCompanyName(freshProfile.company_name ?? "");
+        setCompanyInn(freshProfile.inn ?? "");
+        setCompanyDescription(freshProfile.description ?? "");
+      } catch {
+        if (!isCancelled) {
+          setSaveError("Не удалось загрузить актуальные настройки компании");
+        }
+      }
+    };
+
+    void loadFreshProfile();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [navigate, session]);
 
   const appearanceSummary = useMemo(() => {
     const avatarChanged = avatarPreview !== defaultAvatar;
@@ -107,10 +142,9 @@ export function CompanySettingsScreen() {
         description: companyDescription,
         logo_url: avatarPreview,
         header_url: coverPreview,
-        photos: cachedProfile?.photos ?? null,
+        photos: (await getEmployerProfile(session.user.id)).photos ?? null,
       });
       writeCachedEmployerProfile(updatedProfile);
-      await getEmployerProfile(session.user.id);
       navigate("/employer/profile");
     } catch {
       setSaveError("Не удалось сохранить настройки компании");

@@ -5,6 +5,7 @@ import { Building2, Camera, LoaderCircle } from "lucide-react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "@/app/features/employer/api";
 import { writeCachedEmployerProfile } from "@/app/features/employer/profileStorage";
+import { uploadImage } from "@/app/features/uploads/api";
 
 const defaultLogo = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 
@@ -18,6 +19,7 @@ export function EmployerProfileSetupScreen() {
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -71,16 +73,31 @@ export function EmployerProfileSetupScreen() {
   }, [navigate, session]);
 
   const isSubmitDisabled = useMemo(() => {
-    return companyName.trim().length === 0 || inn.trim().length < 10 || isSaving;
-  }, [companyName, inn, isSaving]);
+    return companyName.trim().length === 0 || inn.trim().length < 10 || isSaving || isUploadingLogo;
+  }, [companyName, inn, isSaving, isUploadingLogo]);
 
-  const handleLogoUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) {
       return;
     }
 
-    setLogoUrl(URL.createObjectURL(file));
+    const previewUrl = URL.createObjectURL(file);
+    setLogoUrl(previewUrl);
+    setIsUploadingLogo(true);
+    setError(null);
+
+    try {
+      const uploaded = await uploadImage(file);
+      setLogoUrl(uploaded.url);
+    } catch {
+      setLogoUrl(null);
+      setError("Не удалось загрузить логотип компании");
+    } finally {
+      setIsUploadingLogo(false);
+      event.target.value = "";
+      URL.revokeObjectURL(previewUrl);
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -133,7 +150,7 @@ export function EmployerProfileSetupScreen() {
             </div>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">
               <Camera className="h-4 w-4" />
-              Загрузить лого
+              {isUploadingLogo ? "Загрузка..." : "Загрузить лого"}
               <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
             </label>
           </div>
