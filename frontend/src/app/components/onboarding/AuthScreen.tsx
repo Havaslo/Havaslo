@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, LoaderCircle, Smartphone } from "lucide-react";
 
@@ -19,6 +19,12 @@ export function AuthScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { setSession } = useAuth();
+
+  useEffect(() => {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userPassword");
+  }, []);
 
   const role = useMemo<UserRole>(() => {
     const rawRole = localStorage.getItem("userRole");

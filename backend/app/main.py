@@ -56,7 +56,11 @@ app.include_router(taxpayer_status_router)
 
 def serve_spa_index() -> FileResponse:
     if SPA_INDEX_PATH.exists():
-        return FileResponse(SPA_INDEX_PATH)
+        response = FileResponse(SPA_INDEX_PATH)
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        return response
     raise HTTPException(status_code=404, detail="React app is not built yet. Run npm run build.")
 
 if ASSETS_DIR.exists():
