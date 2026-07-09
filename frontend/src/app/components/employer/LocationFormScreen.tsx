@@ -1,45 +1,85 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Navigation } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 
-import { YandexMap } from "../shared/YandexMap";
 import { useAuth } from "../../contexts/AuthContext";
 import { createEmployerLocation, getEmployerProfile, updateEmployerLocation } from "../../features/employer/api";
 import { writeCachedEmployerProfile } from "../../features/employer/profileStorage";
-
-const mockLocations = [
-  { id: 1, name: "Coffee Lab Тверская", address: "ул. Тверская, 12", lat: 55.7654, lng: 37.6058 },
-  { id: 2, name: "Coffee Lab Кутузовский", address: "Кутузовский пр-т, 48", lat: 55.7387, lng: 37.5309 },
-  { id: 3, name: "Coffee Lab Мира", address: "пр-т Мира, 102", lat: 55.8104, lng: 37.6368 },
-];
 
 export function LocationFormScreen() {
   const navigate = useNavigate();
   const { locationId } = useParams();
   const { session } = useAuth();
   const isCreateMode = locationId === "new";
-  const existingLocation = useMemo(
-    () => mockLocations.find((location) => String(location.id) === locationId) ?? null,
-    [locationId],
-  );
+  const [existingLocation, setExistingLocation] = useState<{
+    id: number;
+    name: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const [isLoading, setIsLoading] = useState(!isCreateMode);
 
   const [formData, setFormData] = useState({
-    name: existingLocation?.name ?? "",
-    address: existingLocation?.address ?? "",
+    name: "",
+    address: "",
   });
-  const [selectedCoordinates, setSelectedCoordinates] = useState<[number, number] | null>(
-    existingLocation ? [existingLocation.lng, existingLocation.lat] : null,
-  );
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   document.title = isCreateMode ? "GIGO - Новая точка" : "GIGO - Редактирование точки";
 
   useEffect(() => {
-    if (!isCreateMode && !existingLocation) {
-      navigate("/employer/profile", { replace: true });
+    if (!session) {
+      navigate("/auth", { replace: true });
+      return;
     }
-  }, [existingLocation, isCreateMode, navigate]);
+
+    if (isCreateMode) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadLocation = async () => {
+      try {
+        setIsLoading(true);
+        setFormError(null);
+        const profile = await getEmployerProfile(session.user.id);
+        if (isCancelled) {
+          return;
+        }
+
+        writeCachedEmployerProfile(profile);
+        const location = profile.locations.find((item) => String(item.id) === locationId) ?? null;
+
+        if (!location) {
+          navigate("/employer/profile", { replace: true });
+          return;
+        }
+
+        setExistingLocation(location);
+        setFormData({
+          name: location.name,
+          address: location.address,
+        });
+      } catch {
+        if (!isCancelled) {
+          setFormError("Не удалось загрузить точку. Попробуйте ещё раз.");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void loadLocation();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isCreateMode, locationId, navigate, session]);
 
   const updateField = (field: "name" | "address", value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -55,6 +95,11 @@ export function LocationFormScreen() {
       return;
     }
 
+    if (!formData.address.trim()) {
+      setFormError("Заполните адрес точки");
+      return;
+    }
+
     if (!session) {
       navigate("/auth", { replace: true });
       return;
@@ -65,10 +110,10 @@ export function LocationFormScreen() {
       setFormError(null);
 
       const payload = {
-        name: formData.name,
-        address: formData.address.trim() || existingLocation?.address || formData.name.trim(),
-        latitude: selectedCoordinates?.[1] ?? existingLocation?.lat ?? 55.7558,
-        longitude: selectedCoordinates?.[0] ?? existingLocation?.lng ?? 37.6176,
+        name: formData.name.trim(),
+        address: formData.address.trim(),
+        latitude: existingLocation?.latitude ?? 55.7558,
+        longitude: existingLocation?.longitude ?? 37.6176,
       };
 
       if (isCreateMode) {
@@ -88,6 +133,10 @@ export function LocationFormScreen() {
     })();
   };
 
+  if (isLoading) {
+    return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Загружаем точку...</div>;
+  }
+
   return (
     <div className="h-screen flex flex-col bg-background">
       <div className="sticky top-0 z-10 border-b border-border bg-card px-6 pb-4 pt-6">
@@ -104,8 +153,8 @@ export function LocationFormScreen() {
             </h1>
             <p className="text-sm text-muted-foreground">
               {isCreateMode
-                ? "Добавьте название новой точки компании"
-                : "Обновите название точки"}
+                ? "Добавьте название и адрес новой точки компании"
+                : "Обновите название и адрес точки"}
             </p>
           </div>
         </div>
@@ -117,7 +166,7 @@ export function LocationFormScreen() {
             <div className="mb-4">
               <h2 className="text-lg">Данные точки</h2>
               <p className="text-sm text-muted-foreground">
-                Укажите название точки. Адрес можно будет добавить позже.
+                Укажите отдельное название точки и отдельный адрес.
               </p>
             </div>
 
@@ -132,6 +181,16 @@ export function LocationFormScreen() {
                 />
               </label>
 
+              <label className="block">
+                <span className="mb-1 block text-muted-foreground">Адрес точки</span>
+                <input
+                  value={formData.address}
+                  onChange={(event) => updateField("address", event.target.value)}
+                  placeholder="Например, ул. Тверская, 12"
+                  className="h-12 w-full rounded-2xl border border-border bg-input-background px-4 outline-none"
+                />
+              </label>
+
               {formError && (
                 <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
                   {formError}
@@ -141,30 +200,9 @@ export function LocationFormScreen() {
           </div>
 
           <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg">Точка на карте</h2>
-                <p className="text-sm text-muted-foreground">
-                  Пока используется базовая точка на карте. Точный адрес добавим отдельно.
-                </p>
-              </div>
-              <div className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs text-[#047857]">
-                <Navigation className="h-3.5 w-3.5" />
-                Точка сохранится без адреса
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]">
-              <YandexMap
-                center={selectedCoordinates ?? [37.6176, 55.7558]}
-                zoom={selectedCoordinates ? 16 : 11}
-                heightClassName="h-72"
-              />
-            </div>
-
-            <div className="mt-3 flex items-start gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+            <div className="flex items-start gap-2 rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
-              Сейчас для точки достаточно названия. Адресное поле убрано из формы создания.
+              Название точки и адрес теперь сохраняются отдельно, без привязки названия к карте.
             </div>
           </div>
 
