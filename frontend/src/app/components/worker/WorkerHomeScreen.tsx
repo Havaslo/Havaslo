@@ -6,17 +6,6 @@ import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange, isUrgentShift } from "../../features/shifts/utils";
 
-const nearbyShifts = [
-  { id: 1, title: "Бариста", company: "Coffee Lab", rate: 500, date: "Сегодня", time: "10:00-18:00", spots: 3, rating: 4.9 },
-  { id: 2, title: "Официант", company: "Terrace", rate: 600, date: "Завтра", time: "12:00-22:00", spots: 2, rating: 4.7 },
-  { id: 3, title: "Курьер", company: "FastDelivery", rate: 450, date: "Сегодня", time: "09:00-18:00", spots: 5, rating: 4.5 },
-];
-
-const recommendedShifts = [
-  { id: 6, title: "Бармен", company: "Sky Bar", rate: 900, date: "Пятница", time: "18:00-02:00", spots: 2, rating: 4.9 },
-  { id: 7, title: "Администратор", company: "Fitness First", rate: 550, date: "Сегодня", time: "14:00-22:00", spots: 1, rating: 4.7 },
-];
-
 type ShiftCardProps = {
   shift: {
     id: number;
@@ -117,6 +106,48 @@ export function WorkerHomeScreen() {
     [shifts],
   );
 
+  const nearbyShifts = useMemo(
+    () =>
+      [...shifts]
+        .sort((a, b) => new Date(a.shift_date).getTime() - new Date(b.shift_date).getTime())
+        .slice(0, 5)
+        .map((shift) => ({
+          id: shift.id,
+          title: shift.title,
+          company: shift.company_name,
+          rate: shift.hourly_rate,
+          date: formatShiftDateLabel(shift.shift_date),
+          time: formatShiftTimeRange(shift),
+          spots: Math.max(shift.spots_total - shift.spots_filled, 0),
+          rating: shift.company_rating,
+        })),
+    [shifts],
+  );
+
+  const recommendedShifts = useMemo(
+    () =>
+      [...shifts]
+        .sort((a, b) => {
+          if (b.company_rating !== a.company_rating) {
+            return b.company_rating - a.company_rating;
+          }
+
+          return b.hourly_rate - a.hourly_rate;
+        })
+        .slice(0, 5)
+        .map((shift) => ({
+          id: shift.id,
+          title: shift.title,
+          company: shift.company_name,
+          rate: shift.hourly_rate,
+          date: formatShiftDateLabel(shift.shift_date),
+          time: formatShiftTimeRange(shift),
+          spots: Math.max(shift.spots_total - shift.spots_filled, 0),
+          rating: shift.company_rating,
+        })),
+    [shifts],
+  );
+
   const toggleFavorite = (name: string) => {
     setFavorites(prev => {
       const next = new Set(prev);
@@ -150,11 +181,17 @@ export function WorkerHomeScreen() {
               </button>
             </div>
 
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
-              {nearbyShifts.map((shift) => (
-                <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
-              ))}
-            </div>
+            {nearbyShifts.length > 0 ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {nearbyShifts.map((shift) => (
+                  <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-border bg-muted/40 px-5 py-6 text-sm text-muted-foreground">
+                Пока нет опубликованных смен для показа в этом блоке.
+              </div>
+            )}
 
             <button
               onClick={() => navigate("/worker/catalog")}
@@ -195,11 +232,17 @@ export function WorkerHomeScreen() {
               <TrendingUp className="w-6 h-6 text-primary" />
               <h3 className="text-xl">Рекомендуемые</h3>
             </div>
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
-              {recommendedShifts.map((shift) => (
-                <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
-              ))}
-            </div>
+            {recommendedShifts.length > 0 ? (
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 -mx-6 px-6">
+                {recommendedShifts.map((shift) => (
+                  <ShiftCard key={shift.id} shift={shift} onClick={() => navigate(`/worker/shift/${shift.id}`)} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-dashed border-border bg-muted/40 px-5 py-6 text-sm text-muted-foreground">
+                Пока нет смен, которые можно показать как рекомендации.
+              </div>
+            )}
             <button
               onClick={() => navigate("/worker/catalog")}
               className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
