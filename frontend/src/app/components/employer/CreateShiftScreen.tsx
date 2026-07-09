@@ -21,6 +21,27 @@ const marketRates: Record<string, { min: number; max: number }> = {
   Мероприятия: { min: 500, max: 700 },
 };
 
+function normalizeRequirementItems(requirements: string[] | string | null | undefined) {
+  if (Array.isArray(requirements)) {
+    const cleaned = requirements
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+
+    return cleaned.length > 0 ? cleaned : [""];
+  }
+
+  if (typeof requirements === "string") {
+    const cleaned = requirements
+      .split(/\r?\n|;/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    return cleaned.length > 0 ? cleaned : [""];
+  }
+
+  return [""];
+}
+
 export function CreateShiftScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -80,7 +101,7 @@ export function CreateShiftScreen() {
             spots: shift.spots_total,
             rate: String(shift.hourly_rate),
             description: shift.description,
-            requirements: shift.requirements && shift.requirements.length > 0 ? shift.requirements : [""],
+            requirements: normalizeRequirementItems(shift.requirements),
             dress: shift.dress_code ?? "",
             photos: shift.photos ?? [],
           });
