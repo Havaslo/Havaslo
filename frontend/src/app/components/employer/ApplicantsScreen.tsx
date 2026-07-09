@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Star, Phone, Shield, AlertTriangle, Send, MessageSquareText, MessagesSquare } from "lucide-react";
+import { Star, Phone, Shield, AlertTriangle, Send, MessageSquareText, MessagesSquare, ImagePlus, X } from "lucide-react";
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "../ui/drawer";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 const EMPLOYER_HOURS_LIMIT = 60;
 const CURRENT_SHIFT_HOURS = 8;
+const complaintReasons = ["Неявка на смену", "Опоздание", "Нарушение правил", "Конфликтное поведение"];
+
+type ComplaintPhoto = {
+  id: string;
+  name: string;
+  preview: string;
+};
 
 const applicants = [
   {
@@ -133,8 +141,47 @@ export function ApplicantsScreen() {
   const navigate = useNavigate();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
   const [complaintOpen, setComplaintOpen] = useState<number | null>(null);
-  const [complaintReason, setComplaintReason] = useState("Неявка на смену");
+  const [complaintReason, setComplaintReason] = useState(complaintReasons[0]);
   const [complaintDescription, setComplaintDescription] = useState("");
+  const [complaintPhotos, setComplaintPhotos] = useState<ComplaintPhoto[]>([]);
+
+  useEffect(() => {
+    return () => {
+      complaintPhotos.forEach((photo) => URL.revokeObjectURL(photo.preview));
+    };
+  }, [complaintPhotos]);
+
+  const resetComplaintForm = () => {
+    complaintPhotos.forEach((photo) => URL.revokeObjectURL(photo.preview));
+    setComplaintPhotos([]);
+    setComplaintDescription("");
+    setComplaintReason(complaintReasons[0]);
+  };
+
+  const handleComplaintPhotosChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    if (files.length === 0) return;
+
+    const nextPhotos = files.map((file, index) => ({
+      id: `${file.name}-${file.size}-${file.lastModified}-${index}`,
+      name: file.name,
+      preview: URL.createObjectURL(file),
+    }));
+
+    setComplaintPhotos((current) => [...current, ...nextPhotos]);
+    event.target.value = "";
+  };
+
+  const removeComplaintPhoto = (photoId: string) => {
+    setComplaintPhotos((current) => {
+      const photoToRemove = current.find((photo) => photo.id === photoId);
+      if (photoToRemove) {
+        URL.revokeObjectURL(photoToRemove.preview);
+      }
+
+      return current.filter((photo) => photo.id !== photoId);
+    });
+  };
 
   const applicantsWithLimits = applicants.map((applicant) => ({
     ...applicant,
@@ -332,8 +379,7 @@ export function ApplicantsScreen() {
               <button
                 onClick={() => {
                   setComplaintOpen(applicant.id);
-                  setComplaintReason("Неявка на смену");
-                  setComplaintDescription("");
+                  resetComplaintForm();
                 }}
                 className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500 text-white shadow-sm"
               >
@@ -350,23 +396,18 @@ export function ApplicantsScreen() {
                   <div className="space-y-4">
                     <div>
                       <label className="mb-2 block text-sm font-medium">Причина обращения</label>
-                      <div className="grid gap-2">
-                        {[
-                          "Неявка на смену",
-                          "Опоздание",
-                          "Нарушение правил",
-                          "Конфликтное поведение",
-                        ].map((reason) => (
-                          <button
-                            key={reason}
-                            type="button"
-                            onClick={() => setComplaintReason(reason)}
-                            className={`min-h-11 rounded-2xl px-4 py-3 text-left text-sm transition ${complaintReason === reason ? "bg-red-500 text-white" : "bg-muted text-foreground"}`}
-                          >
-                            {reason}
-                          </button>
-                        ))}
-                      </div>
+                      <Select value={complaintReason} onValueChange={setComplaintReason}>
+                        <SelectTrigger className="h-12 rounded-2xl border border-border bg-muted px-4 text-left text-sm">
+                          <SelectValue placeholder="Выберите причину" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {complaintReasons.map((reason) => (
+                            <SelectItem key={reason} value={reason}>
+                              {reason}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     <div>
@@ -382,13 +423,50 @@ export function ApplicantsScreen() {
                       />
                     </div>
 
+                      <div>
+                        <label className="mb-2 block text-sm font-medium">Фотографии</label>
+                        <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted px-4 py-3 text-sm text-foreground transition hover:border-red-300 hover:bg-red-50/40 dark:hover:bg-red-950/20">
+                          <ImagePlus className="h-4 w-4" />
+                          Добавить фотографии
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={handleComplaintPhotosChange}
+                          />
+                        </label>
+
+                        {complaintPhotos.length > 0 && (
+                          <div className="mt-3 grid grid-cols-2 gap-3">
+                            {complaintPhotos.map((photo) => (
+                              <div key={photo.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                                <div className="relative aspect-[4/3] bg-muted">
+                                  <img src={photo.preview} alt={photo.name} className="h-full w-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() => removeComplaintPhoto(photo.id)}
+                                    className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
+                                    aria-label={`Удалить ${photo.name}`}
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </button>
+                                </div>
+                                <div className="truncate px-3 py-2 text-xs text-muted-foreground" title={photo.name}>
+                                  {photo.name}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
                     <button
                       type="button"
                       onClick={() => {
                         alert(`Жалоба на ${applicant.name} отправлена на рассмотрение`);
                         setComplaintOpen(null);
-                        setComplaintDescription("");
-                        setComplaintReason("Неявка на смену");
+                        resetComplaintForm();
                       }}
                       className="h-12 w-full rounded-2xl bg-red-500 text-sm font-medium text-white"
                     >
