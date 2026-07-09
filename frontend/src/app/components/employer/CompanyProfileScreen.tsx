@@ -180,7 +180,7 @@ export function CompanyProfileScreen() {
             <div><span className="text-muted-foreground">Название компании:</span> <span className="ml-2">{profile.company_name}</span></div>
             <div><span className="text-muted-foreground">ИНН:</span> <span className="ml-2">{profile.inn}</span></div>
             <div><span className="text-muted-foreground">Описание:</span> <span className="ml-2">{profile.description || "Описание пока не добавлено"}</span></div>
-            <div><span className="text-muted-foreground">Опубликовано смен:</span> <span className="ml-2">{profile.shifts_published_count}</span></div>
+            <div><span className="text-muted-foreground">Адресов точек:</span> <span className="ml-2">{locations.length}</span></div>
             <div><span className="text-muted-foreground">На платформе с:</span> <span className="ml-2">{new Date(profile.joined_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}</span></div>
           </div>
           <button
