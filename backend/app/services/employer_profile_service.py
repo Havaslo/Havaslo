@@ -1,5 +1,7 @@
-from fastapi import HTTPException, status
 import json
+from urllib.parse import urlparse
+
+from fastapi import HTTPException, status
 
 from app.repositories.employer_profile_repository import (
     create_employer_location,
@@ -15,6 +17,29 @@ from app.schemas.employer_profile_schema import (
     UpdateEmployerProfileRequest,
     UpsertEmployerLocationRequest,
 )
+
+
+def _is_supported_image_url(value: str | None) -> bool:
+    if not value:
+        return False
+
+    if value.startswith("/"):
+        return True
+
+    parsed = urlparse(value)
+    return parsed.scheme in {"http", "https"}
+
+
+def _sanitize_image_url(value: str | None) -> str | None:
+    return value if _is_supported_image_url(value) else None
+
+
+def _sanitize_image_list(values: list[str] | None) -> list[str] | None:
+    if not values:
+        return None
+
+    cleaned = [value for value in values if _is_supported_image_url(value)]
+    return cleaned or None
 
 
 def _to_location_response(row) -> EmployerLocationResponse:
@@ -45,9 +70,9 @@ async def get_employer_profile_details(user_id: int) -> EmployerProfileResponse:
         company_name=profile_row["company_name"],
         inn=profile_row["inn"],
         description=profile_row["description"],
-        logo_url=profile_row["logo_url"],
-        header_url=profile_row["header_url"],
-        photos=photos,
+        logo_url=_sanitize_image_url(profile_row["logo_url"]),
+        header_url=_sanitize_image_url(profile_row["header_url"]),
+        photos=_sanitize_image_list(photos),
         rating=float(profile_row["rating"]),
         reviews_count=profile_row["reviews_count"],
         shifts_published_count=profile_row["shifts_published_count"],
@@ -64,9 +89,9 @@ async def save_employer_profile(user_id: int, data: UpdateEmployerProfileRequest
         data.company_name,
         data.inn,
         data.description,
-        data.logo_url,
-        data.header_url,
-        data.photos,
+        _sanitize_image_url(data.logo_url),
+        _sanitize_image_url(data.header_url),
+        _sanitize_image_list(data.photos),
     )
     return await get_employer_profile_details(user_id)
 

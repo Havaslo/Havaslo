@@ -1,4 +1,5 @@
 from datetime import datetime
+from urllib.parse import urlparse
 
 from fastapi import HTTPException, status
 
@@ -15,6 +16,29 @@ from app.repositories.shifts_repository import (
 from app.schemas.shifts_schema import ShiftLocationSummary, ShiftResponse, UpsertShiftRequest
 
 
+def _is_supported_image_url(value: str | None) -> bool:
+    if not value:
+        return False
+
+    if value.startswith("/"):
+        return True
+
+    parsed = urlparse(value)
+    return parsed.scheme in {"http", "https"}
+
+
+def _sanitize_image_list(values: list[str] | None) -> list[str] | None:
+    if not values:
+        return None
+
+    cleaned = [value for value in values if _is_supported_image_url(value)]
+    return cleaned or None
+
+
+def _sanitize_image_url(value: str | None) -> str | None:
+    return value if _is_supported_image_url(value) else None
+
+
 def _to_shift_response(row) -> ShiftResponse:
     return ShiftResponse(
         id=row["id"],
@@ -27,8 +51,8 @@ def _to_shift_response(row) -> ShiftResponse:
             longitude=row["longitude"],
         ),
         company_name=row["company_name"],
-        company_logo_url=row.get("logo_url"),
-        company_header_url=row.get("header_url"),
+        company_logo_url=_sanitize_image_url(row.get("logo_url")),
+        company_header_url=_sanitize_image_url(row.get("header_url")),
         company_rating=float(row["company_rating"]),
         title=row["title"],
         category=row["category"],
@@ -41,7 +65,7 @@ def _to_shift_response(row) -> ShiftResponse:
         description=row["description"],
         requirements=row["requirements"],
         dress_code=row["dress_code"],
-        photos=row.get("photos") or row.get("company_photos"),
+        photos=_sanitize_image_list(row.get("photos") or row.get("company_photos")),
         status=row["status"],
         created_at=row["created_at"],
         updated_at=row["updated_at"],
@@ -76,7 +100,7 @@ async def create_employer_shift(user_id: int, data: UpsertShiftRequest) -> Shift
         data.description,
         data.requirements,
         data.dress_code,
-        data.photos,
+        _sanitize_image_list(data.photos),
         data.status,
     )
     detailed_row = await get_shift_by_id(row["id"])
@@ -108,7 +132,7 @@ async def edit_employer_shift(user_id: int, shift_id: int, data: UpsertShiftRequ
         data.description,
         data.requirements,
         data.dress_code,
-        data.photos,
+        _sanitize_image_list(data.photos),
         data.status,
     )
     detailed_row = await get_shift_by_id(row["id"])
