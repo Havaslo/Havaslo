@@ -3,8 +3,44 @@ import type { Shift, ShiftStatus } from "./types";
 const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("ru-RU", { weekday: "long" });
 const DATE_FORMATTER = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long" });
 
-export function formatShiftTimeRange(startTime: string, endTime: string) {
-  return `${startTime.slice(0, 5)}-${endTime.slice(0, 5)}`;
+function normalizeTimeValue(value: string | null | undefined) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.trim();
+}
+
+function shortTimeLabel(value: string | null | undefined) {
+  const normalizedValue = normalizeTimeValue(value);
+
+  if (!normalizedValue) {
+    return "";
+  }
+
+  return normalizedValue.slice(0, 5);
+}
+
+export function formatShiftTimeRange(startTimeOrShift: string | Shift, endTime?: string) {
+  if (typeof startTimeOrShift === "object" && startTimeOrShift !== null) {
+    const startLabel = shortTimeLabel(startTimeOrShift.start_time);
+    const endLabel = shortTimeLabel(startTimeOrShift.end_time);
+
+    if (!startLabel || !endLabel) {
+      return "Время уточняется";
+    }
+
+    return `${startLabel}-${endLabel}`;
+  }
+
+  const startLabel = shortTimeLabel(startTimeOrShift);
+  const endLabel = shortTimeLabel(endTime);
+
+  if (!startLabel || !endLabel) {
+    return "Время уточняется";
+  }
+
+  return `${startLabel}-${endLabel}`;
 }
 
 export function formatShiftDateLabel(dateString: string) {
