@@ -106,7 +106,8 @@ async def edit_employer_shift(user_id: int, shift_id: int, data: UpsertShiftRequ
         data.dress_code,
         data.status,
     )
-    return _to_shift_response(row)
+    detailed_row = await get_shift_by_id(row["id"])
+    return _to_shift_response(detailed_row)
 
 
 async def remove_employer_shift(user_id: int, shift_id: int) -> None:
