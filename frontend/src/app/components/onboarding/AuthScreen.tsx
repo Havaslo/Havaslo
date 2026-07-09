@@ -53,6 +53,12 @@ export function AuthScreen() {
     return rawRole === "worker" ? "worker" : "employer";
   }, []);
 
+  useEffect(() => {
+    if (!localStorage.getItem("userRole")) {
+      navigate("/role-selection", { replace: true });
+    }
+  }, [navigate]);
+
   const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
