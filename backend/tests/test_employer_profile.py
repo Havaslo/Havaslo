@@ -13,6 +13,7 @@ class FakeEmployerDb:
             "description": "Сеть кофеен с быстрым выходом на смены.",
             "logo_url": "https://example.com/logo.png",
             "header_url": "https://example.com/header.png",
+            "photos": [],
             "rating": 4.8,
             "reviews_count": 247,
             "shifts_published_count": 58,
@@ -56,6 +57,7 @@ class FakeEmployerDb:
                 description,
                 logo_url,
                 header_url,
+                photos,
             ) = args
             self.profile = {
                 **self.profile,
@@ -65,6 +67,7 @@ class FakeEmployerDb:
                 "description": str(description) if description is not None else None,
                 "logo_url": str(logo_url) if logo_url is not None else None,
                 "header_url": str(header_url) if header_url is not None else None,
+                "photos": list(photos) if photos is not None else [],
                 "updated_at": "2025-02-01T12:00:00",
             }
             return self.profile
@@ -132,6 +135,7 @@ async def test_get_employer_profile_returns_company_data(monkeypatch):
     body = response.json()
     assert body["company_name"] == "Coffee Lab"
     assert body["reviews_count"] == 247
+    assert body["photos"] == []
     assert len(body["locations"]) == 1
 
 

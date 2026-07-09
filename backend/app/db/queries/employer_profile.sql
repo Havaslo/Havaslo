@@ -6,7 +6,7 @@ SELECT
     ep.description,
     ep.logo_url,
     ep.header_url,
-    ep.photos,
+    COALESCE(ep.photos, ARRAY[]::TEXT[]) AS photos,
     ep.rating,
     ep.reviews_count,
     ep.shifts_published_count,
