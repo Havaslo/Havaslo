@@ -176,7 +176,7 @@ export function LocationFormScreen() {
           type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full rounded-2xl bg-[#111827] px-4 py-3 text-sm text-white disabled:opacity-60"
+          className="flex h-14 w-full items-center justify-center rounded-2xl bg-primary px-4 text-base font-semibold text-primary-foreground shadow-[0_16px_32px_rgba(20,184,166,0.28)] transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
         >
           {isSubmitting ? "Сохраняем..." : isCreateMode ? "Создать точку" : "Сохранить изменения"}
         </button>
