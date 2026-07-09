@@ -88,7 +88,7 @@ export function ApplicantsScreen() {
               : 0;
 
             return {
-              id: item.id,
+              id: item.worker_user_id,
               name: `${item.first_name} ${item.last_name}`.trim(),
               age,
               rating: 4.8,
