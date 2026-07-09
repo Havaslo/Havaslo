@@ -4,8 +4,8 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile, status
 
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-UPLOADS_DIR = ROOT_DIR / "data" / "uploads"
+PROJECT_ROOT_DIR = Path(__file__).resolve().parents[3]
+UPLOADS_DIR = PROJECT_ROOT_DIR / "data" / "uploads"
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 EXTENSION_BY_CONTENT_TYPE = {
