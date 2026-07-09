@@ -387,13 +387,13 @@ export function ApplicantsScreen() {
               </button>
 
               <Drawer open={complaintOpen === applicant.id} onOpenChange={(open) => setComplaintOpen(open ? applicant.id : null)}>
-                <DrawerContent className="rounded-t-[28px] px-6 pb-8">
+                <DrawerContent className="max-h-[88vh] overflow-hidden rounded-t-[28px] px-6 pb-8">
                   <DrawerHeader className="px-0 pt-5 pb-4 text-left">
                     <DrawerTitle className="text-lg">Жалоба на {applicant.name}</DrawerTitle>
                     <DrawerDescription>Укажите причину обращения и добавьте описание</DrawerDescription>
                   </DrawerHeader>
 
-                  <div className="space-y-4">
+                  <div className="space-y-4 overflow-y-auto pb-2">
                     <div>
                       <label className="mb-2 block text-sm font-medium">Причина обращения</label>
                       <Select value={complaintReason} onValueChange={setComplaintReason}>
