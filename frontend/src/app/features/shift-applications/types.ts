@@ -16,3 +16,10 @@ export type ShiftApplicant = ShiftApplication & {
   avatar_url: string | null;
   phone: string;
 };
+
+export type RecentShiftApplicant = ShiftApplicant & {
+  shift_title: string;
+  shift_date: string;
+  start_time: string;
+  end_time: string;
+};

@@ -6,9 +6,11 @@ import { Skeleton } from "../ui/skeleton";
 import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile } from "../../features/employer/api";
 import { listEmployerShifts } from "../../features/shifts/api";
+import { confirmShiftApplicant, listRecentShiftApplicants } from "../../features/shift-applications/api";
 import { formatShiftDateLabel, formatShiftTimeRange, groupEmployerShiftStatus } from "../../features/shifts/utils";
 import type { Shift } from "../../features/shifts/types";
 import { getImageUrl } from "../../lib/image";
+import type { RecentShiftApplicant } from "../../features/shift-applications/types";
 
 const todayWorkers = [
   {
@@ -31,26 +33,22 @@ const todayWorkers = [
   },
 ];
 
-const recentApplicants = [
-  {
-    id: 1,
-    name: "Дмитрий М.",
-    position: "Бариста",
-    rating: 4.9,
-    shifts: 298,
-    time: "5 мин назад",
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
-  },
-  {
-    id: 2,
-    name: "Елена С.",
-    position: "Официант",
-    rating: 4.9,
-    shifts: 276,
-    time: "12 мин назад",
-      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
-  },
-];
+function formatRelativeApplicationTime(value: string) {
+  const createdAt = new Date(value).getTime();
+  const diffMinutes = Math.max(1, Math.round((Date.now() - createdAt) / 60000));
+
+  if (diffMinutes < 60) {
+    return `${diffMinutes} мин назад`;
+  }
+
+  const diffHours = Math.round(diffMinutes / 60);
+  if (diffHours < 24) {
+    return `${diffHours} ч назад`;
+  }
+
+  const diffDays = Math.round(diffHours / 24);
+  return `${diffDays} дн назад`;
+}
 
 function ActiveShiftSkeleton() {
   return (
@@ -86,6 +84,7 @@ export function EmployerDashboardScreen() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [companyName, setCompanyName] = useState("");
   const [companyLogoUrl, setCompanyLogoUrl] = useState<string | null>(null);
+  const [recentApplicants, setRecentApplicants] = useState<RecentShiftApplicant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -98,18 +97,21 @@ export function EmployerDashboardScreen() {
     const loadShifts = async () => {
       try {
         setIsLoading(true);
-        const [nextShifts, profile] = await Promise.all([
+        const [nextShifts, profile, nextApplicants] = await Promise.all([
           listEmployerShifts(session.user.id),
           getEmployerProfile(session.user.id),
+          listRecentShiftApplicants(session.user.id),
         ]);
         if (!isCancelled) {
           setShifts(nextShifts);
           setCompanyName(profile.company_name);
           setCompanyLogoUrl(getImageUrl(profile.logo_url, "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"));
+          setRecentApplicants(nextApplicants);
         }
       } catch {
         if (!isCancelled) {
           setShifts([]);
+          setRecentApplicants([]);
         }
       } finally {
         if (!isCancelled) {
@@ -313,33 +315,36 @@ export function EmployerDashboardScreen() {
               <div key={applicant.id} className="rounded-2xl border border-border bg-card p-4 shadow-none">
                 <div className="flex items-center gap-4 mb-3">
                   <div className="h-12 w-12 overflow-hidden rounded-full bg-muted flex-shrink-0">
-                    <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
+                    {applicant.avatar_url ? (
+                      <img src={getImageUrl(applicant.avatar_url, "")} alt={`${applicant.first_name} ${applicant.last_name}`.trim()} className="h-full w-full object-cover" />
+                    ) : null}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
-                      <h4 className="font-medium">{applicant.name}</h4>
-                      <span className="text-xs text-muted-foreground">{applicant.time}</span>
+                      <h4 className="font-medium">{`${applicant.first_name} ${applicant.last_name}`.trim()}</h4>
+                      <span className="text-xs text-muted-foreground">{formatRelativeApplicationTime(applicant.created_at)}</span>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-1">{applicant.position}</p>
+                    <p className="text-sm text-muted-foreground mb-1">{applicant.shift_title}</p>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
-                        <span>{applicant.rating}</span>
-                      </div>
+                      <span>{formatShiftDateLabel(applicant.shift_date)}</span>
                       <span>•</span>
-                      <span>{applicant.shifts} смен</span>
+                      <span>{formatShiftTimeRange(applicant.start_time, applicant.end_time)}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() => navigate(`/employer/shift/${applicant.id}/confirmed`)}
+                    onClick={async () => {
+                      if (!session) return;
+                      await confirmShiftApplicant(applicant.shift_id, session.user.id, applicant.worker_user_id);
+                      navigate(`/employer/shift/${applicant.shift_id}/confirmed`);
+                    }}
                     className="flex-1 h-10 bg-primary text-primary-foreground rounded-xl"
                   >
                     Пригласить
                   </button>
                   <button
-                    onClick={() => navigate(`/employer/shift/${applicant.id}/applicants`)}
+                    onClick={() => navigate(`/employer/shift/${applicant.shift_id}/applicants/${applicant.worker_user_id}`)}
                     className="flex-1 h-10 bg-muted rounded-xl"
                   >
                     Профиль

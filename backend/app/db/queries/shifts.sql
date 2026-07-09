@@ -258,6 +258,33 @@ WHERE sa.shift_id = $1
   AND sa.status = 'confirmed'
 ORDER BY sa.updated_at DESC, sa.created_at DESC;
 
+-- name: list_recent_shift_applications_for_employer
+SELECT
+    sa.id,
+    sa.shift_id,
+    sa.worker_user_id,
+    sa.status,
+    sa.created_at,
+    sa.updated_at,
+    s.title AS shift_title,
+    s.shift_date,
+    s.start_time,
+    s.end_time,
+    wp.first_name,
+    wp.last_name,
+    wp.birth_date,
+    wp.city,
+    wp.bio,
+    wp.avatar_url,
+    u.phone
+FROM shift_applications sa
+JOIN shifts s ON s.id = sa.shift_id
+JOIN worker_profiles wp ON wp.user_id = sa.worker_user_id
+JOIN users u ON u.id = sa.worker_user_id
+WHERE s.employer_user_id = $1
+ORDER BY sa.created_at DESC
+LIMIT $2;
+
 -- name: get_shift_application_for_worker
 SELECT id, shift_id, worker_user_id, status, created_at, updated_at
 FROM shift_applications

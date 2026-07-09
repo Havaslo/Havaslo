@@ -7,10 +7,19 @@ from app.repositories.shift_applications_repository import (
     create_shift_application,
     get_shift_application_for_worker,
     list_confirmed_shift_applications_for_employer,
+    list_recent_shift_applications_for_employer,
     list_shift_applications_for_employer,
 )
 from app.repositories.shifts_repository import get_shift_by_id, get_shift_for_employer
 from app.schemas.shift_applications_schema import ShiftApplicantResponse, ShiftApplicationResponse
+from pydantic import BaseModel
+
+
+class RecentShiftApplicantResponse(ShiftApplicantResponse):
+    shift_title: str
+    shift_date: str
+    start_time: str
+    end_time: str
 
 
 def _is_supported_image_url(value: str | None) -> bool:
@@ -85,4 +94,17 @@ async def get_confirmed_shift_applicants(shift_id: int, employer_user_id: int) -
         payload = dict(row)
         payload["avatar_url"] = _sanitize_image_url(payload.get("avatar_url"))
         applicants.append(ShiftApplicantResponse(**payload))
+    return applicants
+
+
+async def get_recent_shift_applicants(employer_user_id: int, limit: int = 5) -> list[RecentShiftApplicantResponse]:
+    rows = await list_recent_shift_applications_for_employer(employer_user_id, limit)
+    applicants: list[RecentShiftApplicantResponse] = []
+    for row in rows:
+        payload = dict(row)
+        payload["avatar_url"] = _sanitize_image_url(payload.get("avatar_url"))
+        payload["shift_date"] = str(payload["shift_date"])
+        payload["start_time"] = str(payload["start_time"])
+        payload["end_time"] = str(payload["end_time"])
+        applicants.append(RecentShiftApplicantResponse(**payload))
     return applicants
