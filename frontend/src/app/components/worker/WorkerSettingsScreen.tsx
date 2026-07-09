@@ -18,8 +18,12 @@ export function WorkerSettingsScreen() {
     lastName: "Иванов",
     age: "27",
     gender: "Мужской",
+    guardianFullName: "",
+    guardianPhone: "",
   });
   const [savedMessage, setSavedMessage] = useState("");
+
+  const isUnderage = Number(profileForm.age) > 0 && Number(profileForm.age) < 18;
 
   const handleAvatarUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -133,6 +137,47 @@ export function WorkerSettingsScreen() {
                     </select>
                   </div>
                 </div>
+
+                {isUnderage && (
+                  <div className="space-y-4 rounded-2xl border border-amber-300/50 bg-amber-50/70 p-4 dark:border-amber-500/20 dark:bg-amber-500/10">
+                    <div>
+                      <div className="text-sm font-medium text-foreground">Данные опекуна</div>
+                      <div className="text-xs text-muted-foreground">
+                        Для пользователей младше 18 лет нужны контакты опекуна.
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label htmlFor="guardianFullName" className="text-sm font-medium text-foreground">
+                        ФИО опекуна
+                      </label>
+                      <input
+                        id="guardianFullName"
+                        name="guardianFullName"
+                        type="text"
+                        value={profileForm.guardianFullName}
+                        onChange={handleProfileFieldChange}
+                        className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                        placeholder="Введите ФИО опекуна"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label htmlFor="guardianPhone" className="text-sm font-medium text-foreground">
+                        Номер опекуна
+                      </label>
+                      <input
+                        id="guardianPhone"
+                        name="guardianPhone"
+                        type="tel"
+                        value={profileForm.guardianPhone}
+                        onChange={handleProfileFieldChange}
+                        className="h-12 w-full rounded-2xl border border-border bg-card px-4 text-sm outline-none transition-colors focus:border-[#FF6B00]"
+                        placeholder="+7 (___) ___-__-__"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-3 pt-2">
                   <button
