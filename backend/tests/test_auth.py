@@ -37,6 +37,10 @@ class FakeDb:
             self.next_user_id += 1
             return user
 
+        if query == "employer_profile.sql:ensure_employer_profile":
+            user_id = int(args[0])
+            return {"user_id": user_id}
+
         raise AssertionError(f"Unexpected fetchrow query: {query}")
 
     async def fetch(self, query: str, *args: object):
@@ -60,6 +64,7 @@ async def test_login_creates_user_and_role(monkeypatch):
     fake_db = FakeDb()
     monkeypatch.setattr("app.db.connection.db", fake_db)
     monkeypatch.setattr("app.repositories.auth_repository.db", fake_db)
+    monkeypatch.setattr("app.repositories.employer_profile_repository.db", fake_db)
     monkeypatch.setattr("app.main.db", fake_db)
 
     transport = ASGITransport(app=app)
@@ -89,6 +94,7 @@ async def test_login_adds_second_role_to_existing_phone(monkeypatch):
 
     monkeypatch.setattr("app.db.connection.db", fake_db)
     monkeypatch.setattr("app.repositories.auth_repository.db", fake_db)
+    monkeypatch.setattr("app.repositories.employer_profile_repository.db", fake_db)
     monkeypatch.setattr("app.main.db", fake_db)
 
     transport = ASGITransport(app=app)
