@@ -6,6 +6,11 @@ async def get_employer_profile(user_id: int):
     return await db.fetchrow(query, user_id)
 
 
+async def ensure_employer_profile(user_id: int):
+    query = db.load_query("employer_profile.sql", "ensure_employer_profile")
+    return await db.fetchrow(query, user_id)
+
+
 async def upsert_employer_profile(
     user_id: int,
     company_name: str,

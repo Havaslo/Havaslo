@@ -8,7 +8,7 @@ import { ApiError } from "@/app/lib/api";
 import type { UserRole } from "@/app/features/auth/types";
 
 function getRoleHomePath(role: UserRole) {
-  return role === "worker" ? "/worker/home" : "/employer/dashboard";
+  return role === "worker" ? "/worker/home" : "/employer/profile/setup";
 }
 
 function normalizePhoneInput(value: string) {

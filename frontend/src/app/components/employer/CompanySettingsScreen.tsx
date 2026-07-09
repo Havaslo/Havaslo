@@ -20,8 +20,8 @@ export function CompanySettingsScreen() {
   const cachedProfile = session ? readCachedEmployerProfile(session.user.id) : null;
   const [avatarPreview, setAvatarPreview] = useState(cachedProfile?.logo_url ?? defaultAvatar);
   const [coverPreview, setCoverPreview] = useState(cachedProfile?.header_url ?? defaultCover);
-  const [companyName, setCompanyName] = useState(cachedProfile?.company_name ?? "Coffee Lab");
-  const [companyInn, setCompanyInn] = useState(cachedProfile?.inn ?? "7701234567");
+  const [companyName, setCompanyName] = useState(cachedProfile?.company_name ?? "");
+  const [companyInn, setCompanyInn] = useState(cachedProfile?.inn ?? "");
   const [companyDescription, setCompanyDescription] = useState(cachedProfile?.description ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);

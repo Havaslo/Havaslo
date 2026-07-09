@@ -17,6 +17,27 @@ FROM employer_profiles ep
 JOIN users u ON u.id = ep.user_id
 WHERE ep.user_id = $1;
 
+-- name: ensure_employer_profile
+INSERT INTO employer_profiles (
+    user_id,
+    company_name,
+    inn,
+    description,
+    logo_url,
+    header_url
+)
+SELECT
+    u.id,
+    '',
+    '',
+    NULL,
+    NULL,
+    NULL
+FROM users u
+WHERE u.id = $1
+ON CONFLICT (user_id) DO NOTHING
+RETURNING *;
+
 -- name: upsert_employer_profile
 INSERT INTO employer_profiles (
     user_id,
