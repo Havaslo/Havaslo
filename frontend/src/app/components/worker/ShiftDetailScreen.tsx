@@ -5,6 +5,8 @@ import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange } from "../../features/shifts/utils";
 import { filterImageUrls, getImageUrl } from "../../lib/image";
+import { useAuth } from "../../contexts/AuthContext";
+import { applyToShift, getWorkerShiftApplication } from "../../features/shift-applications/api";
 
 function normalizeRequirements(requirements: Shift["requirements"]) {
   if (Array.isArray(requirements)) {
@@ -31,12 +33,29 @@ export function ShiftDetailScreen() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [shifts, setShifts] = useState<Shift[]>([]);
+  const [hasApplied, setHasApplied] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
+  const { session } = useAuth();
 
   useEffect(() => {
     void listPublicShifts().then(setShifts).catch(() => setShifts([]));
   }, []);
+
+  useEffect(() => {
+    if (!session || !id) {
+      return;
+    }
+
+    void getWorkerShiftApplication(Number(id), session.user.id)
+      .then((application) => {
+        setHasApplied(Boolean(application));
+      })
+      .catch(() => {
+        setHasApplied(false);
+      });
+  }, [id, session]);
 
   const shift = useMemo(() => {
     const currentShift = shifts.find((item) => String(item.id) === id);
@@ -117,8 +136,21 @@ export function ShiftDetailScreen() {
   };
 
   const confirmApply = () => {
-    setShowConfirmModal(false);
-    navigate(`/worker/shift/${id}/confirmation`);
+    if (!session || !id) {
+      setShowConfirmModal(false);
+      return;
+    }
+
+    setIsApplying(true);
+    void applyToShift(Number(id), session.user.id)
+      .then(() => {
+        setHasApplied(true);
+        setShowConfirmModal(false);
+        navigate(`/worker/shift/${id}/confirmation`);
+      })
+      .finally(() => {
+        setIsApplying(false);
+      });
   };
 
   const handleShare = async () => {
@@ -302,9 +334,10 @@ export function ShiftDetailScreen() {
       <div className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-6 py-4">
         <button
           onClick={handleApply}
-          className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-98"
+          disabled={hasApplied}
+          className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-98 disabled:opacity-60"
         >
-          Откликнуться
+          {hasApplied ? "Вы уже откликнулись" : "Откликнуться"}
         </button>
       </div>
 
@@ -323,9 +356,10 @@ export function ShiftDetailScreen() {
             <div className="space-y-3">
               <button
                 onClick={confirmApply}
-                className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all"
+                disabled={isApplying}
+                className="w-full h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg hover:shadow-xl transition-all disabled:opacity-60"
               >
-                Подтвердить выход
+                {isApplying ? "Отправляем..." : "Подтвердить выход"}
               </button>
               <button
                 onClick={() => setShowConfirmModal(false)}

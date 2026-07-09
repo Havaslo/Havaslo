@@ -4,6 +4,9 @@ import { Star, Phone, Shield, AlertTriangle, Send, MessageSquareText, MessagesSq
 import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "../ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useAuth } from "../../contexts/AuthContext";
+import { listShiftApplicants } from "../../features/shift-applications/api";
+import { getImageUrl } from "../../lib/image";
 
 const EMPLOYER_HOURS_LIMIT = 60;
 const CURRENT_SHIFT_HOURS = 8;
@@ -14,89 +17,6 @@ type ComplaintPhoto = {
   name: string;
   preview: string;
 };
-
-const applicants = [
-  {
-    id: 1,
-    name: "Максим И.",
-    age: 24,
-    rating: 4.8,
-    employerHours: 52,
-    completedShifts: 147,
-    noShows: 1,
-    cancellations: 3,
-    reliability: 94,
-    verified: true,
-    experience: "Бариста • 2 года опыта",
-    phone: "+7 (999) 123-45-67",
-    telegram: "@maxim_i",
-    max: "maksim.i",
-    sms: "+79991234567",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80",
-    violations: [],
-    badges: [],
-  },
-  {
-    id: 2,
-    name: "Анна К.",
-    age: 29,
-    rating: 5.0,
-    employerHours: 59,
-    completedShifts: 342,
-    noShows: 0,
-    cancellations: 1,
-    reliability: 99,
-    verified: true,
-    experience: "Бариста • 5 лет опыта",
-    phone: "+7 (999) 234-56-78",
-    telegram: "@anna_k",
-    max: "anna.k",
-    sms: "+79992345678",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=240&q=80",
-    violations: [],
-    badges: ["top"],
-  },
-  {
-    id: 3,
-    name: "Дмитрий М.",
-    age: 31,
-    rating: 4.2,
-    employerHours: 37,
-    completedShifts: 271,
-    noShows: 5,
-    cancellations: 22,
-    reliability: 77,
-    verified: true,
-    experience: "Бариста • 3 года опыта",
-    phone: "+7 (999) 345-67-89",
-    telegram: "@dmitry_m",
-    max: "dmitry.m",
-    sms: "+79993456789",
-    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80",
-    violations: [{ type: "late", label: "Опоздание", date: "3 мая" }],
-    badges: [],
-  },
-  {
-    id: 4,
-    name: "Елена С.",
-    age: 27,
-    rating: 4.9,
-    employerHours: 12,
-    completedShifts: 272,
-    noShows: 0,
-    cancellations: 4,
-    reliability: 96,
-    verified: true,
-    experience: "Бариста • 4 года опыта",
-    phone: "+7 (999) 456-78-90",
-    telegram: "@elena_s",
-    max: "elena.s",
-    sms: "+79994567890",
-    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80",
-    violations: [],
-    badges: [],
-  },
-];
 
 function ReliabilityBar({ value }: { value: number }) {
   const color = value >= 90 ? "bg-green-500" : value >= 75 ? "bg-yellow-500" : "bg-red-500";
@@ -139,17 +59,60 @@ export function ApplicantsScreen() {
 
   const { id } = useParams();
   const navigate = useNavigate();
+  const { session } = useAuth();
   const [contactOpen, setContactOpen] = useState<number | null>(null);
   const [complaintOpen, setComplaintOpen] = useState<number | null>(null);
   const [complaintReason, setComplaintReason] = useState(complaintReasons[0]);
   const [complaintDescription, setComplaintDescription] = useState("");
   const [complaintPhotos, setComplaintPhotos] = useState<ComplaintPhoto[]>([]);
+  const [applicants, setApplicants] = useState<any[]>([]);
 
   useEffect(() => {
     return () => {
       complaintPhotos.forEach((photo) => URL.revokeObjectURL(photo.preview));
     };
   }, [complaintPhotos]);
+
+  useEffect(() => {
+    if (!session || !id) {
+      return;
+    }
+
+    void listShiftApplicants(Number(id), session.user.id)
+      .then((items) => {
+        setApplicants(
+          items.map((item) => {
+            const age = item.birth_date
+              ? new Date().getFullYear() - new Date(item.birth_date).getFullYear()
+              : 0;
+
+            return {
+              id: item.id,
+              name: `${item.first_name} ${item.last_name}`.trim(),
+              age,
+              rating: 4.8,
+              employerHours: 0,
+              completedShifts: 0,
+              noShows: 0,
+              cancellations: 0,
+              reliability: 100,
+              verified: true,
+              experience: item.bio || "Новый отклик",
+              phone: item.phone,
+              telegram: "worker",
+              max: "worker",
+              sms: item.phone.replace(/\D/g, ""),
+              avatar: item.avatar_url ? getImageUrl(item.avatar_url, "") : "",
+              violations: [],
+              badges: [],
+            };
+          }),
+        );
+      })
+      .catch(() => {
+        setApplicants([]);
+      });
+  }, [id, session]);
 
   const resetComplaintForm = () => {
     complaintPhotos.forEach((photo) => URL.revokeObjectURL(photo.preview));
@@ -205,7 +168,13 @@ export function ApplicantsScreen() {
             {/* Header */}
             <div className="flex items-start gap-4 mb-4">
               <div className="relative h-16 w-16 overflow-hidden rounded-full bg-muted flex-shrink-0">
-                <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
+                {applicant.avatar ? (
+                  <img src={applicant.avatar} alt={applicant.name} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xl text-muted-foreground">
+                    {applicant.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
                 {applicant.violations.length > 0 && (
                   <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white text-xs">
                     !

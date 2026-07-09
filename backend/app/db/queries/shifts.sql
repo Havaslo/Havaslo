@@ -175,3 +175,43 @@ JOIN employer_profiles ep ON ep.user_id = s.employer_user_id
 JOIN employer_locations el ON el.id = s.location_id
 WHERE s.status = 'published'
 ORDER BY s.shift_date ASC, s.start_time ASC, s.id DESC;
+
+-- name: create_shift_application
+INSERT INTO shift_applications (
+    shift_id,
+    worker_user_id,
+    status
+)
+VALUES ($1, $2, 'pending')
+ON CONFLICT (shift_id, worker_user_id)
+DO UPDATE SET
+    status = 'pending',
+    updated_at = NOW()
+RETURNING *;
+
+-- name: list_shift_applications_for_employer
+SELECT
+    sa.id,
+    sa.shift_id,
+    sa.worker_user_id,
+    sa.status,
+    sa.created_at,
+    sa.updated_at,
+    wp.first_name,
+    wp.last_name,
+    wp.birth_date,
+    wp.city,
+    wp.bio,
+    wp.avatar_url,
+    wp.phone
+FROM shift_applications sa
+JOIN shifts s ON s.id = sa.shift_id
+JOIN worker_profiles wp ON wp.user_id = sa.worker_user_id
+WHERE sa.shift_id = $1
+  AND s.employer_user_id = $2
+ORDER BY sa.created_at DESC;
+
+-- name: get_shift_application_for_worker
+SELECT id, shift_id, worker_user_id, status, created_at, updated_at
+FROM shift_applications
+WHERE shift_id = $1 AND worker_user_id = $2;
