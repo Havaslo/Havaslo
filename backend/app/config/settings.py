@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     yandex_maps_api_key: str = ""
     yandex_maps_api_key_new: str = ""
     datanewton_api_key: str = ""
+    datanewton_suggest_api_key: str = ""
 
     @property
     def active_yandex_maps_api_key(self) -> str:

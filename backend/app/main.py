@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
 from app.api.maps import router as maps_router
+from app.api.address_suggestions import router as address_suggestions_router
 from app.api.taxpayer_status import router as taxpayer_status_router
 from app.api.auth import router as auth_router
 from app.api.employer_profile import router as employer_profile_router
@@ -71,6 +72,7 @@ app.include_router(health_router)
 app.include_router(health_router, prefix="/api")
 app.include_router(auth_router)
 app.include_router(maps_router)
+app.include_router(address_suggestions_router)
 app.include_router(taxpayer_status_router)
 app.include_router(employer_profile_router)
 

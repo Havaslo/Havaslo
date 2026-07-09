@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin, Navigation, Search, X } from "lucide-react";
 
 import { YandexMap } from "../shared/YandexMap";
 import { loadYandexMaps } from "../../lib/yandexMaps";
+import { apiRequest } from "../../lib/api";
 import { useAuth } from "../../contexts/AuthContext";
 import { createEmployerLocation, getEmployerProfile, updateEmployerLocation } from "../../features/employer/api";
 import { writeCachedEmployerProfile } from "../../features/employer/profileStorage";
@@ -44,6 +45,39 @@ export function LocationFormScreen() {
   const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  async function fetchDatanewtonSuggestions(address: string) {
+    const config = await apiRequest<{ provider: string; api_key: string }>(
+      `/api/address-suggestions?query=${encodeURIComponent(address)}`,
+    );
+
+    const url = new URL("https://suggestions.datanewton.ru/suggestions/api/4_1/rs/suggest/address");
+    const response = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Token ${config.api_key}`,
+      },
+      body: JSON.stringify({
+        query: address,
+        count: 6,
+        locations: [{ city: "Москва" }],
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to load Datanewton suggestions");
+    }
+
+    const data = await response.json();
+    return (data.suggestions ?? []).map((item: any) => ({
+      title: item.value ?? item.unrestricted_value ?? "Адрес",
+      subtitle: item.data?.street_with_type ?? item.data?.city ?? "",
+      lat: Number(item.data?.geo_lat ?? 55.7558),
+      lng: Number(item.data?.geo_lon ?? 37.6176),
+    }));
+  }
+
   document.title = isCreateMode ? "GIGO - Новая точка" : "GIGO - Редактирование точки";
 
   useEffect(() => {
@@ -66,28 +100,34 @@ export function LocationFormScreen() {
         setIsSuggestingAddress(true);
         setSuggestionError(null);
 
-        const ymaps3 = await loadYandexMaps();
-        const geocoderPackage = await ymaps3.import?.("@yandex/ymaps3-geocoder");
-        const YMapGeocoder = geocoderPackage?.YMapGeocoder;
+        let suggestions: LocationSuggestion[] = [];
 
-        if (!YMapGeocoder) {
-          throw new Error("Yandex geocoder is unavailable");
+        try {
+          suggestions = await fetchDatanewtonSuggestions(formData.address);
+        } catch {
+          const ymaps3 = await loadYandexMaps();
+          const geocoderPackage = await ymaps3.import?.("@yandex/ymaps3-geocoder");
+          const YMapGeocoder = geocoderPackage?.YMapGeocoder;
+
+          if (!YMapGeocoder) {
+            throw new Error("Yandex geocoder is unavailable");
+          }
+
+          const geocoder = new YMapGeocoder();
+          const result = await geocoder.suggest({
+            text: `Москва, ${formData.address}`,
+            types: ["geo"],
+          });
+
+          suggestions = (result?.items ?? []).slice(0, 6).map((item: any) => ({
+            title: item.title?.text ?? item.displayName ?? item.name ?? "Адрес",
+            subtitle: item.subtitle?.text ?? item.description ?? "",
+            lat: item.geometry?.coordinates?.[1] ?? item.coordinates?.[1] ?? 55.7558,
+            lng: item.geometry?.coordinates?.[0] ?? item.coordinates?.[0] ?? 37.6176,
+          }));
         }
 
-        const geocoder = new YMapGeocoder();
-        const result = await geocoder.suggest({
-          text: `Москва, ${formData.address}`,
-          types: ["geo"],
-        });
-
         if (cancelled) return;
-
-        const suggestions = (result?.items ?? []).slice(0, 6).map((item: any) => ({
-          title: item.title?.text ?? item.displayName ?? item.name ?? "Адрес",
-          subtitle: item.subtitle?.text ?? item.description ?? "",
-          lat: item.geometry?.coordinates?.[1] ?? item.coordinates?.[1] ?? 55.7558,
-          lng: item.geometry?.coordinates?.[0] ?? item.coordinates?.[0] ?? 37.6176,
-        }));
 
         setAddressSuggestions(suggestions);
       } catch {
