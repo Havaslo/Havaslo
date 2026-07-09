@@ -10,6 +10,8 @@ import { TabBar } from "../shared/TabBar";
 import { initialResumes, loadResumes, type ResumeItem } from "../../lib/resumes";
 import { fetchTaxpayerStatus } from "../../features/taxpayer-status/api";
 import type { TaxpayerStatusResponse } from "../../features/taxpayer-status/types";
+import { getWorkerProfile } from "../../features/worker/api";
+import { getImageUrl } from "../../lib/image";
 import { useAuth } from "../../contexts/AuthContext";
 
 const achievements = [
@@ -47,7 +49,7 @@ export function WorkerProfileScreen() {
   document.title = "GIGO - Worker Profile";
 
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, session } = useAuth();
   const isEmployerViewer = localStorage.getItem("userRole") === "employer";
   const [showViolations, setShowViolations] = useState(false);
   const [resumes, setResumes] = useState<ResumeItem[]>(initialResumes);
@@ -56,10 +58,51 @@ export function WorkerProfileScreen() {
   const [savedInn, setSavedInn] = useState<string | null>(null);
   const [taxpayerStatus, setTaxpayerStatus] = useState<TaxpayerStatusResponse | null>(null);
   const [isTaxpayerLoading, setIsTaxpayerLoading] = useState(false);
+  const [profileName, setProfileName] = useState("Максим Иванов");
+  const [profileLocation, setProfileLocation] = useState("Москва · Патриаршие");
+  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setResumes(loadResumes());
   }, []);
+
+  useEffect(() => {
+    if (!session || isEmployerViewer) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadProfile = async () => {
+      try {
+        const profile = await getWorkerProfile(session.user.id);
+        if (isCancelled) {
+          return;
+        }
+
+        const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ").trim();
+        if (fullName) {
+          setProfileName(fullName);
+        }
+
+        if (profile.city?.trim()) {
+          setProfileLocation(profile.city.trim());
+        }
+
+        setProfileAvatarUrl(profile.avatar_url);
+      } catch {
+        if (isCancelled) {
+          return;
+        }
+      }
+    };
+
+    void loadProfile();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isEmployerViewer, session]);
 
   useEffect(() => {
     const storedInn = localStorage.getItem("workerTaxpayerInn");
@@ -140,11 +183,15 @@ export function WorkerProfileScreen() {
         <div className="bg-muted px-6 pt-12 pb-8 rounded-b-[32px]">
           <div className="flex items-start gap-4 mb-6">
             <div className="w-24 h-24 rounded-full bg-card flex items-center justify-center text-5xl flex-shrink-0 overflow-hidden ring-2 ring-border">
-              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Аватар" className="h-full w-full object-cover" />
+              {profileAvatarUrl ? (
+                <img src={getImageUrl(profileAvatarUrl)} alt="Аватар" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-card text-5xl">👤</div>
+              )}
             </div>
             <div className="flex-1 pt-2">
-              <h1 className="text-2xl mb-1">Максим Иванов</h1>
-              <p className="text-muted-foreground mb-1 text-sm">Москва · Патриаршие</p>
+              <h1 className="text-2xl mb-1">{profileName}</h1>
+              <p className="text-muted-foreground mb-1 text-sm">{profileLocation}</p>
             </div>
           </div>
 
