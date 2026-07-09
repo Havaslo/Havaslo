@@ -193,12 +193,14 @@ export function WorkerHomeScreen() {
               </div>
             )}
 
-            <button
-              onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
-            >
-              Все вакансии
-            </button>
+            {nearbyShifts.length >= 4 && (
+              <button
+                onClick={() => navigate("/worker/catalog")}
+                className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              >
+                Все вакансии
+              </button>
+            )}
           </div>
 
           {/* Urgent */}
@@ -218,12 +220,14 @@ export function WorkerHomeScreen() {
                 Сейчас нет смен, до начала которых осталось 24 часа или меньше.
               </div>
             )}
-            <button
-              onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
-            >
-              Все срочные вакансии
-            </button>
+            {urgentShifts.length >= 4 && (
+              <button
+                onClick={() => navigate("/worker/catalog")}
+                className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              >
+                Все срочные вакансии
+              </button>
+            )}
           </div>
 
           {/* Recommended */}
@@ -243,12 +247,14 @@ export function WorkerHomeScreen() {
                 Пока нет смен, которые можно показать как рекомендации.
               </div>
             )}
-            <button
-              onClick={() => navigate("/worker/catalog")}
-              className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
-            >
-              Все рекомендованные вакансии
-            </button>
+            {recommendedShifts.length >= 4 && (
+              <button
+                onClick={() => navigate("/worker/catalog")}
+                className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3 text-sm text-center shadow-sm transition-all hover:shadow-md"
+              >
+                Все рекомендованные вакансии
+              </button>
+            )}
           </div>
 
           {/* Top employers with favorites */}
