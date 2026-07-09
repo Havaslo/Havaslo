@@ -109,8 +109,8 @@ export function ManageShiftsScreen() {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg mb-1">{shift.title}</h3>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
+                <div className="flex w-full items-center gap-3 text-sm text-muted-foreground">
+                  <span className="flex w-full items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
                 </div>
                 <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                   <MapPin className="w-4 h-4" />{shift.location.address}
@@ -118,7 +118,7 @@ export function ManageShiftsScreen() {
               </div>
               <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">{getShiftStatusLabel(shift.status)}</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between gap-4">
               <div>
                 <div className="text-sm text-muted-foreground mb-1">Заполнено мест</div>
                 <div className="flex items-center gap-2">
@@ -126,7 +126,11 @@ export function ManageShiftsScreen() {
                   <div className="w-24 h-2 bg-muted rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${(shift.spots_filled / shift.spots_total) * 100}%` }}></div></div>
                 </div>
               </div>
-              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-2 bg-primary text-primary-foreground rounded-xl">Открыть</button>
+              <div className="text-sm text-muted-foreground">0 откликов</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-3 bg-primary text-primary-foreground rounded-xl">Редактировать</button>
+              <button onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)} className="px-5 py-3 bg-muted rounded-xl">Отклики</button>
             </div>
           </div>
         ))}
@@ -136,8 +140,8 @@ export function ManageShiftsScreen() {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg mb-1">{shift.title}</h3>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
+                <div className="flex w-full items-center gap-3 text-sm text-muted-foreground">
+                  <span className="flex w-full items-center gap-1"><Clock className="w-4 h-4" />{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift.start_time, shift.end_time)}</span>
                 </div>
                 <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
                   <MapPin className="w-4 h-4" />{shift.location.address}
@@ -145,14 +149,18 @@ export function ManageShiftsScreen() {
               </div>
               <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">{getShiftStatusLabel(shift.status)}</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-between gap-4">
               <div>
                 <div className="text-sm text-muted-foreground mb-1">Заполнено мест</div>
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1"><Users className="w-5 h-5 text-primary" /><span className="text-lg">{shift.spots_filled}/{shift.spots_total}</span></div>
                 </div>
               </div>
-              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-2 bg-muted rounded-xl">Открыть</button>
+              <div className="text-sm text-muted-foreground">0 откликов</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => navigate(`/employer/shifts/${shift.id}/edit`)} className="px-5 py-3 bg-primary text-primary-foreground rounded-xl">Редактировать</button>
+              <button onClick={() => navigate(`/employer/shift/${shift.id}/applicants`)} className="px-5 py-3 bg-muted rounded-xl">Отклики</button>
             </div>
           </div>
         ))}
