@@ -6,6 +6,7 @@ import { useAuth } from "@/app/contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "@/app/features/employer/api";
 import { writeCachedEmployerProfile } from "@/app/features/employer/profileStorage";
 import { uploadImage } from "@/app/features/uploads/api";
+import { getImageUrl } from "@/app/lib/image";
 
 const defaultLogo = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 
@@ -146,7 +147,7 @@ export function EmployerProfileSetupScreen() {
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div className="flex flex-col items-center gap-3">
             <div className="h-24 w-24 overflow-hidden rounded-full border border-border bg-muted">
-              <img src={logoUrl ?? defaultLogo} alt="Логотип компании" className="h-full w-full object-cover" />
+              <img src={getImageUrl(logoUrl, defaultLogo)} alt="Логотип компании" className="h-full w-full object-cover" />
             </div>
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground">
               <Camera className="h-4 w-4" />

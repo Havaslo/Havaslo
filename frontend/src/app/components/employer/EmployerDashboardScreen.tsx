@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { Plus, TrendingUp, Users, CheckCircle, Calendar, Star, Clock, MapPin } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { useAuth } from "../../contexts/AuthContext";
+import { getEmployerProfile } from "../../features/employer/api";
 import { listEmployerShifts } from "../../features/shifts/api";
 import { formatShiftDateLabel, formatShiftTimeRange, groupEmployerShiftStatus } from "../../features/shifts/utils";
 import type { Shift } from "../../features/shifts/types";
+import { getImageUrl } from "../../lib/image";
 
 const todayWorkers = [
   {
@@ -55,6 +57,8 @@ export function EmployerDashboardScreen() {
   const navigate = useNavigate();
   const { session } = useAuth();
   const [shifts, setShifts] = useState<Shift[]>([]);
+  const [companyName, setCompanyName] = useState("Coffee Lab");
+  const [companyLogoUrl, setCompanyLogoUrl] = useState("https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80");
 
   useEffect(() => {
     if (!session) {
@@ -65,9 +69,14 @@ export function EmployerDashboardScreen() {
 
     const loadShifts = async () => {
       try {
-        const nextShifts = await listEmployerShifts(session.user.id);
+        const [nextShifts, profile] = await Promise.all([
+          listEmployerShifts(session.user.id),
+          getEmployerProfile(session.user.id),
+        ]);
         if (!isCancelled) {
           setShifts(nextShifts);
+          setCompanyName(profile.company_name || "Coffee Lab");
+          setCompanyLogoUrl(getImageUrl(profile.logo_url, "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"));
         }
       } catch {
         if (!isCancelled) {
@@ -110,7 +119,7 @@ export function EmployerDashboardScreen() {
       >
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="mb-0.5 text-xl text-foreground">Coffee Lab</h1>
+            <h1 className="mb-0.5 text-xl text-foreground">{companyName}</h1>
             <p className="text-sm text-muted-foreground">Панель управления</p>
           </div>
           <button
@@ -118,7 +127,7 @@ export function EmployerDashboardScreen() {
             className="h-10 w-10 overflow-hidden rounded-full border border-white/70 bg-card shadow-sm"
           >
             <img
-              src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=240&q=80"
+                src={companyLogoUrl}
               alt="Аватар компании"
               className="h-full w-full object-cover"
             />

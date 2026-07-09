@@ -8,6 +8,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
 import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
 import { uploadImage } from "../../features/uploads/api";
+import { getImageUrl } from "../../lib/image";
 
 const defaultAvatar = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 const defaultCover = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
@@ -19,8 +20,8 @@ export function CompanySettingsScreen() {
   const { theme, toggleTheme } = useTheme();
   const { session } = useAuth();
   const cachedProfile = session ? readCachedEmployerProfile(session.user.id) : null;
-  const [avatarPreview, setAvatarPreview] = useState(cachedProfile?.logo_url ?? defaultAvatar);
-  const [coverPreview, setCoverPreview] = useState(cachedProfile?.header_url ?? defaultCover);
+  const [avatarPreview, setAvatarPreview] = useState(getImageUrl(cachedProfile?.logo_url, defaultAvatar));
+  const [coverPreview, setCoverPreview] = useState(getImageUrl(cachedProfile?.header_url, defaultCover));
   const [companyName, setCompanyName] = useState(cachedProfile?.company_name ?? "");
   const [companyInn, setCompanyInn] = useState(cachedProfile?.inn ?? "");
   const [companyDescription, setCompanyDescription] = useState(cachedProfile?.description ?? "");
@@ -45,8 +46,8 @@ export function CompanySettingsScreen() {
         }
 
         writeCachedEmployerProfile(freshProfile);
-        setAvatarPreview(freshProfile.logo_url ?? defaultAvatar);
-        setCoverPreview(freshProfile.header_url ?? defaultCover);
+        setAvatarPreview(getImageUrl(freshProfile.logo_url, defaultAvatar));
+        setCoverPreview(getImageUrl(freshProfile.header_url, defaultCover));
         setCompanyName(freshProfile.company_name ?? "");
         setCompanyInn(freshProfile.inn ?? "");
         setCompanyDescription(freshProfile.description ?? "");
@@ -111,9 +112,9 @@ export function CompanySettingsScreen() {
       }
     } catch {
       if (type === "avatar") {
-        setAvatarPreview(cachedProfile?.logo_url ?? defaultAvatar);
+        setAvatarPreview(getImageUrl(cachedProfile?.logo_url, defaultAvatar));
       } else {
-        setCoverPreview(cachedProfile?.header_url ?? defaultCover);
+        setCoverPreview(getImageUrl(cachedProfile?.header_url, defaultCover));
       }
       setSaveError("Не удалось загрузить изображение");
     } finally {

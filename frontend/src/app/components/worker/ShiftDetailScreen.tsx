@@ -4,6 +4,7 @@ import { ArrowLeft, Star, MapPin, Clock, Users, Shirt, FileCheck, Share2, X } fr
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
 import { formatShiftDateLabel, formatShiftTimeRange } from "../../features/shifts/utils";
+import { filterImageUrls, getImageUrl } from "../../lib/image";
 
 function normalizeRequirements(requirements: Shift["requirements"]) {
   if (Array.isArray(requirements)) {
@@ -21,11 +22,7 @@ function normalizeRequirements(requirements: Shift["requirements"]) {
 }
 
 function normalizePhotos(photos: Shift["photos"]) {
-  if (Array.isArray(photos)) {
-    return photos.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
-  }
-
-  return [];
+  return filterImageUrls(photos);
 }
 
 export function ShiftDetailScreen() {
@@ -48,17 +45,15 @@ export function ShiftDetailScreen() {
       const requirements = normalizeRequirements(currentShift.requirements);
       const photos = normalizePhotos(currentShift.photos);
 
-      return {
+        const fallbackLogo = "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80";
+        const fallbackHero = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80";
+
+        return {
         id,
         title: currentShift.title,
         company: currentShift.company_name,
-        logoUrl:
-          currentShift.company_logo_url ??
-          "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=240&q=80",
-        heroImageUrl:
-          currentShift.company_header_url ??
-          currentShift.photos?.[0] ??
-          "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+          logoUrl: getImageUrl(currentShift.company_logo_url, fallbackLogo),
+          heroImageUrl: getImageUrl(currentShift.company_header_url ?? photos[0], fallbackHero),
         rating: currentShift.company_rating,
         reviews: 247,
         address: currentShift.location.address,
@@ -70,11 +65,9 @@ export function ShiftDetailScreen() {
         description: currentShift.description,
         requirements: requirements.length ? requirements : ["Требования уточняются работодателем"],
         dress: currentShift.dress_code ?? "Форма одежды уточняется работодателем",
-        photos: photos.length
-          ? photos
-          : currentShift.company_header_url
-            ? [currentShift.company_header_url]
-          : ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"],
+          photos: photos.length
+            ? photos
+            : [getImageUrl(currentShift.company_header_url, "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80")],
         coordinates: {
           lat: currentShift.location.latitude,
           lon: currentShift.location.longitude,

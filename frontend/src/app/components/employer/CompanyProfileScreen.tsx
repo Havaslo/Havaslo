@@ -6,6 +6,10 @@ import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
 import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
 import type { EmployerProfile } from "../../features/employer/types";
+import { getImageUrl } from "../../lib/image";
+
+const defaultHeader = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
+const defaultLogo = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
 
 const reviews = [
   { id: 1, worker: "Максим И.", rating: 5, text: "Отличный работодатель, все как договаривались", date: "1 июня 2026", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80" },
@@ -137,14 +141,14 @@ export function CompanyProfileScreen() {
       <div className="flex-1 overflow-y-auto pb-4">
         <div className="relative overflow-hidden px-6 pt-12 pb-8">
         <img
-          src={profile.header_url ?? "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80"}
+          src={getImageUrl(profile.header_url, defaultHeader)}
           alt="Шапка профиля компании"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A]/85 to-[#334155]/80" />
         <div className="relative flex items-start gap-4 mb-6">
           <div className="h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-card">
-            <img src={profile.logo_url ?? "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80"} alt={profile.company_name} className="h-full w-full object-cover" />
+            <img src={getImageUrl(profile.logo_url, defaultLogo)} alt={profile.company_name} className="h-full w-full object-cover" />
           </div>
           <div className="flex-1 text-white pt-2">
             <h1 className="text-2xl mb-2">{profile.company_name}</h1>
