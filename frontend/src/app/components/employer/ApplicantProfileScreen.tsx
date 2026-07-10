@@ -219,8 +219,6 @@ export function ApplicantProfileScreen() {
       isCancelled = true;
     };
   }, [applicantId]);
-  const monthlyHoursProgress = Math.min((applicant.monthlyHoursWorked / applicant.monthlyHoursLimit) * 100, 100);
-
   const violationStatusColor = (status: string) => {
     if (status === "closed") return "bg-green-50 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-300";
     if (status === "reviewing") return "bg-yellow-50 text-yellow-700 dark:bg-amber-500/15 dark:text-amber-300";
@@ -293,26 +291,6 @@ export function ApplicantProfileScreen() {
             <div className="rounded-2xl bg-muted p-4">
               <div className="mb-1 text-muted-foreground"><span className="text-sm whitespace-nowrap">Уровень</span></div>
               <div className="text-xl">{applicant.level}</div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-muted p-4">
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div>
-                <div className="text-base">Часы в этом месяце</div>
-                <div className="text-sm text-muted-foreground">Лимит — не более {applicant.monthlyHoursLimit} часов в месяц</div>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl">{applicant.monthlyHoursWorked} ч</div>
-                <div className="text-xs text-muted-foreground">Осталось {applicant.monthlyHoursLimit - applicant.monthlyHoursWorked} ч</div>
-              </div>
-            </div>
-            <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-background">
-              <div className="h-full rounded-full bg-[#FF6B00]" style={{ width: `${monthlyHoursProgress}%` }} />
-            </div>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>0 ч</span>
-              <span>{applicant.monthlyHoursLimit} ч</span>
             </div>
           </div>
 
