@@ -24,6 +24,7 @@
   "/employer/shift/:id/confirmed",
   "/employer/analytics",
   "/employer/profile",
+  "/employer/profile/shifts/:id",
   "/employer/profile/settings",
   "/employer/profile/locations/:locationId",
   "/employer/profile/locations/:locationId/edit",
