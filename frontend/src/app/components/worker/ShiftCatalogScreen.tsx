@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Search, Filter, Clock, Star, Users, SlidersHorizontal, X, MapPin } from "lucide-react";
+import { Search, Filter, Clock, Star, Users, SlidersHorizontal, X, MapPin } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
+import { EmployerPageHeader } from "../shared/EmployerPageHeader";
 
 import { listPublicShifts } from "../../features/shifts/api";
 import type { Shift } from "../../features/shifts/types";
@@ -170,61 +171,57 @@ export function ShiftCatalogScreen() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      <div className="border-b border-border bg-card px-6 pt-6 pb-4">
-        <div className="flex items-center gap-3 mb-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center flex-shrink-0"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-xl">Все смены</h1>
-        </div>
+      <div className="bg-card">
+        <EmployerPageHeader
+          title="Все смены"
+          bottomSlot={
+            <>
+              <div className="mb-3 flex items-center gap-2">
+                <div className="flex flex-1 items-center gap-3 rounded-2xl bg-muted px-4 py-3 shadow-sm">
+                  <Search className="h-5 w-5 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Поиск смен или компаний"
+                    className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                  />
+                </div>
+                <button
+                  onClick={() => setShowFilters((prev) => !prev)}
+                  className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-muted shadow-sm"
+                  aria-label="Открыть фильтры"
+                >
+                  <Filter className="h-5 w-5" />
+                  {activeFiltersCount > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] text-primary-foreground">
+                      {activeFiltersCount}
+                    </span>
+                  )}
+                </button>
+              </div>
 
-        <div className="flex items-center gap-2 mb-3">
-          <div className="flex-1 rounded-2xl bg-muted/70">
-            <div className="flex items-center gap-3 px-4 py-3">
-              <Search className="w-5 h-5 text-muted-foreground" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск по карте..."
-                className="flex-1 bg-transparent focus:outline-none"
-              />
-            </div>
-          </div>
-          <button
-            onClick={() => setShowFilters((prev) => !prev)}
-            className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/70"
-          >
-            <Filter className="w-5 h-5" />
-            {activeFiltersCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] text-primary-foreground">
-                {activeFiltersCount}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`flex-shrink-0 rounded-full px-4 py-2 transition-all ${
-                selectedCategory === category.id
-                  ? "text-white"
-                  : "bg-muted/70 text-foreground"
-              }`}
-              style={{
-                backgroundColor: selectedCategory === category.id ? category.color : undefined,
-              }}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
+              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    onClick={() => setSelectedCategory(category.id)}
+                    className={`flex-shrink-0 rounded-full px-4 py-2 transition-all ${
+                      selectedCategory === category.id
+                        ? "text-white shadow-sm"
+                        : "bg-muted text-foreground"
+                    }`}
+                    style={{
+                      backgroundColor: selectedCategory === category.id ? category.color : undefined,
+                    }}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          }
+        />
 
         {showFilters && (
           <div className="fixed inset-0 z-20 flex items-end bg-black/40">
