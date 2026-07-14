@@ -661,6 +661,8 @@ export function AdminDashboard() {
   const [openedVerification, setOpenedVerification] = useState<VerificationKind | null>(null);
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
   const [verificationComment, setVerificationComment] = useState("");
+  const [employerSearch, setEmployerSearch] = useState("");
+  const [employerFilter, setEmployerFilter] = useState("Все");
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -679,6 +681,25 @@ export function AdminDashboard() {
     selectedResumeId && selectedUserDetails
       ? selectedUserDetails.resumes.find((resume) => resume.id === selectedResumeId)?.details ?? null
       : null;
+  const filteredEmployers = useMemo(() => {
+    const normalizedSearch = employerSearch.trim().toLowerCase();
+
+    return employersDirectory.filter((employer) => {
+      const matchesSearch =
+        normalizedSearch.length === 0 ||
+        employer.name.toLowerCase().includes(normalizedSearch) ||
+        employer.inn.includes(normalizedSearch) ||
+        employer.phone.toLowerCase().includes(normalizedSearch);
+
+      const matchesFilter =
+        employerFilter === "Все" ||
+        (employerFilter === "1–5 адресов" && employer.locationsCount >= 1 && employer.locationsCount <= 5) ||
+        (employerFilter === "6–10 адресов" && employer.locationsCount >= 6 && employer.locationsCount <= 10) ||
+        (employerFilter === "10+ адресов" && employer.locationsCount > 10);
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [employerFilter, employerSearch]);
 
   const resetProfilePanels = () => {
     setOpenedVerification(null);
@@ -1819,6 +1840,28 @@ export function AdminDashboard() {
                 </div>
               </div>
 
+              <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
+                <div className="flex flex-col lg:flex-row gap-3">
+                  <input
+                    type="search"
+                    value={employerSearch}
+                    onChange={(event) => setEmployerSearch(event.target.value)}
+                    placeholder="Поиск по названию, ИНН или номеру телефона..."
+                    className="flex-1 h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <select
+                    value={employerFilter}
+                    onChange={(event) => setEmployerFilter(event.target.value)}
+                    className="h-12 min-w-[220px] px-4 bg-background rounded-2xl border border-border/60 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    <option>Все</option>
+                    <option>1–5 адресов</option>
+                    <option>6–10 адресов</option>
+                    <option>10+ адресов</option>
+                  </select>
+                </div>
+              </div>
+
               <div className="overflow-hidden rounded-[24px] border border-border/60">
                 <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
                   <div>Лого + название</div>
@@ -1830,7 +1873,7 @@ export function AdminDashboard() {
                   <div className="text-center">Профиль</div>
                 </div>
                 <div className="divide-y divide-border/60 bg-background">
-                  {employersDirectory.map((employer) => (
+                  {filteredEmployers.map((employer) => (
                     <div key={employer.id} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-amber-100 text-sm font-semibold text-orange-700 shrink-0">
@@ -1855,6 +1898,11 @@ export function AdminDashboard() {
                       </div>
                     </div>
                   ))}
+                  {filteredEmployers.length === 0 && (
+                    <div className="px-4 py-10 md:px-5 text-center text-sm text-muted-foreground">
+                      По выбранным параметрам работодатели не найдены.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
