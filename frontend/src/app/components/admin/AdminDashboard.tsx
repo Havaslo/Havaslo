@@ -124,6 +124,8 @@ const shifts = [
   { id: 4, title: "Повар", company: "Додо Пицца", date: "1 июня", time: "14:00-23:00", rate: 800, status: "completed", workers: 2 },
 ];
 
+const shiftFilters = ["Все", "Активные", "Запланированные", "Завершенные"];
+
 const violationTypes: Record<string, { label: string; color: string }> = {
   no_show: { label: "Невыход", color: "bg-red-100 text-red-700" },
   late: { label: "Опоздание", color: "bg-yellow-100 text-yellow-700" },
@@ -904,6 +906,8 @@ export function AdminDashboard() {
   const [verificationComment, setVerificationComment] = useState("");
   const [employerSearch, setEmployerSearch] = useState("");
   const [employerFilter, setEmployerFilter] = useState("Все");
+  const [shiftSearch, setShiftSearch] = useState("");
+  const [shiftFilter, setShiftFilter] = useState("Все");
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -955,6 +959,26 @@ export function AdminDashboard() {
       return matchesSearch && matchesFilter;
     });
   }, [employerFilter, employerSearch]);
+
+  const filteredShifts = useMemo(() => {
+    const normalizedSearch = shiftSearch.trim().toLowerCase();
+
+    return shifts.filter((shift) => {
+      const matchesSearch =
+        normalizedSearch.length === 0 ||
+        shift.title.toLowerCase().includes(normalizedSearch) ||
+        shift.company.toLowerCase().includes(normalizedSearch) ||
+        shift.date.toLowerCase().includes(normalizedSearch);
+
+      const matchesFilter =
+        shiftFilter === "Все" ||
+        (shiftFilter === "Активные" && shift.status === "active") ||
+        (shiftFilter === "Запланированные" && shift.status === "scheduled") ||
+        (shiftFilter === "Завершенные" && shift.status === "completed");
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [shiftFilter, shiftSearch]);
 
   const resetProfilePanels = () => {
     setOpenedVerification(null);
@@ -2020,35 +2044,113 @@ export function AdminDashboard() {
         {/* Shifts */}
         {activeTab === "shifts" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Смены</h2>
-            <div className="bg-card rounded-3xl p-4 shadow-lg">
-              <input type="search" placeholder="Поиск смен..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
-              <div className="space-y-3">
-                {shifts.map((shift) => (
-                  <div key={shift.id} className="p-4 hover:bg-muted rounded-2xl transition-all">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h4 className="font-medium">{shift.title}</h4>
-                          <span className={`px-3 py-1 rounded-full text-xs ${
-                            shift.status === "active" ? "bg-green-100 text-green-700" :
-                            shift.status === "scheduled" ? "bg-blue-100 text-blue-700" :
-                            "bg-muted text-muted-foreground"
-                          }`}>
-                            {shift.status === "active" ? "Активна" : shift.status === "scheduled" ? "Запланирована" : "Завершена"}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-muted-foreground">
-                          <div>{shift.company}</div>
-                          <div>{shift.date}, {shift.time}</div>
-                          <div>{shift.rate} ₽/час</div>
-                          <div>{"applicants" in shift ? `Откликов: ${shift.applicants}` : `Работало: ${shift.workers}`}</div>
-                        </div>
-                      </div>
-                      <button className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm">Открыть</button>
-                    </div>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <Briefcase className="w-4 h-4" />
+                    Лента всех смен
                   </div>
-                ))}
+                  <h2 className="text-2xl md:text-4xl mb-2">Смены платформы</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Здесь собраны опубликованные смены с быстрым поиском, фильтрацией и переходом в полную карточку.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">1,234</div>
+                    <div className="text-xs text-white/70">Всего смен</div>
+                    <div className="text-[11px] text-white/55 mt-1">за текущий период</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">786</div>
+                    <div className="text-xs text-white/70">Активных</div>
+                    <div className="text-[11px] text-white/55 mt-1">идут сейчас</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">448</div>
+                    <div className="text-xs text-white/70">Завершено</div>
+                    <div className="text-[11px] text-white/55 mt-1">в архиве</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-[28px] p-4 md:p-5 shadow-lg border border-border/60">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-lg">Каталог смен</h3>
+                  <p className="text-sm text-muted-foreground">Список всех смен с работодателем, временем и статусом</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Быстрый просмотр карточки</span>
+                </div>
+              </div>
+
+              <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
+                <div className="flex flex-col lg:flex-row gap-3">
+                  <input
+                    type="search"
+                    value={shiftSearch}
+                    onChange={(event) => setShiftSearch(event.target.value)}
+                    placeholder="Поиск по названию смены, компании или дате..."
+                    className="flex-1 h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <select
+                    value={shiftFilter}
+                    onChange={(event) => setShiftFilter(event.target.value)}
+                    className="h-12 min-w-[220px] px-4 bg-background rounded-2xl border border-border/60 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    {shiftFilters.map((filter) => (
+                      <option key={filter}>{filter}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-[24px] border border-border/60">
+                <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
+                  <div>Смена</div>
+                  <div>Компания</div>
+                  <div>Дата и время</div>
+                  <div>Ставка</div>
+                  <div>Статус / отклики</div>
+                  <div className="text-center">Карточка</div>
+                </div>
+                <div className="divide-y divide-border/60 bg-background">
+                  {filteredShifts.map((shift) => (
+                    <div key={shift.id} className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-foreground">{shift.title}</div>
+                      </div>
+                      <div className="text-sm text-muted-foreground">{shift.company}</div>
+                      <div className="text-sm text-muted-foreground">{shift.date}, {shift.time}</div>
+                      <div className="text-sm text-foreground">{shift.rate} ₽/час</div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`px-3 py-1 rounded-full text-xs ${
+                          shift.status === "active" ? "bg-green-100 text-green-700" :
+                          shift.status === "scheduled" ? "bg-blue-100 text-blue-700" :
+                          "bg-muted text-muted-foreground"
+                        }`}>
+                          {shift.status === "active" ? "Активна" : shift.status === "scheduled" ? "Запланирована" : "Завершена"}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {"applicants" in shift ? `Откликов: ${shift.applicants}` : `Работало: ${shift.workers}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-center">
+                        <button
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
+                          aria-label={`Открыть карточку смены ${shift.title}`}
+                          onClick={() => navigate(`/employer/shifts/${shift.id}`)}
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
