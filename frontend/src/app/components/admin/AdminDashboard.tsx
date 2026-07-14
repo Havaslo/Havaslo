@@ -792,6 +792,7 @@ export function AdminDashboard() {
   const [activeUserProfileTab, setActiveUserProfileTab] = useState<UserProfileTab>("history");
   const [selectedEmployerId, setSelectedEmployerId] = useState<number | null>(null);
   const [activeEmployerProfileTab, setActiveEmployerProfileTab] = useState<EmployerProfileTab>("employees");
+  const [selectedEmployerShiftId, setSelectedEmployerShiftId] = useState<number | null>(null);
   const [openedVerification, setOpenedVerification] = useState<VerificationKind | null>(null);
   const [openedEmployerInnVerification, setOpenedEmployerInnVerification] = useState(false);
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
@@ -808,6 +809,7 @@ export function AdminDashboard() {
   const selectedUserDetails = selectedUserId ? userProfileDetails[selectedUserId as keyof typeof userProfileDetails] : null;
   const selectedEmployer = useMemo(() => employersDirectory.find((employer) => employer.id === selectedEmployerId) ?? null, [selectedEmployerId]);
   const selectedEmployerDetails = selectedEmployerId ? employerProfileDetails[selectedEmployerId as keyof typeof employerProfileDetails] : null;
+  const selectedEmployerShift = selectedEmployerDetails?.shifts.find((shift) => shift.id === selectedEmployerShiftId) ?? null;
   const openedVerificationData =
     openedVerification && selectedUserDetails
       ? openedVerification === "medbook"
@@ -847,6 +849,7 @@ export function AdminDashboard() {
 
   const resetEmployerPanels = () => {
     setOpenedEmployerInnVerification(false);
+    setSelectedEmployerShiftId(null);
     setVerificationComment("");
   };
 
@@ -2038,6 +2041,7 @@ export function AdminDashboard() {
                           onClick={() => {
                             setSelectedEmployerId(employer.id);
                             setActiveEmployerProfileTab("employees");
+                            setSelectedEmployerShiftId(null);
                           }}
                         >
                           <ExternalLink className="w-4 h-4" />
@@ -2208,7 +2212,7 @@ export function AdminDashboard() {
                                 <button
                                   key={shift.id}
                                   type="button"
-                                  onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
+                                  onClick={() => setSelectedEmployerShiftId(shift.id)}
                                   className="w-full rounded-2xl bg-muted/60 px-4 py-4 text-left transition-colors hover:bg-muted"
                                 >
                                   <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -2306,6 +2310,87 @@ export function AdminDashboard() {
                           <XCircle className="w-4 h-4" />
                           Отклонить
                         </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedEmployer && selectedEmployerDetails && selectedEmployerShift && (
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
+                <div className="absolute inset-0" onClick={() => setSelectedEmployerShiftId(null)} />
+                <div className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[32px] border border-border/60 bg-card shadow-2xl">
+                  <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border/60 bg-card px-6 py-5">
+                    <div>
+                      <h4 className="text-2xl">{selectedEmployerShift.title}</h4>
+                      <p className="mt-1 text-sm text-muted-foreground">{selectedEmployerShift.location}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEmployerShiftId(null)}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                      aria-label="Закрыть окно смены"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="grid gap-4 p-6 lg:grid-cols-[1.05fr_0.95fr]">
+                    <div className="space-y-4">
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-4 text-lg">Информация о смене</div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Дата</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.date}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Время</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.time}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Ставка</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.rate} ₽/час</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Статус</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.status === "active" ? "Активная" : selectedEmployerShift.status === "scheduled" ? "Запланированная" : "Завершённая"}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-2 text-lg">Детали</div>
+                        <p className="text-sm text-muted-foreground">
+                          Информация о смене открывается прямо в модальном окне админки, без перехода в основное приложение.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-lg">{selectedEmployerShift.peopleLabel}</div>
+                          <div className="text-sm text-muted-foreground">Связанные участники по статусу смены</div>
+                        </div>
+                        <div className="rounded-full bg-muted px-3 py-1.5 text-sm text-foreground">
+                          {selectedEmployerShift.peopleCount}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {Array.from({ length: selectedEmployerShift.peopleCount }).map((_, index) => (
+                          <div key={`${selectedEmployerShift.id}-${index}`} className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="flex items-center justify-between gap-3">
+                              <div>
+                                <div className="font-medium text-foreground">Исполнитель #{index + 1}</div>
+                                <div className="mt-1 text-sm text-muted-foreground">{selectedEmployerShift.peopleLabel}</div>
+                              </div>
+                              <div className="text-sm text-primary">Профиль доступен</div>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
