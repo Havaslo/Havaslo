@@ -1089,7 +1089,6 @@ export function AdminDashboard() {
             <XCircle className="w-4 h-4" />
             Отклонить
           </button>
-          <button className="px-4 py-2 bg-muted rounded-xl text-sm">Подробнее</button>
         </div>
       </div>
     );
@@ -2964,7 +2963,6 @@ export function AdminDashboard() {
                         <XCircle className="w-4 h-4" />
                         Отклонить
                       </button>
-                      <button className="px-4 py-2 bg-muted rounded-xl text-sm">Подробнее</button>
                     </div>
                   </div>
                 );
