@@ -2143,7 +2143,7 @@ export function AdminDashboard() {
                         <button
                           className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
                           aria-label={`Открыть карточку смены ${shift.title}`}
-                          onClick={() => navigate(`/employer/shifts/${shift.id}`)}
+                          onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
                         >
                           <ExternalLink className="w-4 h-4" />
                         </button>
