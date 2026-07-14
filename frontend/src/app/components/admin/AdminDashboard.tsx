@@ -134,7 +134,7 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
 type AnalyticsRange = "day" | "week" | "month" | "custom";
 type UserProfileTab = "history" | "complaints" | "achievements" | "reviews";
-type EmployerProfileTab = "employees" | "reviews";
+type EmployerProfileTab = "employees" | "reviews" | "shifts";
 type VerificationKind = "medbook" | "selfEmployment";
 type VerificationStatus = "approved" | "pending" | "rejected";
 
@@ -191,6 +191,7 @@ const userProfileTabs: { id: UserProfileTab; label: string }[] = [
 const employerProfileTabs: { id: EmployerProfileTab; label: string }[] = [
   { id: "employees", label: "Сотрудники" },
   { id: "reviews", label: "Отзывы" },
+  { id: "shifts", label: "Смены" },
 ];
 
 const employerProfileDetails = {
@@ -221,6 +222,11 @@ const employerProfileDetails = {
       { id: 1, author: "Максим Иванов", rating: 5, text: "Хорошая коммуникация и быстрый выход на смену.", date: "18 мая 2025" },
       { id: 2, author: "София Кузнецова", rating: 4, text: "Условия понятные, менеджер всегда на связи.", date: "11 мая 2025" },
     ],
+    shifts: [
+      { id: 101, title: "Бариста", date: "Сегодня", time: "08:00–16:00", rate: 520, location: "Coffee Lab · Патриаршие", status: "active", peopleLabel: "На смене", peopleCount: 2 },
+      { id: 102, title: "Старший бариста", date: "Завтра", time: "10:00–18:00", rate: 610, location: "Coffee Lab · Белорусская", status: "scheduled", peopleLabel: "Откликнувшиеся", peopleCount: 6 },
+      { id: 103, title: "Кассир", date: "18 мая", time: "12:00–20:00", rate: 480, location: "Coffee Lab · Хамовники", status: "completed", peopleLabel: "Были на смене", peopleCount: 3 },
+    ],
   },
   2: {
     description: "Крупная сеть ресторанов быстрого питания с постоянным набором сотрудников на кассу и кухню.",
@@ -245,6 +251,10 @@ const employerProfileDetails = {
     ],
     reviews: [
       { id: 1, author: "Дмитрий Орлов", rating: 3, text: "В целом нормально, но инструктаж занял дольше ожидаемого.", date: "7 мая 2025" },
+    ],
+    shifts: [
+      { id: 201, title: "Официант", date: "Сегодня", time: "11:00–19:00", rate: 540, location: "Burger King · Тверская", status: "active", peopleLabel: "На смене", peopleCount: 4 },
+      { id: 202, title: "Кассир", date: "Завтра", time: "09:00–17:00", rate: 490, location: "Burger King · Павелецкая", status: "scheduled", peopleLabel: "Откликнувшиеся", peopleCount: 8 },
     ],
   },
   3: {
@@ -272,6 +282,10 @@ const employerProfileDetails = {
     reviews: [
       { id: 1, author: "Елена Соколова", rating: 5, text: "Очень организованный работодатель, всё по времени и без сюрпризов.", date: "20 мая 2025" },
     ],
+    shifts: [
+      { id: 301, title: "Бариста", date: "Сегодня", time: "07:00–15:00", rate: 560, location: "Starbucks · Арбат", status: "active", peopleLabel: "На смене", peopleCount: 2 },
+      { id: 302, title: "Клинер", date: "21 мая", time: "06:00–10:00", rate: 430, location: "Starbucks · Сити", status: "scheduled", peopleLabel: "Откликнувшиеся", peopleCount: 5 },
+    ],
   },
   4: {
     description: "Логистическая компания с быстрым масштабированием и расширением адресной сети по складам и ПВЗ.",
@@ -297,6 +311,10 @@ const employerProfileDetails = {
     ],
     reviews: [
       { id: 1, author: "Игорь Смирнов", rating: 2, text: "Были изменения по точке в последний момент.", date: "3 июня 2025" },
+    ],
+    shifts: [
+      { id: 401, title: "Сборщик заказов", date: "Сегодня", time: "09:00–21:00", rate: 700, location: "Wildberries · Склад Сокол", status: "active", peopleLabel: "На смене", peopleCount: 7 },
+      { id: 402, title: "Оператор ПВЗ", date: "22 мая", time: "10:00–18:00", rate: 510, location: "Wildberries · ПВЗ Фили", status: "completed", peopleLabel: "Были на смене", peopleCount: 1 },
     ],
   },
 } as const;
@@ -2180,6 +2198,34 @@ export function AdminDashboard() {
                                   <div className="mb-1 text-sm text-foreground">{item.text}</div>
                                   <div className="text-sm text-muted-foreground">{item.date}</div>
                                 </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {activeEmployerProfileTab === "shifts" && (
+                            <div className="space-y-3">
+                              {selectedEmployerDetails.shifts.map((shift) => (
+                                <button
+                                  key={shift.id}
+                                  type="button"
+                                  onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
+                                  className="w-full rounded-2xl bg-muted/60 px-4 py-4 text-left transition-colors hover:bg-muted"
+                                >
+                                  <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                                    <div>
+                                      <div className="font-medium text-foreground">{shift.title}</div>
+                                      <div className="mt-1 text-sm text-muted-foreground">{shift.location}</div>
+                                    </div>
+                                    <div className="rounded-full border border-border/60 bg-background px-3 py-1.5 text-sm text-foreground self-start">
+                                      {shift.peopleLabel}: {shift.peopleCount}
+                                    </div>
+                                  </div>
+
+                                  <div className="grid gap-2 text-sm text-muted-foreground md:grid-cols-2">
+                                    <div>{shift.date} • {shift.time}</div>
+                                    <div>{shift.rate} ₽/час</div>
+                                  </div>
+                                </button>
                               ))}
                             </div>
                           )}
