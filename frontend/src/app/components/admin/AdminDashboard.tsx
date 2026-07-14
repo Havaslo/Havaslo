@@ -97,10 +97,57 @@ const usersOverviewStats = [
 ];
 
 const recentComplaints = [
-  { id: 1, from: "Максим И.", against: "Coffee Lab", reason: "Задержка оплаты", type: "payment_delay", status: "pending", date: "1 час назад" },
-  { id: 2, from: "Burger King", against: "Дмитрий М.", reason: "Не вышел на смену", type: "no_show", status: "reviewing", date: "3 часа назад" },
-  { id: 3, from: "Анна К.", against: "FastFood LLC", reason: "Пришёл в ненадлежащем состоянии", type: "condition", status: "pending", date: "5 часов назад" },
-  { id: 4, from: "Starbucks", against: "Игорь П.", reason: "Опоздание", type: "late", status: "closed", date: "1 день назад" },
+  {
+    id: 1,
+    from: "Максим И.",
+    against: "Coffee Lab",
+    reason: "Задержка оплаты",
+    type: "payment_delay",
+    status: "pending",
+    date: "1 час назад",
+    photos: [
+      "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  {
+    id: 2,
+    from: "Burger King",
+    against: "Дмитрий М.",
+    reason: "Не вышел на смену",
+    type: "no_show",
+    status: "reviewing",
+    date: "3 часа назад",
+    photos: [
+      "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  {
+    id: 3,
+    from: "Анна К.",
+    against: "FastFood LLC",
+    reason: "Пришёл в ненадлежащем состоянии",
+    type: "condition",
+    status: "pending",
+    date: "5 часов назад",
+    photos: [
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  {
+    id: 4,
+    from: "Starbucks",
+    against: "Игорь П.",
+    reason: "Опоздание",
+    type: "late",
+    status: "closed",
+    date: "1 день назад",
+    photos: [
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
 ];
 
 const reviews = [
@@ -2880,6 +2927,18 @@ export function AdminDashboard() {
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>После подтверждения нарушения — рейтинг снизится, возможно ограничение аккаунта</span>
                     </div>
+                    {c.photos && c.photos.length > 0 && (
+                      <div className="mb-3">
+                        <div className="mb-2 text-sm text-muted-foreground">Прикрепленные фото</div>
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                          {c.photos.map((photo, index) => (
+                            <div key={`${c.id}-${index}`} className="overflow-hidden rounded-2xl border border-border bg-muted">
+                              <img src={photo} alt={`Фото к жалобе ${index + 1}`} className="h-24 w-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-2">
                       <button className="px-4 py-2 bg-green-500 text-white rounded-xl text-sm flex items-center gap-1">
                         <CheckCircle className="w-4 h-4" />
