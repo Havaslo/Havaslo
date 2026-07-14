@@ -38,7 +38,6 @@ export function CompanyProfileScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shiftsError, setShiftsError] = useState<string | null>(null);
-  const [profileTab, setProfileTab] = useState<"overview" | "shifts">("overview");
   const [employerShifts, setEmployerShifts] = useState<Shift[]>([]);
   const [companyInfo, setCompanyInfo] = useState({
     name: profile?.company_name ?? "",
@@ -217,27 +216,6 @@ export function CompanyProfileScreen() {
       </div>
 
         <div className="px-6 py-6 space-y-6">
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1">
-          <button
-            onClick={() => setProfileTab("overview")}
-            className={`rounded-xl px-4 py-3 text-sm transition-all ${
-              profileTab === "overview" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-            }`}
-          >
-            О компании
-          </button>
-          <button
-            onClick={() => setProfileTab("shifts")}
-            className={`rounded-xl px-4 py-3 text-sm transition-all ${
-              profileTab === "shifts" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-            }`}
-          >
-            Смены
-          </button>
-        </div>
-
-        {profileTab === "overview" && (
-          <>
         {error && (
           <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
             {error}
@@ -295,6 +273,89 @@ export function CompanyProfileScreen() {
             <Pencil className="h-4 w-4" />
             Редактировать
           </button>
+        </div>
+
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg">Смены</h3>
+              <p className="text-sm text-muted-foreground">Список смен компании с переходом в полную карточку смены.</p>
+            </div>
+            <div className="rounded-2xl bg-muted px-3 py-2 text-sm text-foreground">
+              {employerShifts.length} всего
+            </div>
+          </div>
+
+          {shiftsError && (
+            <div className="mb-4 rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+              {shiftsError}
+            </div>
+          )}
+
+          {isShiftsLoading ? (
+            <div className="rounded-2xl bg-muted px-4 py-5 text-sm text-muted-foreground">
+              Загружаем смены компании...
+            </div>
+          ) : employerShifts.length === 0 ? (
+            <div className="rounded-2xl bg-muted px-4 py-5 text-sm text-muted-foreground">
+              У компании пока нет созданных смен.
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {shiftSections.map((section) => (
+                <div key={section.key} className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-base">{section.title}</h4>
+                    <span className="text-sm text-muted-foreground">{section.shifts.length}</span>
+                  </div>
+
+                  {section.shifts.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
+                      В разделе пока нет смен.
+                    </div>
+                  ) : (
+                    section.shifts.map((shift) => (
+                      <button
+                        key={shift.id}
+                        onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
+                        className="w-full rounded-2xl bg-muted p-4 text-left transition-all"
+                      >
+                        <div className="mb-3 flex items-start justify-between gap-3">
+                          <div>
+                            <div className="font-medium">{shift.title}</div>
+                            <div className="mt-1 text-sm text-muted-foreground">{shift.location.name}</div>
+                          </div>
+                          <span className="rounded-full bg-card px-3 py-1 text-xs text-primary">
+                            {getShiftStatusLabel(shift.status)}
+                          </span>
+                        </div>
+
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            <span>{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift)}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            <span>{shift.location.address}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            <span>{shift.spots_filled}/{shift.spots_total} мест занято</span>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
+                          <div className="text-lg text-primary">{shift.hourly_rate} ₽/час</div>
+                          <div className="text-sm text-foreground">Открыть смену</div>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
@@ -384,93 +445,6 @@ export function CompanyProfileScreen() {
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-          </>
-        )}
-
-        {profileTab === "shifts" && (
-          <div className="space-y-4">
-            {shiftsError && (
-              <div className="rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
-                {shiftsError}
-              </div>
-            )}
-
-            <div className="rounded-3xl border border-border bg-card p-5 shadow-none">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="text-lg">Смены компании</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">Откройте смену, чтобы посмотреть все детали и список исполнителей по статусу.</p>
-                </div>
-                <div className="rounded-2xl bg-muted px-3 py-2 text-sm text-foreground">
-                  {employerShifts.length} всего
-                </div>
-              </div>
-            </div>
-
-            {isShiftsLoading ? (
-              <div className="rounded-3xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-none">
-                Загружаем смены компании...
-              </div>
-            ) : employerShifts.length === 0 ? (
-              <div className="rounded-3xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-none">
-                У компании пока нет созданных смен.
-              </div>
-            ) : (
-              shiftSections.map((section) => (
-                <div key={section.key} className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base">{section.title}</h3>
-                    <span className="text-sm text-muted-foreground">{section.shifts.length}</span>
-                  </div>
-
-                  {section.shifts.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-border bg-card px-4 py-5 text-sm text-muted-foreground">
-                      В разделе пока нет смен.
-                    </div>
-                  ) : (
-                    section.shifts.map((shift) => (
-                      <button
-                        key={shift.id}
-                        onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
-                        className="w-full rounded-3xl border border-border bg-card p-5 text-left shadow-none transition-all"
-                      >
-                        <div className="mb-3 flex items-start justify-between gap-3">
-                          <div>
-                            <h4 className="text-lg">{shift.title}</h4>
-                            <p className="mt-1 text-sm text-muted-foreground">{shift.location.name}</p>
-                          </div>
-                          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">
-                            {getShiftStatusLabel(shift.status)}
-                          </span>
-                        </div>
-
-                        <div className="space-y-2 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4" />
-                            <span>{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift)}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{shift.location.address}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            <span>{shift.spots_filled}/{shift.spots_total} мест занято</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-                          <div className="text-xl text-primary">{shift.hourly_rate} ₽/час</div>
-                          <div className="text-sm text-foreground">Открыть смену</div>
-                        </div>
-                      </button>
-                    ))
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        )}
       </div>
       </div>
 
