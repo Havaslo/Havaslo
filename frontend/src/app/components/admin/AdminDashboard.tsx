@@ -2066,47 +2066,57 @@ export function AdminDashboard() {
                     </div>
 
                     <div className="p-5 md:p-6 space-y-6">
-                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                        <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
-                          <div className="mb-4 flex items-center justify-between gap-3">
-                            <h4 className="text-lg">Список созданных точек</h4>
-                            <span className="text-sm text-muted-foreground">{selectedEmployerDetails.locations.length} шт.</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenedEmployerInnVerification(true);
+                          setVerificationComment(selectedEmployerDetails.innStatus.document.comment ?? "");
+                        }}
+                        className="w-full rounded-3xl border border-border/60 bg-background px-5 py-5 text-left hover:border-primary hover:bg-muted/30 transition-colors"
+                      >
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                          <div>
+                            <div className="mb-3 text-sm text-muted-foreground">Проверка ИНН</div>
+                            <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                              selectedEmployerDetails.innStatus.variant === "success"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : selectedEmployerDetails.innStatus.variant === "danger"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-amber-100 text-amber-700"
+                            }`}>
+                              {selectedEmployerDetails.innStatus.status}
+                            </span>
                           </div>
-                          <div className="space-y-3">
-                            {selectedEmployerDetails.locations.map((location) => (
-                              <div key={location.id} className="rounded-2xl bg-muted/60 px-4 py-4">
-                                <div className="font-medium text-foreground">{location.name}</div>
-                                <div className="mt-1 text-sm text-muted-foreground">{location.address}</div>
-                                <div className="mt-2 text-sm text-muted-foreground">{location.contact}</div>
+                          <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[420px]">
+                            <div className="rounded-2xl border border-border/60 bg-muted/40 px-4 py-4">
+                              <div className="text-sm text-muted-foreground">Код</div>
+                              <div className="mt-1 text-lg font-medium text-foreground">{selectedEmployer.inn}</div>
+                            </div>
+                            <div className="rounded-2xl border border-border/60 bg-muted/40 px-4 py-4 flex flex-col justify-between">
+                              <div>
+                                <div className="text-sm text-muted-foreground">Действие</div>
+                                <div className="mt-1 text-sm text-foreground">Открыть проверку ИНН</div>
                               </div>
-                            ))}
+                              <div className="mt-3 text-sm text-primary">Перейти к проверке</div>
+                            </div>
                           </div>
                         </div>
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenedEmployerInnVerification(true);
-                            setVerificationComment(selectedEmployerDetails.innStatus.document.comment ?? "");
-                          }}
-                          className="rounded-3xl border border-border/60 bg-background px-5 py-5 text-left hover:border-primary hover:bg-muted/30 transition-colors"
-                        >
-                          <div className="mb-3 text-sm text-muted-foreground">Проверка ИНН</div>
-                          <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
-                            selectedEmployerDetails.innStatus.variant === "success"
-                              ? "bg-emerald-100 text-emerald-700"
-                              : selectedEmployerDetails.innStatus.variant === "danger"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-amber-100 text-amber-700"
-                          }`}>
-                            {selectedEmployerDetails.innStatus.status}
-                          </span>
-                          <div className="mt-4 rounded-2xl border border-border/60 bg-muted/40 px-4 py-4">
-                            <div className="text-sm text-muted-foreground">Код</div>
-                            <div className="mt-1 text-lg font-medium text-foreground">{selectedEmployer.inn}</div>
-                          </div>
-                          <div className="mt-3 text-sm text-primary">Открыть проверку ИНН</div>
-                        </button>
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                          <h4 className="text-lg">Список созданных точек</h4>
+                          <span className="text-sm text-muted-foreground">{selectedEmployerDetails.locations.length} шт.</span>
+                        </div>
+                        <div className="space-y-3">
+                          {selectedEmployerDetails.locations.map((location) => (
+                            <div key={location.id} className="rounded-2xl bg-muted/60 px-4 py-4">
+                              <div className="font-medium text-foreground">{location.name}</div>
+                              <div className="mt-1 text-sm text-muted-foreground">{location.address}</div>
+                              <div className="mt-2 text-sm text-muted-foreground">{location.contact}</div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
                       <div className="overflow-hidden rounded-3xl border border-border/60 bg-background">
