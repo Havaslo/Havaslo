@@ -2158,7 +2158,6 @@ export function AdminDashboard() {
                             }
 
                             setSelectedEmployerId(mappedShift.employerId);
-                            setActiveEmployerProfileTab("shifts");
                             setSelectedEmployerShiftId(mappedShift.shiftId);
                           }}
                         >
@@ -2170,6 +2169,157 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
+
+            {selectedEmployer && selectedEmployerDetails && selectedEmployerShift && selectedEmployerShiftContent && (
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
+                <div
+                  className="absolute inset-0"
+                  onClick={() => {
+                    setSelectedEmployerShiftId(null);
+                    setSelectedEmployerId(null);
+                  }}
+                />
+                <div className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[32px] border border-border/60 bg-card shadow-2xl">
+                  <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border/60 bg-card px-6 py-5">
+                    <div>
+                      <h4 className="text-2xl">{selectedEmployerShift.title}</h4>
+                      <p className="mt-1 text-sm text-muted-foreground">{selectedEmployer.name} • {selectedEmployerShift.location}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedEmployerShiftId(null);
+                        setSelectedEmployerId(null);
+                      }}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                      aria-label="Закрыть окно смены"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="grid gap-4 p-6 lg:grid-cols-[1.05fr_0.95fr]">
+                    <div className="space-y-4">
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-4 text-2xl">{selectedEmployerShift.title}</div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Дата</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.date}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Время</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.time}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Ставка</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.rate} ₽/час</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Статус</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.status === "active" ? "Активная" : selectedEmployerShift.status === "scheduled" ? "Запланированная" : "Завершённая"}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Мест</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.peopleCount} из {selectedEmployerShift.peopleCount}</div>
+                            <div className="mt-1 text-sm text-emerald-600">{selectedEmployerShift.status === "scheduled" ? "Есть отклики" : selectedEmployerShift.peopleLabel}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Оплата за смену</div>
+                            <div className="mt-1 text-3xl text-foreground">{selectedEmployerShift.rate * 8} ₽</div>
+                            <div className="mt-1 text-sm text-muted-foreground">из расчёта 8 часов</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Адрес</div>
+                        <p className="mb-4 text-sm text-muted-foreground">{selectedEmployerShiftContent.address}</p>
+                        <div className="rounded-2xl bg-muted/60 px-4 py-3">
+                          <div className="text-sm text-muted-foreground">Точка выхода</div>
+                          <div className="mt-1 text-foreground">{selectedEmployerShift.location}</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Описание</div>
+                        <p className="text-sm leading-relaxed text-muted-foreground">{selectedEmployerShiftContent.description}</p>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Требования</div>
+                        <div className="space-y-3">
+                          {selectedEmployerShiftContent.requirements.map((item) => (
+                            <div key={item} className="flex items-start gap-3">
+                              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                              </div>
+                              <span className="text-sm text-muted-foreground">{item}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Форма одежды</div>
+                        <p className="text-sm text-muted-foreground">{selectedEmployerShiftContent.dress}</p>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-4 text-lg">Фотографии</div>
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                          {selectedEmployerShiftContent.photos.map((photo, index) => (
+                            <div key={`${photo}-${index}`} className="overflow-hidden rounded-2xl bg-muted">
+                              <img src={photo} alt={`Фото смены ${index + 1}`} className="h-28 w-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-lg">{selectedEmployerShift.peopleLabel}</div>
+                          <div className="text-sm text-muted-foreground">Связанные участники по статусу смены</div>
+                        </div>
+                        <div className="rounded-full bg-muted px-3 py-1.5 text-sm text-foreground">
+                          {selectedEmployerShift.peopleCount}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {selectedEmployerShiftUsers.map((user) => (
+                          <button
+                            key={`${selectedEmployerShift.id}-${user.id}`}
+                            type="button"
+                            onClick={() => {
+                              setSelectedEmployerShiftId(null);
+                              setSelectedEmployerId(null);
+                              setActiveTab("users");
+                              setSelectedUserId(user.id);
+                              setActiveUserProfileTab("history");
+                            }}
+                            className="flex w-full items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-4 text-left transition-colors hover:bg-muted"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 via-white to-blue-100 text-sm font-semibold text-sky-700">
+                                {user.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate font-medium text-foreground">{user.name}</div>
+                                <div className="mt-1 text-sm text-muted-foreground">{selectedEmployerShift.peopleLabel}</div>
+                              </div>
+                            </div>
+                            <div className="text-sm text-primary">Открыть</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
