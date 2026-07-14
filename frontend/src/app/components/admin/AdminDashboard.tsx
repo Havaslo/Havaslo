@@ -126,6 +126,13 @@ const shifts = [
 
 const shiftFilters = ["Все", "Активные", "Запланированные", "Завершенные"];
 
+const adminShiftRouteMap: Record<number, { employerId: number; shiftId: number }> = {
+  1: { employerId: 1, shiftId: 101 },
+  2: { employerId: 2, shiftId: 201 },
+  3: { employerId: 3, shiftId: 301 },
+  4: { employerId: 4, shiftId: 401 },
+};
+
 const violationTypes: Record<string, { label: string; color: string }> = {
   no_show: { label: "Невыход", color: "bg-red-100 text-red-700" },
   late: { label: "Опоздание", color: "bg-yellow-100 text-yellow-700" },
@@ -2143,7 +2150,17 @@ export function AdminDashboard() {
                         <button
                           className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
                           aria-label={`Открыть карточку смены ${shift.title}`}
-                          onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
+                          onClick={() => {
+                            const mappedShift = adminShiftRouteMap[shift.id];
+
+                            if (!mappedShift) {
+                              return;
+                            }
+
+                            setSelectedEmployerId(mappedShift.employerId);
+                            setActiveEmployerProfileTab("shifts");
+                            setSelectedEmployerShiftId(mappedShift.shiftId);
+                          }}
                         >
                           <ExternalLink className="w-4 h-4" />
                         </button>
