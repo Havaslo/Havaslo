@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 import {
   Users, Briefcase, Building2, Flag, TrendingUp, AlertCircle, Menu, X, Star,
-  BarChart2, CheckCircle, XCircle, Clock, MessageSquare
+  BarChart2, CheckCircle, XCircle, Clock, MessageSquare, CalendarDays
 } from "lucide-react";
 import {
   Area,
@@ -19,6 +21,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Calendar } from "../ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 const stats = [
   { label: "Всего пользователей", value: "12,847", change: "+342", icon: Users, color: "from-[#FF6B00] to-[#FF8533]" },
@@ -119,6 +123,11 @@ export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
+  const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
+    from: new Date(2025, 4, 1),
+    to: new Date(2025, 4, 31),
+  });
+  const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(2025, 4, 1));
   const navigate = useNavigate();
 
   const navItems: { id: Tab; label: string; icon: typeof TrendingUp; badge?: string }[] = [
@@ -167,6 +176,26 @@ export function AdminDashboard() {
     { id: "month", label: "Месяц" },
     { id: "custom", label: "Свой промежуток" },
   ];
+
+  const getRangeLabel = () => {
+    if (analyticsRange === "day") {
+      return format(new Date(2025, 4, 31), "d MMMM yyyy", { locale: ru });
+    }
+
+    if (analyticsRange === "week") {
+      return "26 мая — 1 июня 2025";
+    }
+
+    if (analyticsRange === "month") {
+      return format(selectedMonth, "LLLL yyyy", { locale: ru });
+    }
+
+    if (customRange.from && customRange.to) {
+      return `${format(customRange.from, "d MMM", { locale: ru })} — ${format(customRange.to, "d MMM yyyy", { locale: ru })}`;
+    }
+
+    return "Выберите период";
+  };
 
   return (
     <div className="h-screen flex flex-col md:flex-row bg-background">
@@ -382,33 +411,115 @@ export function AdminDashboard() {
 
             <div className="grid grid-cols-1 gap-4 mb-5">
               <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                  <div>
+                    <h3 className="text-base">Период аналитики</h3>
+                    <p className="text-sm text-muted-foreground">Один переключатель для всех графиков ниже</p>
+                  </div>
+                  <div className="flex flex-col md:flex-row md:items-center gap-3">
+                    <div className="inline-flex flex-wrap gap-2 rounded-2xl bg-muted/60 p-1.5">
+                      {rangeOptions.map((option) => (
+                        <button
+                          key={option.id}
+                          type="button"
+                          onClick={() => setAnalyticsRange(option.id)}
+                          className={`px-4 py-2 rounded-xl text-sm transition-colors ${
+                            analyticsRange === option.id
+                              ? "bg-primary text-primary-foreground shadow-sm"
+                              : "text-muted-foreground hover:bg-background"
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {(analyticsRange === "day" || analyticsRange === "week" || analyticsRange === "custom") && (
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className="h-11 min-w-[250px] px-4 rounded-2xl border border-border bg-background flex items-center justify-between text-sm shadow-sm hover:bg-muted/50 transition-colors"
+                          >
+                            <span className="flex items-center gap-2">
+                              <CalendarDays className="w-4 h-4 text-primary" />
+                              {getRangeLabel()}
+                            </span>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 rounded-2xl" align="end">
+                          <Calendar
+                            mode={analyticsRange === "custom" ? "range" : "single"}
+                            selected={analyticsRange === "custom" ? customRange : customRange.from}
+                            onSelect={(value) => {
+                              if (analyticsRange === "custom") {
+                                setCustomRange((value as { from?: Date; to?: Date }) ?? {});
+                              } else if (value instanceof Date) {
+                                setCustomRange({ from: value, to: value });
+                              }
+                            }}
+                            numberOfMonths={analyticsRange === "custom" ? 2 : 1}
+                            defaultMonth={customRange.from}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    )}
+
+                    {analyticsRange === "month" && (
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className="h-11 min-w-[220px] px-4 rounded-2xl border border-border bg-background flex items-center justify-between text-sm shadow-sm hover:bg-muted/50 transition-colors"
+                          >
+                            <span className="flex items-center gap-2">
+                              <CalendarDays className="w-4 h-4 text-primary" />
+                              {getRangeLabel()}
+                            </span>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64 rounded-2xl" align="end">
+                          <div className="grid grid-cols-2 gap-2">
+                            {Array.from({ length: 12 }).map((_, index) => {
+                              const monthDate = new Date(2025, index, 1);
+                              const isActive = selectedMonth.getMonth() === index;
+
+                              return (
+                                <button
+                                  key={index}
+                                  type="button"
+                                  onClick={() => setSelectedMonth(monthDate)}
+                                  className={`px-3 py-2 rounded-xl text-sm text-left transition-colors ${
+                                    isActive
+                                      ? "bg-primary text-primary-foreground"
+                                      : "bg-muted/50 hover:bg-muted text-foreground"
+                                  }`}
+                                >
+                                  {format(monthDate, "LLLL", { locale: ru })}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
                 <div className="flex items-center justify-between mb-5 gap-3">
                   <div>
                     <h3 className="text-base">Частота создания смен</h3>
                     <p className="text-sm text-muted-foreground">Сколько новых смен публикуют по дням недели</p>
                   </div>
-                  <div className="flex flex-wrap gap-2 justify-end">
-                    {rangeOptions.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setAnalyticsRange(option.id)}
-                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
-                          analyticsRange === option.id
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-background text-muted-foreground border-border hover:bg-muted"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
+                  <div className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100 text-xs">
+                    {getRangeLabel()}
                   </div>
                 </div>
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
-                  <div className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100 text-xs">
-                    пик в пятницу
-                  </div>
+                  <div className="text-sm text-muted-foreground">Выбранный период применяется ко всем графикам</div>
+                  <div className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100 text-xs">пик в пятницу</div>
                 </div>
                 <div className="h-72 rounded-[24px] bg-gradient-to-br from-orange-50/80 via-background to-amber-50/60 border border-orange-100/70 p-4">
                   <ResponsiveContainer width="100%" height="100%">
@@ -438,28 +549,11 @@ export function AdminDashboard() {
                     <h3 className="text-base">Среднее время жизни карточки смены</h3>
                     <p className="text-sm text-muted-foreground">Сколько часов в среднем смена остаётся активной</p>
                   </div>
-                  <div className="flex flex-wrap gap-2 justify-end">
-                    {rangeOptions.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setAnalyticsRange(option.id)}
-                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
-                          analyticsRange === option.id
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-background text-muted-foreground border-border hover:bg-muted"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
+                  <div className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs">{getRangeLabel()}</div>
                 </div>
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
-                  <div className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs">
-                    среднее 12.9 ч
-                  </div>
+                  <div className="text-sm text-muted-foreground">Вертикальная гистограмма по выбранному периоду</div>
+                  <div className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs">среднее 12.9 ч</div>
                 </div>
                 <div className="h-72 rounded-[24px] bg-gradient-to-br from-sky-50/80 via-background to-cyan-50/70 border border-sky-100/70 p-4">
                   <ResponsiveContainer width="100%" height="100%">
@@ -484,25 +578,10 @@ export function AdminDashboard() {
                     <h3 className="text-base">Новые работодатели и работники</h3>
                     <p className="text-sm text-muted-foreground">Две кривые роста по неделям</p>
                   </div>
-                  <div className="flex flex-wrap gap-2 justify-end">
-                    {rangeOptions.map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setAnalyticsRange(option.id)}
-                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
-                          analyticsRange === option.id
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-background text-muted-foreground border-border hover:bg-muted"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
+                  <div className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs">{getRangeLabel()}</div>
                 </div>
                 <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
-                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
+                  <div className="text-sm text-muted-foreground">Сравнение роста новых работодателей и работников</div>
                   <div className="flex items-center gap-4 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full bg-[#FF6B00]" />
