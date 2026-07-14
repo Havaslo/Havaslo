@@ -3693,20 +3693,6 @@ export function AdminDashboard() {
                   />
                 </div>
 
-                <div className="space-y-2 md:col-span-2">
-                  <label className="text-sm font-medium">Иллюстрация</label>
-                  <input
-                    type="file"
-                    accept=".svg,image/svg+xml"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      setAchievementForm((current) => ({ ...current, illustration: file ? file.name : current.illustration }));
-                    }}
-                    className="flex h-12 w-full cursor-pointer rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm file:mr-4 file:rounded-xl file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                  <p className="text-xs text-muted-foreground">Загрузите векторный файл SVG для иллюстрации достижения.</p>
-                </div>
-
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Статус</label>
                   <select
@@ -3772,6 +3758,20 @@ export function AdminDashboard() {
                       />
                     </div>
                   </div>
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">Иллюстрация</label>
+                  <input
+                    type="file"
+                    accept=".svg,image/svg+xml"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      setAchievementForm((current) => ({ ...current, illustration: file ? file.name : current.illustration }));
+                    }}
+                    className="flex h-12 w-full cursor-pointer rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm file:mr-4 file:rounded-xl file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <p className="text-xs text-muted-foreground">Загрузите векторный файл SVG для иллюстрации достижения.</p>
                 </div>
               </div>
             </div>
