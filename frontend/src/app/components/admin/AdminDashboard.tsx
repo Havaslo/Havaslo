@@ -20,9 +20,11 @@ const analyticsData = {
   deficitCategories: ["Повар", "Бармен", "Грузчик"],
   peakHours: ["09:00–10:00", "18:00–20:00"],
   peakDays: ["Пятница", "Суббота"],
-  problemShifts: [
-    { company: "FastFood LLC", issue: "3 невыхода за неделю", severity: "high" },
-    { company: "Delivery Co.", issue: "Низкая ставка — мало откликов", severity: "medium" },
+  riskSignals: [
+    { title: "Задержки выплат", issue: "12 кейсов ждут проверки больше 24 часов", severity: "high" },
+    { title: "Невыходы на смены", issue: "У 8 исполнителей повторные неявки за неделю", severity: "medium" },
+    { title: "Жалобы на компании", issue: "3 работодателя получили сразу несколько новых обращений", severity: "high" },
+    { title: "Негативные отзывы", issue: "За сутки зафиксирован всплеск оценок 1–2 звезды", severity: "medium" },
   ],
 };
 
@@ -333,24 +335,24 @@ export function AdminDashboard() {
                 <div>
                   <h3 className="text-base flex items-center gap-2">
                     <Flag className="w-5 h-5 text-orange-500" />
-                    Проблемные точки
+                    Зоны внимания
                   </h3>
-                  <p className="text-sm text-muted-foreground">Сигналы, на которые стоит обратить внимание в первую очередь</p>
+                  <p className="text-sm text-muted-foreground">Операционные риски, которые действительно важны для контроля платформы</p>
                 </div>
                 <div className="text-xs px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100">
-                  {analyticsData.problemShifts.length} активных сигнала
+                  {analyticsData.riskSignals.length} активных сигнала
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {analyticsData.problemShifts.map((p, i) => (
+                {analyticsData.riskSignals.map((p, i) => (
                   <div
                     key={i}
                     className={`rounded-3xl p-4 border ${p.severity === "high" ? "bg-gradient-to-br from-red-50 to-white border-red-100" : "bg-gradient-to-br from-yellow-50 to-white border-yellow-100"}`}
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div>
-                        <div className={`text-sm font-medium ${p.severity === "high" ? "text-red-700" : "text-yellow-700"}`}>{p.company}</div>
-                        <div className="text-xs text-muted-foreground mt-1">Компания с аномальным паттерном по сменам</div>
+                        <div className={`text-sm font-medium ${p.severity === "high" ? "text-red-700" : "text-yellow-700"}`}>{p.title}</div>
+                        <div className="text-xs text-muted-foreground mt-1">Требует внимания со стороны админки</div>
                       </div>
                       <span className={`px-2.5 py-1 rounded-full text-xs ${p.severity === "high" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>
                         {p.severity === "high" ? "Высокий риск" : "Средний риск"}
