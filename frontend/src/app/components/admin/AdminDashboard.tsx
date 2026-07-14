@@ -134,6 +134,51 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
 type AnalyticsRange = "day" | "week" | "month" | "custom";
 type UserProfileTab = "history" | "complaints" | "achievements" | "reviews";
+type VerificationKind = "medbook" | "selfEmployment";
+type VerificationStatus = "approved" | "pending" | "rejected";
+
+type VerificationDocument = {
+  title: string;
+  fileName: string;
+  preview: string;
+  submittedAt: string;
+  status: VerificationStatus;
+  comment?: string;
+};
+
+type ResumeDetails = {
+  id: number;
+  title: string;
+  updatedAt: string;
+  status: string;
+  role: string;
+  about: string;
+  skills: string[];
+  experience: string;
+  area: string;
+  permissions: string[];
+};
+
+type UserComplaint = {
+  id: number;
+  from: string;
+  against: string;
+  reason: string;
+  type: keyof typeof violationTypes;
+  status: "pending" | "reviewing" | "closed";
+  date: string;
+  note: string;
+};
+
+type UserAchievement = {
+  id: number;
+  title: string;
+  description: string;
+  icon: string;
+  progress: number;
+  total: number;
+  earned: boolean;
+};
 
 const userProfileTabs: { id: UserProfileTab; label: string }[] = [
   { id: "history", label: "История смен" },
@@ -154,11 +199,65 @@ const userProfileDetails = {
     streak: "9 смен подряд",
     topRank: "#12",
     level: "Профи",
-    medbook: { status: "Действует до 14.09.2026", variant: "success" },
-    selfEmployment: { status: "Подтверждена", variant: "info" },
+    medbook: {
+      status: "Действует до 14.09.2026",
+      variant: "success",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_maxim_ivanov.pdf",
+        preview: "Скан медкнижки · стр. 1/3",
+        submittedAt: "Загружено 13 мая 2025",
+        status: "approved",
+      },
+    },
+    selfEmployment: {
+      status: "Подтверждена",
+      variant: "info",
+      document: {
+        title: "Справка о постановке на учёт",
+        fileName: "self-employed_maxim_ivanov.pdf",
+        preview: "Справка из приложения «Мой налог»",
+        submittedAt: "Загружено 14 мая 2025",
+        status: "approved",
+      },
+    },
     resumes: [
-      { id: 1, title: "Бариста", subtitle: "Кофейни, касса, сервис", updatedAt: "Обновлено 2 дня назад" },
-      { id: 2, title: "Курьер", subtitle: "Пешие доставки по району", updatedAt: "Обновлено 9 дней назад" },
+      {
+        id: 1,
+        title: "Бариста",
+        subtitle: "Кофейни, касса, сервис",
+        updatedAt: "Обновлено 2 дня назад",
+        details: {
+          id: 1,
+          title: "Бариста · сервис и касса",
+          updatedAt: "Обновлено 2 дня назад",
+          status: "Основное",
+          role: "Бариста",
+          about: "Уверенно работаю с кассой, умею быстро обслуживать гостей и поддерживать порядок на точке.",
+          skills: ["Работа с кассой", "Общение с гостями", "Приготовление кофе"],
+          experience: "1–2 года",
+          area: "Москва, Патриаршие",
+          permissions: ["Совершеннолетний", "Готов к ночным сменам"],
+        },
+      },
+      {
+        id: 2,
+        title: "Курьер",
+        subtitle: "Пешие доставки по району",
+        updatedAt: "Обновлено 9 дней назад",
+        details: {
+          id: 2,
+          title: "Курьер · доставки по району",
+          updatedAt: "Обновлено 1 неделю назад",
+          status: "Черновик",
+          role: "Курьер",
+          about: "Знаю район, быстро ориентируюсь на местности и могу брать короткие срочные доставки.",
+          skills: ["Ориентация по району", "Пунктуальность"],
+          experience: "До 6 месяцев",
+          area: "Москва, Хамовники",
+          permissions: ["Совершеннолетний"],
+        },
+      },
     ],
     history: [
       { id: 1, shift: "Бариста", company: "Coffee Lab", date: "12 мая 2025", result: "Смена завершена", income: "4 800 ₽" },
@@ -166,9 +265,14 @@ const userProfileDetails = {
       { id: 3, shift: "Курьер", company: "Fresh Box", date: "30 апреля 2025", result: "Смена завершена", income: "3 900 ₽" },
     ],
     complaints: [
-      { id: 1, title: "Опоздание на смену", date: "2 мая 2025", status: "Закрыта", description: "Работодатель подтвердил опоздание на 12 минут." },
+      { id: 1, from: "Coffee Lab", against: "Максим Иванов", reason: "Опоздание на смену", type: "late", status: "closed", date: "2 мая 2025", note: "Работодатель подтвердил опоздание на 12 минут." },
     ],
-    achievements: ["20 смен без отмен", "Рейтинг выше 4.8", "Любимчик 3 компаний"],
+    achievements: [
+      { id: 1, title: "Быстрый старт", description: "5 смен за неделю", icon: "⚡", progress: 5, total: 5, earned: true },
+      { id: 2, title: "Пунктуальный", description: "10 смен без опозданий", icon: "⏰", progress: 10, total: 10, earned: true },
+      { id: 3, title: "Любимчик", description: "50 пятизвёздочных отзывов", icon: "💫", progress: 41, total: 50, earned: false },
+      { id: 4, title: "Звезда района", description: "Топ-3 по Патриаршим", icon: "📍", progress: 1, total: 1, earned: true },
+    ],
     reviews: [
       { id: 1, author: "Coffee Lab", rating: 5, text: "Очень собранный и вежливый сотрудник.", date: "13 мая 2025" },
       { id: 2, author: "Burger Point", rating: 5, text: "Приехал заранее, быстро включился в работу.", date: "9 мая 2025" },
@@ -185,17 +289,58 @@ const userProfileDetails = {
     streak: "5 смен подряд",
     topRank: "#28",
     level: "Опытный",
-    medbook: { status: "Действует до 01.11.2025", variant: "success" },
-    selfEmployment: { status: "Не подключена", variant: "muted" },
+    medbook: {
+      status: "Действует до 01.11.2025",
+      variant: "success",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_anna_petrova.pdf",
+        preview: "Скан медкнижки · стр. 1/2",
+        submittedAt: "Загружено 10 мая 2025",
+        status: "pending",
+      },
+    },
+    selfEmployment: {
+      status: "Не подключена",
+      variant: "muted",
+      document: {
+        title: "Справка о самозанятости",
+        fileName: "self-employed_anna_petrova.pdf",
+        preview: "Загрузка ожидает проверки",
+        submittedAt: "Загружено 11 мая 2025",
+        status: "pending",
+      },
+    },
     resumes: [
-      { id: 1, title: "Официант", subtitle: "Сервис, работа в зале", updatedAt: "Обновлено вчера" },
+      {
+        id: 1,
+        title: "Официант",
+        subtitle: "Сервис, работа в зале",
+        updatedAt: "Обновлено вчера",
+        details: {
+          id: 3,
+          title: "Официант · сервис и зал",
+          updatedAt: "Обновлено вчера",
+          status: "Основное",
+          role: "Официант",
+          about: "Легко общаюсь с гостями, умею держать темп в загруженные часы и работать по стандартам сервиса.",
+          skills: ["Работа в зале", "Сервис", "Работа с меню"],
+          experience: "6–12 месяцев",
+          area: "Москва, Белорусская",
+          permissions: ["Несовершеннолетний сотрудник", "Только дневные смены"],
+        },
+      },
     ],
     history: [
       { id: 1, shift: "Официант", company: "Brunch Daily", date: "15 мая 2025", result: "Смена завершена", income: "4 500 ₽" },
       { id: 2, shift: "Хостес", company: "Terrace Hall", date: "10 мая 2025", result: "Смена завершена", income: "3 700 ₽" },
     ],
     complaints: [],
-    achievements: ["Первая 10 смен", "Без прогулов", "Высокая оценка сервиса"],
+    achievements: [
+      { id: 1, title: "Быстрый старт", description: "5 смен за неделю", icon: "⚡", progress: 5, total: 5, earned: true },
+      { id: 2, title: "Без отмен", description: "10 смен без единой отмены", icon: "🛡️", progress: 10, total: 10, earned: true },
+      { id: 3, title: "Любимчик", description: "50 пятизвёздочных отзывов", icon: "💫", progress: 12, total: 50, earned: false },
+    ],
     reviews: [
       { id: 1, author: "Brunch Daily", rating: 5, text: "Отлично общается с гостями и быстро учится.", date: "16 мая 2025" },
     ],
@@ -211,19 +356,60 @@ const userProfileDetails = {
     streak: "1 смена подряд",
     topRank: "#96",
     level: "Новичок",
-    medbook: { status: "Отсутствует", variant: "danger" },
-    selfEmployment: { status: "Подтверждена", variant: "info" },
+    medbook: {
+      status: "Отсутствует",
+      variant: "danger",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_igor_smirnov.pdf",
+        preview: "Загружен неполный документ",
+        submittedAt: "Загружено 4 мая 2025",
+        status: "rejected",
+        comment: "Не видна печать медицинского учреждения и срок действия.",
+      },
+    },
+    selfEmployment: {
+      status: "Подтверждена",
+      variant: "info",
+      document: {
+        title: "Справка о постановке на учёт",
+        fileName: "self-employed_igor_smirnov.pdf",
+        preview: "Справка из приложения «Мой налог»",
+        submittedAt: "Загружено 5 мая 2025",
+        status: "approved",
+      },
+    },
     resumes: [
-      { id: 1, title: "Грузчик", subtitle: "Погрузка, разгрузка, склад", updatedAt: "Обновлено 5 дней назад" },
+      {
+        id: 1,
+        title: "Грузчик",
+        subtitle: "Погрузка, разгрузка, склад",
+        updatedAt: "Обновлено 5 дней назад",
+        details: {
+          id: 4,
+          title: "Грузчик · склад и разгрузка",
+          updatedAt: "Обновлено 5 дней назад",
+          status: "Основное",
+          role: "Грузчик",
+          about: "Готов к физической работе, умею быстро включаться в складские процессы и соблюдать технику безопасности.",
+          skills: ["Погрузка", "Разгрузка", "Складские работы"],
+          experience: "До 6 месяцев",
+          area: "Москва, Сокол",
+          permissions: ["Совершеннолетний", "Готов к тяжёлым сменам"],
+        },
+      },
     ],
     history: [
       { id: 1, shift: "Грузчик", company: "City Store", date: "11 мая 2025", result: "Смена завершена", income: "3 200 ₽" },
     ],
     complaints: [
-      { id: 1, title: "Невыход на смену", date: "5 мая 2025", status: "На рассмотрении", description: "Работодатель ожидает комментарий пользователя." },
-      { id: 2, title: "Нарушение дресс-кода", date: "27 апреля 2025", status: "Закрыта", description: "Предупреждение без блокировки." },
+      { id: 1, from: "City Store", against: "Игорь Смирнов", reason: "Невыход на смену", type: "no_show", status: "reviewing", date: "5 мая 2025", note: "Работодатель ожидает комментарий пользователя." },
+      { id: 2, from: "Warehouse Hub", against: "Игорь Смирнов", reason: "Нарушение дресс-кода", type: "condition", status: "closed", date: "27 апреля 2025", note: "Предупреждение без блокировки." },
     ],
-    achievements: ["Первая смена"],
+    achievements: [
+      { id: 1, title: "Первый выход", description: "Завершить первую смену", icon: "🌱", progress: 1, total: 1, earned: true },
+      { id: 2, title: "Марафонец", description: "30 дней подряд", icon: "🏃", progress: 3, total: 30, earned: false },
+    ],
     reviews: [
       { id: 1, author: "City Store", rating: 4, text: "Хорошо отработал, но нужна стабильность.", date: "12 мая 2025" },
     ],
@@ -239,18 +425,77 @@ const userProfileDetails = {
     streak: "14 смен подряд",
     topRank: "#3",
     level: "Эксперт",
-    medbook: { status: "Проверена и действительна", variant: "success" },
-    selfEmployment: { status: "Подтверждена", variant: "info" },
+    medbook: {
+      status: "Проверена и действительна",
+      variant: "success",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_elena_sokolova.pdf",
+        preview: "Скан медкнижки · все страницы доступны",
+        submittedAt: "Загружено 28 апреля 2025",
+        status: "approved",
+      },
+    },
+    selfEmployment: {
+      status: "Подтверждена",
+      variant: "info",
+      document: {
+        title: "Справка о постановке на учёт",
+        fileName: "self-employed_elena_sokolova.pdf",
+        preview: "Справка из приложения «Мой налог»",
+        submittedAt: "Загружено 28 апреля 2025",
+        status: "approved",
+      },
+    },
     resumes: [
-      { id: 1, title: "Повар", subtitle: "Горячий цех, заготовки", updatedAt: "Обновлено 3 дня назад" },
-      { id: 2, title: "Су-шеф", subtitle: "Управление сменой кухни", updatedAt: "Обновлено 12 дней назад" },
+      {
+        id: 1,
+        title: "Повар",
+        subtitle: "Горячий цех, заготовки",
+        updatedAt: "Обновлено 3 дня назад",
+        details: {
+          id: 5,
+          title: "Повар · горячий цех",
+          updatedAt: "Обновлено 3 дня назад",
+          status: "Основное",
+          role: "Повар",
+          about: "Работаю на горячем цехе, хорошо держу темп и умею быстро входить в процессы кухни.",
+          skills: ["Горячий цех", "Заготовки", "Соблюдение СанПиН"],
+          experience: "3–5 лет",
+          area: "Москва, Арбат",
+          permissions: ["Совершеннолетний", "Готова к ночным сменам"],
+        },
+      },
+      {
+        id: 2,
+        title: "Су-шеф",
+        subtitle: "Управление сменой кухни",
+        updatedAt: "Обновлено 12 дней назад",
+        details: {
+          id: 6,
+          title: "Су-шеф · управление сменой",
+          updatedAt: "Обновлено 12 дней назад",
+          status: "Черновик",
+          role: "Су-шеф",
+          about: "Могу координировать кухню, помогать в распределении задач и поддерживать стандарты выдачи.",
+          skills: ["Управление сменой", "Контроль качества", "Обучение сотрудников"],
+          experience: "Более 5 лет",
+          area: "Москва, Центр",
+          permissions: ["Совершеннолетний", "Полная занятость"],
+        },
+      },
     ],
     history: [
       { id: 1, shift: "Повар", company: "Urban Kitchen", date: "18 мая 2025", result: "Смена завершена", income: "6 800 ₽" },
       { id: 2, shift: "Повар", company: "Family Bistro", date: "13 мая 2025", result: "Смена завершена", income: "6 300 ₽" },
     ],
     complaints: [],
-    achievements: ["Топ-3 недели", "30 смен", "Ноль жалоб", "Супернадежность"],
+    achievements: [
+      { id: 1, title: "Профессионал", description: "50 смен", icon: "💎", progress: 31, total: 50, earned: false },
+      { id: 2, title: "Без отмен", description: "50 смен без единой отмены", icon: "🛡️", progress: 31, total: 50, earned: false },
+      { id: 3, title: "Топ района", description: "Топ-3 по району", icon: "📍", progress: 1, total: 1, earned: true },
+      { id: 4, title: "Пунктуальный", description: "10 смен без опозданий", icon: "⏰", progress: 10, total: 10, earned: true },
+    ],
     reviews: [
       { id: 1, author: "Urban Kitchen", rating: 5, text: "Сильный специалист, можно ставить на загруженные дни.", date: "19 мая 2025" },
       { id: 2, author: "Family Bistro", rating: 5, text: "Все четко, аккуратно и очень профессионально.", date: "14 мая 2025" },
@@ -267,16 +512,55 @@ const userProfileDetails = {
     streak: "0",
     topRank: "#154",
     level: "Старт",
-    medbook: { status: "Отсутствует", variant: "danger" },
-    selfEmployment: { status: "Не подключена", variant: "muted" },
+    medbook: {
+      status: "Отсутствует",
+      variant: "danger",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_dmitry_orlov.pdf",
+        preview: "Файл не загружен",
+        submittedAt: "Документ не предоставлен",
+        status: "pending",
+      },
+    },
+    selfEmployment: {
+      status: "Не подключена",
+      variant: "muted",
+      document: {
+        title: "Справка о самозанятости",
+        fileName: "self-employed_dmitry_orlov.pdf",
+        preview: "Файл не загружен",
+        submittedAt: "Документ не предоставлен",
+        status: "pending",
+      },
+    },
     resumes: [
-      { id: 1, title: "Промоутер", subtitle: "Раздача листовок, акции", updatedAt: "Обновлено 1 день назад" },
+      {
+        id: 1,
+        title: "Промоутер",
+        subtitle: "Раздача листовок, акции",
+        updatedAt: "Обновлено 1 день назад",
+        details: {
+          id: 7,
+          title: "Промоутер · акции и раздача материалов",
+          updatedAt: "Обновлено 1 день назад",
+          status: "Основное",
+          role: "Промоутер",
+          about: "Легко иду на контакт с людьми, могу работать на раздаче и в промо-акциях в торговых точках.",
+          skills: ["Коммуникация", "Промо-акции", "Работа на улице"],
+          experience: "Без опыта",
+          area: "Москва, Юго-Запад",
+          permissions: ["Совершеннолетний"],
+        },
+      },
     ],
     history: [],
     complaints: [
-      { id: 1, title: "Отмена в день смены", date: "6 мая 2025", status: "Закрыта", description: "С пользователя списаны баллы надежности." },
+      { id: 1, from: "Promo Star", against: "Дмитрий Орлов", reason: "Отмена в день смены", type: "no_show", status: "closed", date: "6 мая 2025", note: "С пользователя списаны баллы надежности." },
     ],
-    achievements: ["Первый отклик"],
+    achievements: [
+      { id: 1, title: "Первый отклик", description: "Откликнуться на первую смену", icon: "🌱", progress: 1, total: 1, earned: true },
+    ],
     reviews: [],
   },
   6: {
@@ -290,18 +574,76 @@ const userProfileDetails = {
     streak: "8 смен подряд",
     topRank: "#9",
     level: "Профи",
-    medbook: { status: "Действует до 20.12.2025", variant: "success" },
-    selfEmployment: { status: "Подтверждена", variant: "info" },
+    medbook: {
+      status: "Действует до 20.12.2025",
+      variant: "success",
+      document: {
+        title: "Медицинская книжка",
+        fileName: "medbook_sofia_kuznetsova.pdf",
+        preview: "Скан медкнижки · страницы проверены",
+        submittedAt: "Загружено 18 апреля 2025",
+        status: "approved",
+      },
+    },
+    selfEmployment: {
+      status: "Подтверждена",
+      variant: "info",
+      document: {
+        title: "Справка о постановке на учёт",
+        fileName: "self-employed_sofia_kuznetsova.pdf",
+        preview: "Справка из приложения «Мой налог»",
+        submittedAt: "Загружено 19 апреля 2025",
+        status: "approved",
+      },
+    },
     resumes: [
-      { id: 1, title: "Бариста", subtitle: "Кофе, латте-арт, касса", updatedAt: "Обновлено 4 дня назад" },
-      { id: 2, title: "Продавец", subtitle: "Работа с гостями и витриной", updatedAt: "Обновлено 2 недели назад" },
+      {
+        id: 1,
+        title: "Бариста",
+        subtitle: "Кофе, латте-арт, касса",
+        updatedAt: "Обновлено 4 дня назад",
+        details: {
+          id: 8,
+          title: "Бариста · кофе и сервис",
+          updatedAt: "Обновлено 4 дня назад",
+          status: "Основное",
+          role: "Бариста",
+          about: "Работаю с кофе, держу сервис и умею быть полезной на кассе и в зале одновременно.",
+          skills: ["Латте-арт", "Кофе", "Касса"],
+          experience: "2–3 года",
+          area: "Москва, Хамовники",
+          permissions: ["Совершеннолетний", "Готова к утренним сменам"],
+        },
+      },
+      {
+        id: 2,
+        title: "Продавец",
+        subtitle: "Работа с гостями и витриной",
+        updatedAt: "Обновлено 2 недели назад",
+        details: {
+          id: 9,
+          title: "Продавец · витрина и гости",
+          updatedAt: "Обновлено 2 недели назад",
+          status: "Черновик",
+          role: "Продавец",
+          about: "Умею работать с покупателями, следить за выкладкой и поддерживать порядок в торговом зале.",
+          skills: ["Выкладка", "Консультации", "Работа с витриной"],
+          experience: "1–2 года",
+          area: "Москва, Фрунзенская",
+          permissions: ["Совершеннолетний"],
+        },
+      },
     ],
     history: [
       { id: 1, shift: "Бариста", company: "Corner Coffee", date: "17 мая 2025", result: "Смена завершена", income: "5 100 ₽" },
       { id: 2, shift: "Продавец", company: "Daily Market", date: "9 мая 2025", result: "Смена завершена", income: "4 000 ₽" },
     ],
     complaints: [],
-    achievements: ["25+ смен", "Высокий рейтинг", "Любимчик клиентов"],
+    achievements: [
+      { id: 1, title: "Пунктуальный", description: "10 смен без опозданий", icon: "⏰", progress: 10, total: 10, earned: true },
+      { id: 2, title: "Звезда района", description: "Топ-3 по району", icon: "📍", progress: 1, total: 1, earned: true },
+      { id: 3, title: "Любимчик", description: "50 пятизвёздочных отзывов", icon: "💫", progress: 24, total: 50, earned: false },
+    ],
     reviews: [
       { id: 1, author: "Corner Coffee", rating: 5, text: "Очень приятная в работе и с гостями.", date: "18 мая 2025" },
     ],
@@ -316,6 +658,9 @@ export function AdminDashboard() {
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [activeUserProfileTab, setActiveUserProfileTab] = useState<UserProfileTab>("history");
+  const [openedVerification, setOpenedVerification] = useState<VerificationKind | null>(null);
+  const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
+  const [verificationComment, setVerificationComment] = useState("");
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -324,6 +669,66 @@ export function AdminDashboard() {
   const navigate = useNavigate();
   const selectedUser = useMemo(() => userDirectory.find((user) => user.id === selectedUserId) ?? null, [selectedUserId]);
   const selectedUserDetails = selectedUserId ? userProfileDetails[selectedUserId as keyof typeof userProfileDetails] : null;
+  const openedVerificationData =
+    openedVerification && selectedUserDetails
+      ? openedVerification === "medbook"
+        ? selectedUserDetails.medbook
+        : selectedUserDetails.selfEmployment
+      : null;
+  const selectedResume =
+    selectedResumeId && selectedUserDetails
+      ? selectedUserDetails.resumes.find((resume) => resume.id === selectedResumeId)?.details ?? null
+      : null;
+
+  const resetProfilePanels = () => {
+    setOpenedVerification(null);
+    setSelectedResumeId(null);
+    setVerificationComment("");
+  };
+
+  const renderComplaintCard = (item: UserComplaint) => {
+    const vtype = violationTypes[item.type];
+
+    return (
+      <div key={item.id} className="p-4 border-2 border-border rounded-2xl hover:border-primary transition-all">
+        <div className="flex flex-col md:flex-row md:items-start justify-between mb-4 gap-3">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <h4 className="font-medium">{item.reason}</h4>
+              {vtype && <span className={`px-2 py-0.5 rounded-full text-xs ${vtype.color}`}>{vtype.label}</span>}
+            </div>
+            <div className="text-sm text-muted-foreground space-y-0.5">
+              <div>От: <span className="text-foreground">{item.from}</span></div>
+              <div>На: <span className="text-foreground">{item.against}</span></div>
+              <div className="text-xs">{item.date}</div>
+            </div>
+          </div>
+          <span className={`px-3 py-1 rounded-full text-xs self-start ${
+            item.status === "pending" ? "bg-yellow-100 text-yellow-700" :
+            item.status === "closed" ? "bg-green-100 text-green-700" :
+            "bg-blue-100 text-blue-700"
+          }`}>
+            {item.status === "pending" ? "Ожидает" : item.status === "closed" ? "Закрыта" : "На рассмотрении"}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 mb-3 p-2 bg-muted rounded-xl text-sm text-muted-foreground">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{item.note}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="px-4 py-2 bg-green-500 text-white rounded-xl text-sm flex items-center gap-1">
+            <CheckCircle className="w-4 h-4" />
+            Подтвердить нарушение
+          </button>
+          <button className="px-4 py-2 bg-red-50 text-red-600 rounded-xl text-sm flex items-center gap-1">
+            <XCircle className="w-4 h-4" />
+            Отклонить
+          </button>
+          <button className="px-4 py-2 bg-muted rounded-xl text-sm">Подробнее</button>
+        </div>
+      </div>
+    );
+  };
 
   const navItems: { id: Tab; label: string; icon: typeof TrendingUp; badge?: string }[] = [
     { id: "overview", label: "Обзор", icon: TrendingUp },
@@ -948,27 +1353,38 @@ export function AdminDashboard() {
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSelectedUserId(null)} />
                 <div className="absolute inset-0 overflow-y-auto p-4 md:p-6">
                   <div className="min-h-full bg-card rounded-[28px] shadow-2xl border border-border/60 overflow-hidden">
-                    <div className="sticky top-0 z-10 flex flex-col gap-4 border-b border-border/60 bg-card px-5 py-5 md:flex-row md:items-start md:justify-between md:px-6">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-3 mb-2">
-                      <h3 className="text-2xl md:text-3xl">{selectedUser.name}</h3>
-                      <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.gender}</span>
-                      <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.age} лет</span>
-                    </div>
-                    {selectedUserDetails.age < 18 && selectedUserDetails.guardians && (
-                      <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
-                        <div className="font-medium">Опекун: {selectedUserDetails.guardians.name}</div>
-                        <div>Номер: {selectedUserDetails.guardians.phone}</div>
+                    <div className="sticky top-0 z-10 flex flex-col gap-4 border-b border-border/60 bg-card px-5 py-5 md:px-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-3 mb-2">
+                            <h3 className="text-2xl md:text-3xl">{selectedUser.name}</h3>
+                            <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.gender}</span>
+                            <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.age} лет</span>
+                          </div>
+                          {selectedUserDetails.age < 18 && selectedUserDetails.guardians && (
+                            <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+                              <div className="font-medium">Опекун: {selectedUserDetails.guardians.name}</div>
+                              <div>Номер: {selectedUserDetails.guardians.phone}</div>
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedUserId(null);
+                            resetProfilePanels();
+                          }}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                          aria-label="Закрыть профиль"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
                       </div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedUserId(null)}
-                    className="inline-flex h-11 items-center justify-center rounded-2xl border border-border px-4 text-sm text-muted-foreground hover:bg-muted transition-colors"
-                  >
-                    Закрыть карточку
-                  </button>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button className="inline-flex h-11 items-center justify-center rounded-2xl bg-red-600 px-5 text-sm text-white shadow-sm hover:bg-red-700 transition-colors">
+                          Заблокировать пользователя
+                        </button>
+                      </div>
                     </div>
 
                     <div className="p-5 md:p-6 space-y-6">
@@ -990,7 +1406,15 @@ export function AdminDashboard() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenedVerification("medbook");
+                        setVerificationComment(selectedUserDetails.medbook.document.comment ?? "");
+                        setSelectedResumeId(null);
+                      }}
+                      className="rounded-3xl border border-border/60 bg-background px-5 py-4 text-left hover:border-primary hover:bg-muted/30 transition-colors"
+                    >
                       <div className="mb-3 text-sm text-muted-foreground">Информация о медкнижке</div>
                       <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
                         selectedUserDetails.medbook.variant === "success"
@@ -1001,8 +1425,17 @@ export function AdminDashboard() {
                       }`}>
                         {selectedUserDetails.medbook.status}
                       </span>
-                    </div>
-                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-4">
+                      <div className="mt-3 text-sm text-primary">Открыть документ и верификацию</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenedVerification("selfEmployment");
+                        setVerificationComment(selectedUserDetails.selfEmployment.document.comment ?? "");
+                        setSelectedResumeId(null);
+                      }}
+                      className="rounded-3xl border border-border/60 bg-background px-5 py-4 text-left hover:border-primary hover:bg-muted/30 transition-colors"
+                    >
                       <div className="mb-3 text-sm text-muted-foreground">Информация о самозанятости</div>
                       <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
                         selectedUserDetails.selfEmployment.variant === "info"
@@ -1013,8 +1446,85 @@ export function AdminDashboard() {
                       }`}>
                         {selectedUserDetails.selfEmployment.status}
                       </span>
-                    </div>
+                      <div className="mt-3 text-sm text-primary">Открыть документ и верификацию</div>
+                    </button>
                   </div>
+
+                  {openedVerificationData && (
+                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                          <div className="text-lg font-medium text-foreground">{openedVerificationData.document.title}</div>
+                          <div className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.submittedAt}</div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenedVerification(null);
+                              setVerificationComment("");
+                            }}
+                            className="px-4 py-2 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
+                          >
+                            Скрыть
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+                        <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-5">
+                          <div className="text-sm text-muted-foreground mb-2">Приложенный файл</div>
+                          <div className="rounded-2xl bg-card px-4 py-4 border border-border/60">
+                            <div className="font-medium text-foreground">{openedVerificationData.document.fileName}</div>
+                            <div className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.preview}</div>
+                            <div className="mt-4 h-56 rounded-2xl bg-gradient-to-br from-slate-100 via-white to-slate-200 border border-border/60 flex items-center justify-center text-center px-6 text-sm text-muted-foreground">
+                              Предпросмотр документа для проверки администратором
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="rounded-3xl border border-border/60 bg-card p-5 space-y-4">
+                          <div>
+                            <div className="text-sm text-muted-foreground mb-2">Статус проверки</div>
+                            <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                              openedVerificationData.document.status === "approved"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : openedVerificationData.document.status === "rejected"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-amber-100 text-amber-700"
+                            }`}>
+                              {openedVerificationData.document.status === "approved"
+                                ? "Подтверждено"
+                                : openedVerificationData.document.status === "rejected"
+                                  ? "Отклонено"
+                                  : "Ожидает проверки"}
+                            </span>
+                          </div>
+
+                          <div>
+                            <label className="text-sm text-muted-foreground">Комментарий при отклонении</label>
+                            <textarea
+                              value={verificationComment}
+                              onChange={(event) => setVerificationComment(event.target.value)}
+                              placeholder="Например: не виден срок действия, не читается печать, загружен не тот документ"
+                              className="mt-2 min-h-32 w-full rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                            />
+                          </div>
+
+                          <div className="flex flex-wrap gap-3">
+                            <button className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 text-sm text-white hover:bg-green-700 transition-colors">
+                              <CheckCircle className="w-4 h-4" />
+                              Подтвердить
+                            </button>
+                            <button className="inline-flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100 transition-colors">
+                              <XCircle className="w-4 h-4" />
+                              Отклонить
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
                     <div className="mb-4 flex items-center justify-between gap-3">
@@ -1023,16 +1533,91 @@ export function AdminDashboard() {
                     </div>
                     <div className="space-y-3">
                       {selectedUserDetails.resumes.map((resume) => (
-                        <div key={resume.id} className="flex flex-col gap-3 rounded-2xl bg-muted/60 px-4 py-4 md:flex-row md:items-center md:justify-between">
+                        <button
+                          key={resume.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedResumeId(resume.id);
+                            setOpenedVerification(null);
+                          }}
+                          className="flex w-full flex-col gap-3 rounded-2xl bg-muted/60 px-4 py-4 text-left md:flex-row md:items-center md:justify-between hover:bg-muted transition-colors"
+                        >
                           <div>
                             <div className="font-medium text-foreground">{resume.title}</div>
                             <div className="text-sm text-muted-foreground">{resume.subtitle}</div>
                           </div>
                           <div className="text-sm text-muted-foreground">{resume.updatedAt}</div>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
+
+                  {selectedResume && (
+                    <div className="rounded-3xl border border-border/60 bg-background p-5 space-y-6">
+                      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                        <div>
+                          <h4 className="text-xl">Просмотр резюме</h4>
+                          <p className="text-sm text-muted-foreground mt-1">{selectedResume.updatedAt}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedResumeId(null)}
+                          className="inline-flex h-10 items-center justify-center rounded-2xl border border-border px-4 text-sm text-muted-foreground hover:bg-muted transition-colors"
+                        >
+                          Скрыть резюме
+                        </button>
+                      </div>
+
+                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <h5 className="text-2xl">{selectedResume.title}</h5>
+                            <p className="mt-1 text-muted-foreground">{selectedResume.role}</p>
+                          </div>
+                          <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">{selectedResume.status}</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                          <div className="rounded-2xl bg-muted p-4">
+                            <div className="text-sm text-muted-foreground">Статус</div>
+                            <div className="mt-2 text-base">{selectedResume.status}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted p-4">
+                            <div className="text-sm text-muted-foreground">Опыт</div>
+                            <div className="mt-2 text-base">{selectedResume.experience}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                        <div className="text-sm text-muted-foreground">Описание и навыки</div>
+                        <p className="leading-relaxed text-foreground">{selectedResume.about}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedResume.skills.map((skill) => (
+                            <span key={skill} className="rounded-full bg-muted px-3 py-2 text-sm">
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                        <div className="text-sm text-muted-foreground">Локация</div>
+                        <div className="text-base">{selectedResume.area}</div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                        <div className="text-sm text-muted-foreground">Разрешения</div>
+                        <div className="space-y-2">
+                          {selectedResume.permissions.map((permission) => (
+                            <div key={permission} className="rounded-2xl bg-muted px-4 py-3 text-sm">
+                              {permission}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="overflow-hidden rounded-3xl border border-border/60 bg-background">
                     <div className="border-b border-border/60 px-5 pt-5">
@@ -1079,16 +1664,7 @@ export function AdminDashboard() {
                       {activeUserProfileTab === "complaints" && (
                         <div className="space-y-3">
                           {selectedUserDetails.complaints.length > 0 ? (
-                            selectedUserDetails.complaints.map((item) => (
-                              <div key={item.id} className="rounded-2xl bg-muted/60 px-4 py-4">
-                                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                                  <div className="font-medium text-foreground">{item.title}</div>
-                                  <span className="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-700">{item.status}</span>
-                                </div>
-                                <div className="mb-1 text-sm text-muted-foreground">{item.date}</div>
-                                <div className="text-sm text-foreground">{item.description}</div>
-                              </div>
-                            ))
+                            selectedUserDetails.complaints.map((item) => renderComplaintCard(item))
                           ) : (
                             <div className="text-sm text-muted-foreground">Жалоб на пользователя нет.</div>
                           )}
@@ -1096,10 +1672,27 @@ export function AdminDashboard() {
                       )}
 
                       {activeUserProfileTab === "achievements" && (
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                           {selectedUserDetails.achievements.map((item) => (
-                            <div key={item} className="rounded-2xl bg-muted/60 px-4 py-4 text-sm font-medium text-foreground">
-                              {item}
+                            <div
+                              key={item.id}
+                              className={`bg-card rounded-2xl p-3 shadow-lg ${item.earned ? "border-2 border-primary" : "opacity-60"}`}
+                            >
+                              <div className="flex items-start gap-2 mb-2">
+                                <div className="text-2xl flex-shrink-0">{item.icon}</div>
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="text-sm mb-0.5 truncate">{item.title}</h4>
+                                  <p className="text-[10px] leading-tight text-muted-foreground line-clamp-2">{item.description}</p>
+                                </div>
+                                {item.earned && <span className="text-green-500 text-xs flex-shrink-0">✓</span>}
+                              </div>
+                              <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${item.earned ? "bg-green-500" : "bg-primary"}`}
+                                  style={{ width: `${(item.progress / item.total) * 100}%` }}
+                                />
+                              </div>
+                              <div className="text-[10px] text-muted-foreground mt-1 text-right">{item.progress}/{item.total}</div>
                             </div>
                           ))}
                         </div>
