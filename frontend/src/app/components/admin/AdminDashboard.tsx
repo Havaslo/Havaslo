@@ -2051,17 +2051,25 @@ export function AdminDashboard() {
                             <span className="rounded-full bg-muted px-3 py-1">Регистрация: {selectedEmployer.registeredAt}</span>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedEmployerId(null);
-                            resetEmployerPanels();
-                          }}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
-                          aria-label="Закрыть профиль работодателя"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            className="inline-flex h-11 items-center justify-center rounded-2xl bg-red-600 px-5 text-sm text-white shadow-sm hover:bg-red-700 transition-colors"
+                          >
+                            Заблокировать работодателя
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedEmployerId(null);
+                              resetEmployerPanels();
+                            }}
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                            aria-label="Закрыть профиль работодателя"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
 
