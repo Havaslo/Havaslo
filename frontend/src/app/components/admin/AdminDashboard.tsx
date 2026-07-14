@@ -3550,7 +3550,7 @@ export function AdminDashboard() {
             )}
 
             {librarySection === "achievements" && (
-              <div className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
+              <div className="grid gap-4">
                 <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
                   <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
