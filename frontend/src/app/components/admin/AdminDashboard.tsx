@@ -200,11 +200,11 @@ const initialLibraryProfessions = [
 ];
 
 const initialLibraryComplaintTypes = [
-  { id: 1, name: "Задержка оплаты", audience: "Работник → работодатель", severity: "Высокий", status: "active" },
-  { id: 2, name: "Невыход на смену", audience: "Работодатель → работник", severity: "Высокий", status: "active" },
-  { id: 3, name: "Опоздание", audience: "Работодатель → работник", severity: "Средний", status: "active" },
-  { id: 4, name: "Ненадлежащее состояние", audience: "Работодатель → работник", severity: "Средний", status: "active" },
-  { id: 5, name: "Другое", audience: "Обе стороны", severity: "Низкий", status: "draft" },
+  { id: 1, name: "Задержка оплаты", audience: "Работник → работодатель", status: "active" },
+  { id: 2, name: "Невыход на смену", audience: "Работодатель → работник", status: "active" },
+  { id: 3, name: "Опоздание", audience: "Работодатель → работник", status: "active" },
+  { id: 4, name: "Ненадлежащее состояние", audience: "Работодатель → работник", status: "active" },
+  { id: 5, name: "Другое", audience: "Обе стороны", status: "draft" },
 ];
 
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews" | "library";
@@ -992,7 +992,7 @@ export function AdminDashboard() {
   const [professionSearch, setProfessionSearch] = useState("");
   const [professionForm, setProfessionForm] = useState({ name: "" });
   const [complaintTypeSearch, setComplaintTypeSearch] = useState("");
-  const [complaintTypeForm, setComplaintTypeForm] = useState({ name: "", audience: "Обе стороны", severity: "Средний" });
+  const [complaintTypeForm, setComplaintTypeForm] = useState({ name: "", audience: "Обе стороны" });
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -1122,8 +1122,7 @@ export function AdminDashboard() {
     return complaintTypesLibrary.filter((item) => (
       normalizedSearch.length === 0 ||
       item.name.toLowerCase().includes(normalizedSearch) ||
-      item.audience.toLowerCase().includes(normalizedSearch) ||
-      item.severity.toLowerCase().includes(normalizedSearch)
+      item.audience.toLowerCase().includes(normalizedSearch)
     ));
   }, [complaintTypeSearch, complaintTypesLibrary]);
 
@@ -3404,7 +3403,7 @@ export function AdminDashboard() {
                       type="search"
                       value={complaintTypeSearch}
                       onChange={(event) => setComplaintTypeSearch(event.target.value)}
-                      placeholder="Найти тип жалобы по названию, роли или приоритету..."
+                      placeholder="Найти тип жалобы по названию или роли..."
                       className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
@@ -3417,9 +3416,6 @@ export function AdminDashboard() {
                             <div className="mb-1 flex flex-wrap items-center gap-2">
                               <h4 className="font-medium">{item.name}</h4>
                               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{item.audience}</span>
-                              <span className={`rounded-full px-2 py-0.5 text-xs ${item.severity === "Высокий" ? "bg-red-100 text-red-700" : item.severity === "Средний" ? "bg-yellow-100 text-yellow-700" : "bg-slate-100 text-slate-700"}`}>
-                                {item.severity} приоритет
-                              </span>
                               <span className={`rounded-full px-2 py-0.5 text-xs ${item.status === "active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
                                 {item.status === "active" ? "Активен" : "Черновик"}
                               </span>
@@ -3474,15 +3470,6 @@ export function AdminDashboard() {
                       <option>Работник → работодатель</option>
                       <option>Работодатель → работник</option>
                     </select>
-                    <select
-                      value={complaintTypeForm.severity}
-                      onChange={(event) => setComplaintTypeForm((current) => ({ ...current, severity: event.target.value }))}
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                    >
-                      <option>Высокий</option>
-                      <option>Средний</option>
-                      <option>Низкий</option>
-                    </select>
                     <button
                       type="button"
                       onClick={() => {
@@ -3492,12 +3479,11 @@ export function AdminDashboard() {
                             id: Date.now(),
                             name: complaintTypeForm.name.trim(),
                             audience: complaintTypeForm.audience,
-                            severity: complaintTypeForm.severity,
                             status: "active",
                           },
                           ...current,
                         ]);
-                        setComplaintTypeForm({ name: "", audience: "Обе стороны", severity: "Средний" });
+                        setComplaintTypeForm({ name: "", audience: "Обе стороны" });
                       }}
                       className="h-12 w-full rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
                     >
