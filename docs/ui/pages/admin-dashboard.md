@@ -24,6 +24,7 @@ Switch between operational dashboard sections.
 
 - platform KPIs
 - user, company, shift, complaints, and reviews monitoring
+- library management for professions and complaint types
 - marketplace health signals
 
 ## Layout

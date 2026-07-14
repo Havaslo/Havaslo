@@ -191,12 +191,29 @@ const violationTypes: Record<string, { label: string; color: string }> = {
   payment_delay: { label: "Задержка оплаты", color: "bg-blue-100 text-blue-700" },
 };
 
-type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
+const initialLibraryProfessions = [
+  { id: 1, name: "Бариста", category: "HoReCa", usage: "Поиск смен и резюме", status: "active" },
+  { id: 2, name: "Официант", category: "HoReCa", usage: "Поиск смен и резюме", status: "active" },
+  { id: 3, name: "Повар", category: "Кухня", usage: "Поиск смен и резюме", status: "active" },
+  { id: 4, name: "Курьер", category: "Логистика", usage: "Поиск смен и резюме", status: "active" },
+  { id: 5, name: "Кассир", category: "Ритейл", usage: "Поиск смен и резюме", status: "draft" },
+];
+
+const initialLibraryComplaintTypes = [
+  { id: 1, name: "Задержка оплаты", audience: "Работник → работодатель", severity: "Высокий", status: "active" },
+  { id: 2, name: "Невыход на смену", audience: "Работодатель → работник", severity: "Высокий", status: "active" },
+  { id: 3, name: "Опоздание", audience: "Работодатель → работник", severity: "Средний", status: "active" },
+  { id: 4, name: "Ненадлежащее состояние", audience: "Работодатель → работник", severity: "Средний", status: "active" },
+  { id: 5, name: "Другое", audience: "Обе стороны", severity: "Низкий", status: "draft" },
+];
+
+type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews" | "library";
 type AnalyticsRange = "day" | "week" | "month" | "custom";
 type UserProfileTab = "history" | "complaints" | "achievements" | "reviews";
 type EmployerProfileTab = "employees" | "reviews" | "shifts";
 type VerificationKind = "medbook" | "selfEmployment";
 type VerificationStatus = "approved" | "pending" | "rejected";
+type LibrarySection = "professions" | "complaintTypes";
 
 type VerificationDocument = {
   title: string;
@@ -948,7 +965,7 @@ const adminShiftPeopleByCount = {
 } as const;
 
 export function AdminDashboard() {
-  document.title = "GIGO - Admin Dashboard";
+  document.title = activeTab === "library" ? "GIGO - Библиотека" : "GIGO - Admin Dashboard";
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -971,6 +988,13 @@ export function AdminDashboard() {
   const [reviewSearch, setReviewSearch] = useState("");
   const [reviewFilter, setReviewFilter] = useState("Все");
   const [selectedComplaintPhoto, setSelectedComplaintPhoto] = useState<string | null>(null);
+  const [librarySection, setLibrarySection] = useState<LibrarySection>("professions");
+  const [professions, setProfessions] = useState(initialLibraryProfessions);
+  const [complaintTypesLibrary, setComplaintTypesLibrary] = useState(initialLibraryComplaintTypes);
+  const [professionSearch, setProfessionSearch] = useState("");
+  const [professionForm, setProfessionForm] = useState({ name: "", category: "", usage: "Поиск смен и резюме" });
+  const [complaintTypeSearch, setComplaintTypeSearch] = useState("");
+  const [complaintTypeForm, setComplaintTypeForm] = useState({ name: "", audience: "Обе стороны", severity: "Средний" });
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -1084,6 +1108,28 @@ export function AdminDashboard() {
     });
   }, [reviewFilter, reviewSearch]);
 
+  const filteredProfessions = useMemo(() => {
+    const normalizedSearch = professionSearch.trim().toLowerCase();
+
+    return professions.filter((profession) => (
+      normalizedSearch.length === 0 ||
+      profession.name.toLowerCase().includes(normalizedSearch) ||
+      profession.category.toLowerCase().includes(normalizedSearch) ||
+      profession.usage.toLowerCase().includes(normalizedSearch)
+    ));
+  }, [professionSearch, professions]);
+
+  const filteredComplaintTypesLibrary = useMemo(() => {
+    const normalizedSearch = complaintTypeSearch.trim().toLowerCase();
+
+    return complaintTypesLibrary.filter((item) => (
+      normalizedSearch.length === 0 ||
+      item.name.toLowerCase().includes(normalizedSearch) ||
+      item.audience.toLowerCase().includes(normalizedSearch) ||
+      item.severity.toLowerCase().includes(normalizedSearch)
+    ));
+  }, [complaintTypeSearch, complaintTypesLibrary]);
+
   const resetProfilePanels = () => {
     setOpenedVerification(null);
     setSelectedResumeId(null);
@@ -1146,6 +1192,7 @@ export function AdminDashboard() {
     { id: "companies", label: "Работодатели", icon: Building2 },
     { id: "shifts", label: "Смены", icon: Briefcase },
     { id: "complaints", label: "Жалобы", icon: Flag, badge: "12" },
+    { id: "library", label: "Библиотека", icon: CalendarDays },
     { id: "reviews", label: "Отзывы", icon: MessageSquare, badge: "2" },
   ];
 
@@ -3194,6 +3241,295 @@ export function AdminDashboard() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === "library" && (
+          <div className="p-4 md:p-8">
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <CalendarDays className="w-4 h-4" />
+                    Централизованное управление справочниками
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Библиотека</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Управляйте списками значений, которые используются в поиске смен, резюме и при создании жалоб.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[140px]">
+                    <div className="text-2xl">{professions.length}</div>
+                    <div className="text-xs text-white/70">Профессий</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[140px]">
+                    <div className="text-2xl">{complaintTypesLibrary.length}</div>
+                    <div className="text-xs text-white/70">Типов жалоб</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-4 flex flex-wrap gap-2">
+              {[
+                { id: "professions", label: "Профессии" },
+                { id: "complaintTypes", label: "Типы жалоб" },
+              ].map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  onClick={() => setLibrarySection(section.id as LibrarySection)}
+                  className={`rounded-2xl px-4 py-2 text-sm transition-all ${
+                    librarySection === section.id
+                      ? "bg-primary text-primary-foreground shadow-lg"
+                      : "bg-card text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {section.label}
+                </button>
+              ))}
+            </div>
+
+            {librarySection === "professions" && (
+              <div className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
+                <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
+                  <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h3 className="text-xl">Справочник профессий</h3>
+                      <p className="text-sm text-muted-foreground">Эти значения будут доступны пользователю при поиске смены и заполнении резюме.</p>
+                    </div>
+                    <div className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                      Активных: <span className="font-medium text-foreground">{professions.filter((item) => item.status === "active").length}</span>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <input
+                      type="search"
+                      value={professionSearch}
+                      onChange={(event) => setProfessionSearch(event.target.value)}
+                      placeholder="Найти профессию по названию, категории или использованию..."
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    {filteredProfessions.map((profession) => (
+                      <div key={profession.id} className="rounded-2xl border border-border bg-background p-4">
+                        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                          <div>
+                            <div className="mb-1 flex flex-wrap items-center gap-2">
+                              <h4 className="font-medium">{profession.name}</h4>
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{profession.category}</span>
+                              <span className={`rounded-full px-2 py-0.5 text-xs ${profession.status === "active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                                {profession.status === "active" ? "Активна" : "Черновик"}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground">Использование: {profession.usage}</p>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setProfessions((current) => current.map((item) => item.id === profession.id ? { ...item, status: item.status === "active" ? "draft" : "active" } : item))}
+                              className="rounded-xl bg-muted px-3 py-2 text-sm text-foreground hover:bg-muted/80"
+                            >
+                              {profession.status === "active" ? "Скрыть" : "Опубликовать"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setProfessions((current) => current.filter((item) => item.id !== profession.id))}
+                              className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 hover:bg-red-100"
+                            >
+                              Удалить
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {filteredProfessions.length === 0 && (
+                      <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                        По вашему запросу профессии не найдены.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
+                  <h3 className="mb-1 text-xl">Добавить профессию</h3>
+                  <p className="mb-4 text-sm text-muted-foreground">Новая профессия сразу попадёт в библиотеку для поиска смен и резюме.</p>
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={professionForm.name}
+                      onChange={(event) => setProfessionForm((current) => ({ ...current, name: event.target.value }))}
+                      placeholder="Название профессии"
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <input
+                      type="text"
+                      value={professionForm.category}
+                      onChange={(event) => setProfessionForm((current) => ({ ...current, category: event.target.value }))}
+                      placeholder="Категория, например HoReCa"
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <select
+                      value={professionForm.usage}
+                      onChange={(event) => setProfessionForm((current) => ({ ...current, usage: event.target.value }))}
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option>Поиск смен и резюме</option>
+                      <option>Только поиск смен</option>
+                      <option>Только резюме</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!professionForm.name.trim() || !professionForm.category.trim()) return;
+                        setProfessions((current) => [
+                          {
+                            id: Date.now(),
+                            name: professionForm.name.trim(),
+                            category: professionForm.category.trim(),
+                            usage: professionForm.usage,
+                            status: "active",
+                          },
+                          ...current,
+                        ]);
+                        setProfessionForm({ name: "", category: "", usage: "Поиск смен и резюме" });
+                      }}
+                      className="h-12 w-full rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
+                    >
+                      Добавить профессию
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {librarySection === "complaintTypes" && (
+              <div className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
+                <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
+                  <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      <h3 className="text-xl">Справочник типов жалоб</h3>
+                      <p className="text-sm text-muted-foreground">Эти варианты будут доступны пользователям и работодателям при отправке жалоб.</p>
+                    </div>
+                    <div className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                      Активных: <span className="font-medium text-foreground">{complaintTypesLibrary.filter((item) => item.status === "active").length}</span>
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <input
+                      type="search"
+                      value={complaintTypeSearch}
+                      onChange={(event) => setComplaintTypeSearch(event.target.value)}
+                      placeholder="Найти тип жалобы по названию, роли или приоритету..."
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    {filteredComplaintTypesLibrary.map((item) => (
+                      <div key={item.id} className="rounded-2xl border border-border bg-background p-4">
+                        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                          <div>
+                            <div className="mb-1 flex flex-wrap items-center gap-2">
+                              <h4 className="font-medium">{item.name}</h4>
+                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{item.audience}</span>
+                              <span className={`rounded-full px-2 py-0.5 text-xs ${item.severity === "Высокий" ? "bg-red-100 text-red-700" : item.severity === "Средний" ? "bg-yellow-100 text-yellow-700" : "bg-slate-100 text-slate-700"}`}>
+                                {item.severity} приоритет
+                              </span>
+                              <span className={`rounded-full px-2 py-0.5 text-xs ${item.status === "active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                                {item.status === "active" ? "Активен" : "Черновик"}
+                              </span>
+                            </div>
+                            <p className="text-sm text-muted-foreground">Будет доступен: {item.audience}</p>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setComplaintTypesLibrary((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: entry.status === "active" ? "draft" : "active" } : entry))}
+                              className="rounded-xl bg-muted px-3 py-2 text-sm text-foreground hover:bg-muted/80"
+                            >
+                              {item.status === "active" ? "Скрыть" : "Опубликовать"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setComplaintTypesLibrary((current) => current.filter((entry) => entry.id !== item.id))}
+                              className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 hover:bg-red-100"
+                            >
+                              Удалить
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {filteredComplaintTypesLibrary.length === 0 && (
+                      <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                        По вашему запросу типы жалоб не найдены.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
+                  <h3 className="mb-1 text-xl">Добавить тип жалобы</h3>
+                  <p className="mb-4 text-sm text-muted-foreground">Создайте новый вариант для формы жалоб и задайте его приоритет.</p>
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      value={complaintTypeForm.name}
+                      onChange={(event) => setComplaintTypeForm((current) => ({ ...current, name: event.target.value }))}
+                      placeholder="Название типа жалобы"
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <select
+                      value={complaintTypeForm.audience}
+                      onChange={(event) => setComplaintTypeForm((current) => ({ ...current, audience: event.target.value }))}
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option>Обе стороны</option>
+                      <option>Работник → работодатель</option>
+                      <option>Работодатель → работник</option>
+                    </select>
+                    <select
+                      value={complaintTypeForm.severity}
+                      onChange={(event) => setComplaintTypeForm((current) => ({ ...current, severity: event.target.value }))}
+                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option>Высокий</option>
+                      <option>Средний</option>
+                      <option>Низкий</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!complaintTypeForm.name.trim()) return;
+                        setComplaintTypesLibrary((current) => [
+                          {
+                            id: Date.now(),
+                            name: complaintTypeForm.name.trim(),
+                            audience: complaintTypeForm.audience,
+                            severity: complaintTypeForm.severity,
+                            status: "active",
+                          },
+                          ...current,
+                        ]);
+                        setComplaintTypeForm({ name: "", audience: "Обе стороны", severity: "Средний" });
+                      }}
+                      className="h-12 w-full rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
+                    >
+                      Добавить тип жалобы
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

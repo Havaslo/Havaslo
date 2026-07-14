@@ -15,9 +15,10 @@ Allow a platform administrator to monitor high-level marketplace health and insp
 1. User opens `/admin`
 2. System loads the admin dashboard shell
 3. User views overview metrics for users, companies, shifts, and complaints
-4. User opens internal dashboard sections such as analytics, users, companies, shifts, complaints, or reviews
+4. User opens internal dashboard sections such as analytics, users, companies, shifts, complaints, reviews, or library management
 5. System updates the visible panel content within the dashboard
-6. User returns to the main application when needed
+6. In the Library section, user manages professions and complaint types used in product forms and filters
+7. User returns to the main application when needed
 
 ## Postconditions
 - The admin can access operational marketplace monitoring from a dedicated route

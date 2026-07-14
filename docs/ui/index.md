@@ -43,3 +43,4 @@
 ### Admin
 
 - [Admin Dashboard](pages/admin-dashboard.md) — marketplace operations dashboard `/admin`
+- [Library](pages/library.md) — admin-managed reference values for professions and complaint types `/admin` inside the library section
