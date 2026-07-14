@@ -966,6 +966,10 @@ export function AdminDashboard() {
   const [employerFilter, setEmployerFilter] = useState("Все");
   const [shiftSearch, setShiftSearch] = useState("");
   const [shiftFilter, setShiftFilter] = useState("Все");
+  const [complaintSearch, setComplaintSearch] = useState("");
+  const [complaintFilter, setComplaintFilter] = useState("Все");
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [reviewFilter, setReviewFilter] = useState("Все");
   const [selectedComplaintPhoto, setSelectedComplaintPhoto] = useState<string | null>(null);
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
@@ -1038,6 +1042,47 @@ export function AdminDashboard() {
       return matchesSearch && matchesFilter;
     });
   }, [shiftFilter, shiftSearch]);
+
+  const filteredComplaints = useMemo(() => {
+    const normalizedSearch = complaintSearch.trim().toLowerCase();
+
+    return recentComplaints.filter((complaint) => {
+      const matchesSearch =
+        normalizedSearch.length === 0 ||
+        complaint.reason.toLowerCase().includes(normalizedSearch) ||
+        complaint.from.toLowerCase().includes(normalizedSearch) ||
+        complaint.against.toLowerCase().includes(normalizedSearch) ||
+        complaint.comment.toLowerCase().includes(normalizedSearch);
+
+      const matchesFilter =
+        complaintFilter === "Все" ||
+        (complaintFilter === "Ожидают" && complaint.status === "pending") ||
+        (complaintFilter === "На рассмотрении" && complaint.status === "reviewing") ||
+        (complaintFilter === "Закрыты" && complaint.status === "closed");
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [complaintFilter, complaintSearch]);
+
+  const filteredReviews = useMemo(() => {
+    const normalizedSearch = reviewSearch.trim().toLowerCase();
+
+    return reviews.filter((review) => {
+      const matchesSearch =
+        normalizedSearch.length === 0 ||
+        review.from.toLowerCase().includes(normalizedSearch) ||
+        review.about.toLowerCase().includes(normalizedSearch) ||
+        review.text.toLowerCase().includes(normalizedSearch);
+
+      const matchesFilter =
+        reviewFilter === "Все" ||
+        (reviewFilter === "Одобренные" && review.status === "approved") ||
+        (reviewFilter === "С жалобой" && review.status === "flagged") ||
+        (reviewFilter === "Подозрительные" && review.status === "suspicious");
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [reviewFilter, reviewSearch]);
 
   const resetProfilePanels = () => {
     setOpenedVerification(null);
@@ -2951,8 +2996,29 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
+            <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
+              <div className="flex flex-col lg:flex-row gap-3">
+                <input
+                  type="search"
+                  value={complaintSearch}
+                  onChange={(event) => setComplaintSearch(event.target.value)}
+                  placeholder="Поиск по жалобе, отправителю, получателю или комментарию..."
+                  className="flex-1 h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+                <select
+                  value={complaintFilter}
+                  onChange={(event) => setComplaintFilter(event.target.value)}
+                  className="h-12 min-w-[220px] px-4 bg-background rounded-2xl border border-border/60 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option>Все</option>
+                  <option>Ожидают</option>
+                  <option>На рассмотрении</option>
+                  <option>Закрыты</option>
+                </select>
+              </div>
+            </div>
             <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
-              {recentComplaints.map((c) => {
+              {filteredComplaints.map((c) => {
                 const vtype = violationTypes[c.type];
                 return (
                   <div key={c.id} className="p-4 border-2 border-border rounded-2xl hover:border-primary transition-all">
@@ -3018,6 +3084,11 @@ export function AdminDashboard() {
                   </div>
                 );
               })}
+              {filteredComplaints.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  По вашему запросу жалоб не найдено.
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -3054,8 +3125,29 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
+            <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
+              <div className="flex flex-col lg:flex-row gap-3">
+                <input
+                  type="search"
+                  value={reviewSearch}
+                  onChange={(event) => setReviewSearch(event.target.value)}
+                  placeholder="Поиск по автору, компании или тексту отзыва..."
+                  className="flex-1 h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+                <select
+                  value={reviewFilter}
+                  onChange={(event) => setReviewFilter(event.target.value)}
+                  className="h-12 min-w-[220px] px-4 bg-background rounded-2xl border border-border/60 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option>Все</option>
+                  <option>Одобренные</option>
+                  <option>С жалобой</option>
+                  <option>Подозрительные</option>
+                </select>
+              </div>
+            </div>
             <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
-              {reviews.map((r) => (
+              {filteredReviews.map((r) => (
                 <div key={r.id} className={`p-4 border-2 rounded-2xl transition-all ${
                   r.status === "flagged" ? "border-red-300 bg-red-50/30" :
                   r.status === "suspicious" ? "border-yellow-300 bg-yellow-50/30" :
@@ -3096,6 +3188,11 @@ export function AdminDashboard() {
                   )}
                 </div>
               ))}
+              {filteredReviews.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                  По вашему запросу отзывов не найдено.
+                </div>
+              )}
             </div>
           </div>
         )}
