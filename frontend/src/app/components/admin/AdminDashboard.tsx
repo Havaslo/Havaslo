@@ -105,6 +105,7 @@ const recentComplaints = [
     type: "payment_delay",
     status: "pending",
     date: "1 час назад",
+    comment: "Оплата за смену должна была прийти вчера вечером, но деньги до сих пор не поступили. Поддержка работодателя не отвечает.",
     photos: [
       "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=600&q=80",
       "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80",
@@ -118,6 +119,7 @@ const recentComplaints = [
     type: "no_show",
     status: "reviewing",
     date: "3 часа назад",
+    comment: "Исполнитель подтвердил выход, но не пришел на точку и не предупредил менеджера заранее.",
     photos: [
       "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80",
     ],
@@ -130,6 +132,7 @@ const recentComplaints = [
     type: "condition",
     status: "pending",
     date: "5 часов назад",
+    comment: "На смене сотрудник выглядел неопрятно и не соответствовал требованиям по внешнему виду, указанным в карточке смены.",
     photos: [
       "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
       "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
@@ -144,6 +147,7 @@ const recentComplaints = [
     type: "late",
     status: "closed",
     date: "1 день назад",
+    comment: "Исполнитель пришел на точку с опозданием примерно на 25 минут, из-за чего открытие смены задержалось.",
     photos: [
       "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
     ],
@@ -962,6 +966,7 @@ export function AdminDashboard() {
   const [employerFilter, setEmployerFilter] = useState("Все");
   const [shiftSearch, setShiftSearch] = useState("");
   const [shiftFilter, setShiftFilter] = useState("Все");
+  const [selectedComplaintPhoto, setSelectedComplaintPhoto] = useState<string | null>(null);
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -2927,14 +2932,25 @@ export function AdminDashboard() {
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>После подтверждения нарушения — рейтинг снизится, возможно ограничение аккаунта</span>
                     </div>
+                    {c.comment && (
+                      <div className="mb-3 rounded-2xl border border-border bg-background px-4 py-3">
+                        <div className="mb-1 text-sm text-muted-foreground">Комментарий</div>
+                        <div className="text-sm text-foreground">{c.comment}</div>
+                      </div>
+                    )}
                     {c.photos && c.photos.length > 0 && (
                       <div className="mb-3">
                         <div className="mb-2 text-sm text-muted-foreground">Прикрепленные фото</div>
                         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                           {c.photos.map((photo, index) => (
-                            <div key={`${c.id}-${index}`} className="overflow-hidden rounded-2xl border border-border bg-muted">
+                            <button
+                              key={`${c.id}-${index}`}
+                              type="button"
+                              onClick={() => setSelectedComplaintPhoto(photo)}
+                              className="overflow-hidden rounded-2xl border border-border bg-muted transition-opacity hover:opacity-90"
+                            >
                               <img src={photo} alt={`Фото к жалобе ${index + 1}`} className="h-24 w-full object-cover" />
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </div>
@@ -3004,6 +3020,25 @@ export function AdminDashboard() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {selectedComplaintPhoto && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setSelectedComplaintPhoto(null)}>
+            <button
+              type="button"
+              onClick={() => setSelectedComplaintPhoto(null)}
+              className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white hover:bg-white/20"
+              aria-label="Закрыть фото"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={selectedComplaintPhoto}
+              alt="Фото жалобы"
+              className="max-h-[90vh] max-w-full rounded-3xl object-contain shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            />
           </div>
         )}
       </div>
