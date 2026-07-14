@@ -358,9 +358,17 @@ export function AdminDashboard() {
                         {p.severity === "high" ? "Высокий риск" : "Средний риск"}
                       </span>
                     </div>
-                    <div className="flex items-start gap-3 rounded-2xl bg-background/80 p-3 border border-border/40">
-                      <span className="text-sm mt-0.5">{p.severity === "high" ? "🔴" : "🟡"}</span>
-                      <div className="text-sm text-foreground">{p.issue}</div>
+                    <div
+                      className={`flex items-start gap-3 rounded-2xl p-3 border ${
+                        p.severity === "high"
+                          ? "bg-red-100/80 border-red-200/70"
+                          : "bg-amber-100/80 border-amber-200/70"
+                      }`}
+                    >
+                      <span className={`text-sm mt-0.5 ${p.severity === "high" ? "text-red-600" : "text-amber-600"}`}>
+                        {p.severity === "high" ? "🔴" : "🟡"}
+                      </span>
+                      <div className={`text-sm ${p.severity === "high" ? "text-red-900" : "text-amber-900"}`}>{p.issue}</div>
                     </div>
                   </div>
                 ))}
