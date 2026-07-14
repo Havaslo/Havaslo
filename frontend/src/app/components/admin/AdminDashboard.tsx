@@ -750,11 +750,6 @@ export function AdminDashboard() {
                       </div>
 
                       <div className="lg:w-[240px] space-y-3">
-                        <div className="rounded-2xl bg-muted/60 border border-border/50 px-4 py-3">
-                          <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80 mb-1">Сигнал</div>
-                          <div className="text-sm">{user.badge}</div>
-                          <div className="text-xs text-muted-foreground mt-1">Присоединился {user.joined}</div>
-                        </div>
                         <button className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-2xl text-sm shadow-sm hover:opacity-90 transition-opacity">Открыть профиль</button>
                       </div>
                     </div>
