@@ -192,11 +192,11 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 };
 
 const initialLibraryProfessions = [
-  { id: 1, name: "Бариста", category: "HoReCa", usage: "Поиск смен и резюме", status: "active" },
-  { id: 2, name: "Официант", category: "HoReCa", usage: "Поиск смен и резюме", status: "active" },
-  { id: 3, name: "Повар", category: "Кухня", usage: "Поиск смен и резюме", status: "active" },
-  { id: 4, name: "Курьер", category: "Логистика", usage: "Поиск смен и резюме", status: "active" },
-  { id: 5, name: "Кассир", category: "Ритейл", usage: "Поиск смен и резюме", status: "draft" },
+  { id: 1, name: "Бариста", status: "active" },
+  { id: 2, name: "Официант", status: "active" },
+  { id: 3, name: "Повар", status: "active" },
+  { id: 4, name: "Курьер", status: "active" },
+  { id: 5, name: "Кассир", status: "draft" },
 ];
 
 const initialLibraryComplaintTypes = [
@@ -990,7 +990,7 @@ export function AdminDashboard() {
   const [professions, setProfessions] = useState(initialLibraryProfessions);
   const [complaintTypesLibrary, setComplaintTypesLibrary] = useState(initialLibraryComplaintTypes);
   const [professionSearch, setProfessionSearch] = useState("");
-  const [professionForm, setProfessionForm] = useState({ name: "", category: "", usage: "Поиск смен и резюме" });
+  const [professionForm, setProfessionForm] = useState({ name: "" });
   const [complaintTypeSearch, setComplaintTypeSearch] = useState("");
   const [complaintTypeForm, setComplaintTypeForm] = useState({ name: "", audience: "Обе стороны", severity: "Средний" });
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
@@ -1112,9 +1112,7 @@ export function AdminDashboard() {
 
     return professions.filter((profession) => (
       normalizedSearch.length === 0 ||
-      profession.name.toLowerCase().includes(normalizedSearch) ||
-      profession.category.toLowerCase().includes(normalizedSearch) ||
-      profession.usage.toLowerCase().includes(normalizedSearch)
+      profession.name.toLowerCase().includes(normalizedSearch)
     ));
   }, [professionSearch, professions]);
 
@@ -3309,7 +3307,7 @@ export function AdminDashboard() {
                       type="search"
                       value={professionSearch}
                       onChange={(event) => setProfessionSearch(event.target.value)}
-                      placeholder="Найти профессию по названию, категории или использованию..."
+                      placeholder="Найти профессию по названию..."
                       className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
                     />
                   </div>
@@ -3321,12 +3319,10 @@ export function AdminDashboard() {
                           <div>
                             <div className="mb-1 flex flex-wrap items-center gap-2">
                               <h4 className="font-medium">{profession.name}</h4>
-                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{profession.category}</span>
                               <span className={`rounded-full px-2 py-0.5 text-xs ${profession.status === "active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
                                 {profession.status === "active" ? "Активна" : "Черновик"}
                               </span>
                             </div>
-                            <p className="text-sm text-muted-foreground">Использование: {profession.usage}</p>
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <button
@@ -3367,37 +3363,19 @@ export function AdminDashboard() {
                       placeholder="Название профессии"
                       className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
                     />
-                    <input
-                      type="text"
-                      value={professionForm.category}
-                      onChange={(event) => setProfessionForm((current) => ({ ...current, category: event.target.value }))}
-                      placeholder="Категория, например HoReCa"
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <select
-                      value={professionForm.usage}
-                      onChange={(event) => setProfessionForm((current) => ({ ...current, usage: event.target.value }))}
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                    >
-                      <option>Поиск смен и резюме</option>
-                      <option>Только поиск смен</option>
-                      <option>Только резюме</option>
-                    </select>
                     <button
                       type="button"
                       onClick={() => {
-                        if (!professionForm.name.trim() || !professionForm.category.trim()) return;
+                        if (!professionForm.name.trim()) return;
                         setProfessions((current) => [
                           {
                             id: Date.now(),
                             name: professionForm.name.trim(),
-                            category: professionForm.category.trim(),
-                            usage: professionForm.usage,
                             status: "active",
                           },
                           ...current,
                         ]);
-                        setProfessionForm({ name: "", category: "", usage: "Поиск смен и резюме" });
+                        setProfessionForm({ name: "" });
                       }}
                       className="h-12 w-full rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
                     >
