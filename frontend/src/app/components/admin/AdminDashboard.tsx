@@ -20,6 +20,32 @@ const analyticsData = {
   deficitCategories: ["Повар", "Бармен", "Грузчик"],
   peakHours: ["09:00–10:00", "18:00–20:00"],
   peakDays: ["Пятница", "Суббота"],
+  shiftCreationFrequency: [
+    { day: "Пн", value: 18 },
+    { day: "Вт", value: 24 },
+    { day: "Ср", value: 20 },
+    { day: "Чт", value: 27 },
+    { day: "Пт", value: 34 },
+    { day: "Сб", value: 22 },
+    { day: "Вс", value: 16 },
+  ],
+  shiftLifetimeHours: [
+    { day: "Пн", value: 14 },
+    { day: "Вт", value: 12 },
+    { day: "Ср", value: 15 },
+    { day: "Чт", value: 11 },
+    { day: "Пт", value: 9 },
+    { day: "Сб", value: 13 },
+    { day: "Вс", value: 16 },
+  ],
+  newUsersTrend: [
+    { week: "Нед 1", employers: 18, workers: 62 },
+    { week: "Нед 2", employers: 24, workers: 74 },
+    { week: "Нед 3", employers: 21, workers: 69 },
+    { week: "Нед 4", employers: 29, workers: 88 },
+    { week: "Нед 5", employers: 27, workers: 93 },
+    { week: "Нед 6", employers: 33, workers: 104 },
+  ],
   riskSignals: [
     { title: "Задержки выплат", issue: "12 кейсов ждут проверки больше 24 часов", severity: "high" },
     { title: "Невыходы на смены", issue: "У 8 исполнителей повторные неявки за неделю", severity: "medium" },
@@ -116,6 +142,12 @@ export function AdminDashboard() {
       </nav>
       <button onClick={() => navigate("/")} className="p-3 bg-card/10 rounded-xl hover:bg-card/20 transition-all">Выйти</button>
     </>
+  );
+
+  const maxShiftCreation = Math.max(...analyticsData.shiftCreationFrequency.map((item) => item.value));
+  const maxShiftLifetime = Math.max(...analyticsData.shiftLifetimeHours.map((item) => item.value));
+  const maxNewUsers = Math.max(
+    ...analyticsData.newUsersTrend.flatMap((item) => [item.employers, item.workers]),
   );
 
   return (
@@ -325,6 +357,124 @@ export function AdminDashboard() {
                         ))}
                       </div>
                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-5">
+              <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                <div className="flex items-center justify-between mb-5 gap-3">
+                  <div>
+                    <h3 className="text-base">Частота создания смен</h3>
+                    <p className="text-sm text-muted-foreground">Сколько новых смен публикуют по дням недели</p>
+                  </div>
+                  <div className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100 text-xs">
+                    пик в пятницу
+                  </div>
+                </div>
+                <div className="flex items-end gap-3 h-48">
+                  {analyticsData.shiftCreationFrequency.map((item) => (
+                    <div key={item.day} className="flex-1 flex flex-col items-center gap-2">
+                      <span className="text-xs text-muted-foreground">{item.value}</span>
+                      <div className="w-full rounded-2xl bg-orange-100/70 relative overflow-hidden" style={{ height: "100%" }}>
+                        <div
+                          className="absolute bottom-0 inset-x-0 rounded-2xl bg-gradient-to-t from-[#FF6B00] to-[#FDBA74]"
+                          style={{ height: `${(item.value / maxShiftCreation) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-muted-foreground">{item.day}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                <div className="flex items-center justify-between mb-5 gap-3">
+                  <div>
+                    <h3 className="text-base">Среднее время жизни карточки смены</h3>
+                    <p className="text-sm text-muted-foreground">Сколько часов в среднем смена остаётся активной</p>
+                  </div>
+                  <div className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs">
+                    среднее 12.9 ч
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  {analyticsData.shiftLifetimeHours.map((item) => (
+                    <div key={item.day}>
+                      <div className="flex items-center justify-between text-sm mb-1.5">
+                        <span>{item.day}</span>
+                        <span className="text-blue-700 font-medium">{item.value} ч</span>
+                      </div>
+                      <div className="h-3 rounded-full bg-blue-100/70 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
+                          style={{ width: `${(item.value / maxShiftLifetime) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                <div className="flex items-center justify-between mb-5 gap-3">
+                  <div>
+                    <h3 className="text-base">Новые работодатели и работники</h3>
+                    <p className="text-sm text-muted-foreground">Две кривые роста по неделям</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 text-xs mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#FF6B00]" />
+                    <span className="text-muted-foreground">Работодатели</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full bg-[#22C55E]" />
+                    <span className="text-muted-foreground">Работники</span>
+                  </div>
+                </div>
+                <div className="relative h-52 rounded-3xl bg-muted/40 border border-border/40 p-4">
+                  <svg viewBox="0 0 320 180" className="w-full h-full overflow-visible" preserveAspectRatio="none">
+                    {[0, 1, 2, 3].map((line) => (
+                      <line
+                        key={line}
+                        x1="0"
+                        y1={20 + line * 40}
+                        x2="320"
+                        y2={20 + line * 40}
+                        stroke="currentColor"
+                        className="text-border/60"
+                        strokeDasharray="4 4"
+                      />
+                    ))}
+                    <polyline
+                      fill="none"
+                      stroke="#FF6B00"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={analyticsData.newUsersTrend.map((item, index) => `${index * 64},${170 - (item.employers / maxNewUsers) * 140}`).join(" ")}
+                    />
+                    <polyline
+                      fill="none"
+                      stroke="#22C55E"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      points={analyticsData.newUsersTrend.map((item, index) => `${index * 64},${170 - (item.workers / maxNewUsers) * 140}`).join(" ")}
+                    />
+                    {analyticsData.newUsersTrend.map((item, index) => (
+                      <g key={item.week}>
+                        <circle cx={index * 64} cy={170 - (item.employers / maxNewUsers) * 140} r="4.5" fill="#FF6B00" />
+                        <circle cx={index * 64} cy={170 - (item.workers / maxNewUsers) * 140} r="4.5" fill="#22C55E" />
+                      </g>
+                    ))}
+                  </svg>
+                  <div className="mt-3 grid grid-cols-6 gap-2 text-[11px] text-muted-foreground">
+                    {analyticsData.newUsersTrend.map((item) => (
+                      <span key={item.week} className="text-center">{item.week}</span>
+                    ))}
                   </div>
                 </div>
               </div>
