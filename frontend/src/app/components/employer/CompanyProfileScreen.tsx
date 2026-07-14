@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X, Clock, Users } from "lucide-react";
+import { MapPin, Star, Settings, LogOut, ChevronRight, Pencil, X } from "lucide-react";
 import { EmployerTabBar } from "../shared/EmployerTabBar";
 import { useAuth } from "../../contexts/AuthContext";
 import { getEmployerProfile, updateEmployerProfile } from "../../features/employer/api";
 import { readCachedEmployerProfile, writeCachedEmployerProfile } from "../../features/employer/profileStorage";
 import type { EmployerProfile } from "../../features/employer/types";
 import { getImageUrl } from "../../lib/image";
-import { listEmployerShifts } from "../../features/shifts/api";
-import type { Shift } from "../../features/shifts/types";
-import { formatShiftDateLabel, formatShiftTimeRange, getShiftStatusLabel, groupEmployerShiftStatus } from "../../features/shifts/utils";
 
 const defaultHeader = "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80";
 const defaultLogo = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=320&q=80";
@@ -34,11 +31,8 @@ export function CompanyProfileScreen() {
     return readCachedEmployerProfile(session.user.id);
   });
   const [isLoading, setIsLoading] = useState(true);
-  const [isShiftsLoading, setIsShiftsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [shiftsError, setShiftsError] = useState<string | null>(null);
-  const [employerShifts, setEmployerShifts] = useState<Shift[]>([]);
   const [companyInfo, setCompanyInfo] = useState({
     name: profile?.company_name ?? "",
     inn: profile?.inn ?? "",
@@ -102,51 +96,7 @@ export function CompanyProfileScreen() {
     };
   }, [navigate, session]);
 
-  useEffect(() => {
-    if (!session) {
-      return;
-    }
-
-    let isCancelled = false;
-
-    const loadShifts = async () => {
-      try {
-        setIsShiftsLoading(true);
-        setShiftsError(null);
-        const nextShifts = await listEmployerShifts(session.user.id);
-        if (!isCancelled) {
-          setEmployerShifts(nextShifts);
-        }
-      } catch {
-        if (!isCancelled) {
-          setShiftsError("Не удалось загрузить смены компании");
-        }
-      } finally {
-        if (!isCancelled) {
-          setIsShiftsLoading(false);
-        }
-      }
-    };
-
-    void loadShifts();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [session]);
-
   const locations = useMemo(() => profile?.locations ?? [], [profile]);
-  const groupedShifts = useMemo(() => ({
-    active: employerShifts.filter((shift) => groupEmployerShiftStatus(shift) === "active"),
-    scheduled: employerShifts.filter((shift) => groupEmployerShiftStatus(shift) === "scheduled"),
-    completed: employerShifts.filter((shift) => groupEmployerShiftStatus(shift) === "completed"),
-  }), [employerShifts]);
-
-  const shiftSections = [
-    { key: "active" as const, title: "Активные", shifts: groupedShifts.active },
-    { key: "scheduled" as const, title: "Запланированные", shifts: groupedShifts.scheduled },
-    { key: "completed" as const, title: "Завершенные", shifts: groupedShifts.completed },
-  ];
 
   const updateCompanyField = (field: keyof typeof companyInfo, value: string) => {
     setCompanyInfo((prev) => ({ ...prev, [field]: value }));
@@ -273,89 +223,6 @@ export function CompanyProfileScreen() {
             <Pencil className="h-4 w-4" />
             Редактировать
           </button>
-        </div>
-
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg">Смены</h3>
-              <p className="text-sm text-muted-foreground">Список смен компании с переходом в полную карточку смены.</p>
-            </div>
-            <div className="rounded-2xl bg-muted px-3 py-2 text-sm text-foreground">
-              {employerShifts.length} всего
-            </div>
-          </div>
-
-          {shiftsError && (
-            <div className="mb-4 rounded-2xl bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
-              {shiftsError}
-            </div>
-          )}
-
-          {isShiftsLoading ? (
-            <div className="rounded-2xl bg-muted px-4 py-5 text-sm text-muted-foreground">
-              Загружаем смены компании...
-            </div>
-          ) : employerShifts.length === 0 ? (
-            <div className="rounded-2xl bg-muted px-4 py-5 text-sm text-muted-foreground">
-              У компании пока нет созданных смен.
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {shiftSections.map((section) => (
-                <div key={section.key} className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-base">{section.title}</h4>
-                    <span className="text-sm text-muted-foreground">{section.shifts.length}</span>
-                  </div>
-
-                  {section.shifts.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-4 text-sm text-muted-foreground">
-                      В разделе пока нет смен.
-                    </div>
-                  ) : (
-                    section.shifts.map((shift) => (
-                      <button
-                        key={shift.id}
-                        onClick={() => navigate(`/employer/profile/shifts/${shift.id}`)}
-                        className="w-full rounded-2xl bg-muted p-4 text-left transition-all"
-                      >
-                        <div className="mb-3 flex items-start justify-between gap-3">
-                          <div>
-                            <div className="font-medium">{shift.title}</div>
-                            <div className="mt-1 text-sm text-muted-foreground">{shift.location.name}</div>
-                          </div>
-                          <span className="rounded-full bg-card px-3 py-1 text-xs text-primary">
-                            {getShiftStatusLabel(shift.status)}
-                          </span>
-                        </div>
-
-                        <div className="space-y-2 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4" />
-                            <span>{formatShiftDateLabel(shift.shift_date)}, {formatShiftTimeRange(shift)}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
-                            <span>{shift.location.address}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            <span>{shift.spots_filled}/{shift.spots_total} мест занято</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-                          <div className="text-lg text-primary">{shift.hourly_rate} ₽/час</div>
-                          <div className="text-sm text-foreground">Открыть смену</div>
-                        </div>
-                      </button>
-                    ))
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-none">
