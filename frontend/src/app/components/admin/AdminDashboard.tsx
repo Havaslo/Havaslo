@@ -876,6 +876,17 @@ const userProfileDetails = {
   },
 } as const;
 
+const adminShiftPeopleByCount = {
+  1: [1],
+  2: [1, 2],
+  3: [1, 2, 3],
+  4: [1, 2, 3, 4],
+  5: [1, 2, 3, 4, 5],
+  6: [1, 2, 3, 4, 5, 6],
+  7: [1, 2, 3, 4, 5, 6, 1],
+  8: [1, 2, 3, 4, 5, 6, 1, 2],
+} as const;
+
 export function AdminDashboard() {
   document.title = "GIGO - Admin Dashboard";
 
@@ -907,6 +918,13 @@ export function AdminDashboard() {
   const selectedEmployerShiftContent = selectedEmployerShiftId
     ? adminShiftDetailContent[selectedEmployerShiftId as keyof typeof adminShiftDetailContent] ?? null
     : null;
+  const selectedEmployerShiftUsers = selectedEmployerShift
+    ? (adminShiftPeopleByCount[selectedEmployerShift.peopleCount as keyof typeof adminShiftPeopleByCount] ?? []).map((userId) => {
+        const user = userDirectory.find((item) => item.id === userId);
+        if (!user) return null;
+        return user;
+      }).filter((user): user is (typeof userDirectory)[number] => user !== null)
+    : [];
   const openedVerificationData =
     openedVerification && selectedUserDetails
       ? openedVerification === "medbook"
@@ -2524,16 +2542,30 @@ export function AdminDashboard() {
                       </div>
 
                       <div className="space-y-3">
-                        {Array.from({ length: selectedEmployerShift.peopleCount }).map((_, index) => (
-                          <div key={`${selectedEmployerShift.id}-${index}`} className="rounded-2xl bg-muted/60 px-4 py-4">
-                            <div className="flex items-center justify-between gap-3">
-                              <div>
-                                <div className="font-medium text-foreground">Исполнитель #{index + 1}</div>
+                        {selectedEmployerShiftUsers.map((user) => (
+                          <button
+                            key={`${selectedEmployerShift.id}-${user.id}`}
+                            type="button"
+                            onClick={() => {
+                              setSelectedEmployerShiftId(null);
+                              setSelectedEmployerId(null);
+                              setActiveTab("users");
+                              setSelectedUserId(user.id);
+                              setActiveUserProfileTab("history");
+                            }}
+                            className="flex w-full items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-4 text-left transition-colors hover:bg-muted"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 via-white to-blue-100 text-sm font-semibold text-sky-700">
+                                {user.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="truncate font-medium text-foreground">{user.name}</div>
                                 <div className="mt-1 text-sm text-muted-foreground">{selectedEmployerShift.peopleLabel}</div>
                               </div>
-                              <div className="text-sm text-primary">Профиль доступен</div>
                             </div>
-                          </div>
+                            <div className="text-sm text-primary">Открыть</div>
+                          </button>
                         ))}
                       </div>
                     </div>
