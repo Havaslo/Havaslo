@@ -1191,7 +1191,30 @@ export function AdminDashboard() {
         {/* Overview */}
         {activeTab === "overview" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Обзор платформы</h2>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <TrendingUp className="w-4 h-4" />
+                    Состояние платформы
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Обзор платформы</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Главные показатели, новые пользователи и последние сигналы по работе сервиса в одном месте.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 w-full md:w-auto">
+                  {stats.map((stat, i) => (
+                    <div key={i} className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                      <div className="text-2xl">{stat.value}</div>
+                      <div className="text-xs text-white/70">{stat.label}</div>
+                      <div className="text-[11px] text-white/55 mt-1">{stat.change}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
               {stats.map((stat, i) => {
                 const Icon = stat.icon;
@@ -2899,7 +2922,35 @@ export function AdminDashboard() {
         {/* Complaints */}
         {activeTab === "complaints" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Жалобы и нарушения</h2>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(239,68,68,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <AlertCircle className="w-4 h-4" />
+                    Контроль обращений
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Жалобы и нарушения</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Проверяйте обращения, подтверждайте нарушения и отслеживайте спорные ситуации по платформе.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{recentComplaints.length}</div>
+                    <div className="text-xs text-white/70">Всего жалоб</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{recentComplaints.filter((item) => item.status === "pending").length}</div>
+                    <div className="text-xs text-white/70">Ожидают</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{recentComplaints.filter((item) => item.status === "reviewing").length}</div>
+                    <div className="text-xs text-white/70">На проверке</div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
               {recentComplaints.map((c) => {
                 const vtype = violationTypes[c.type];
@@ -2974,7 +3025,35 @@ export function AdminDashboard() {
         {/* Reviews moderation */}
         {activeTab === "reviews" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Модерация отзывов</h2>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(250,204,21,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <Star className="w-4 h-4" />
+                    Контроль качества отзывов
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Модерация отзывов</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Отслеживайте спорные оценки, подозрительные комментарии и поддерживайте качество обратной связи.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{reviews.length}</div>
+                    <div className="text-xs text-white/70">Всего отзывов</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{reviews.filter((item) => item.status === "flagged").length}</div>
+                    <div className="text-xs text-white/70">С жалобой</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{reviews.filter((item) => item.status === "suspicious").length}</div>
+                    <div className="text-xs text-white/70">Подозрительные</div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div className="bg-card rounded-3xl p-4 shadow-lg space-y-4">
               {reviews.map((r) => (
                 <div key={r.id} className={`p-4 border-2 rounded-2xl transition-all ${
