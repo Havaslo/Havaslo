@@ -80,12 +80,12 @@ const recentUsers = [
 ];
 
 const userDirectory = [
-  { id: 1, name: "Максим Иванов", phone: "+7 (999) 123-45-67", medbook: true, selfEmployed: true },
-  { id: 2, name: "Анна Петрова", phone: "+7 (921) 456-78-90", medbook: true, selfEmployed: false },
-  { id: 3, name: "Игорь Смирнов", phone: "+7 (903) 222-11-00", medbook: false, selfEmployed: true },
-  { id: 4, name: "Елена Соколова", phone: "+7 (905) 888-44-33", medbook: true, selfEmployed: true },
-  { id: 5, name: "Дмитрий Орлов", phone: "+7 (916) 555-66-77", medbook: false, selfEmployed: false },
-  { id: 6, name: "София Кузнецова", phone: "+7 (985) 111-22-33", medbook: true, selfEmployed: true },
+  { id: 1, name: "Максим Иванов", phone: "+7 (999) 123-45-67", registeredAt: "14.05.2025", completedShifts: 24, medbook: true, selfEmployed: true },
+  { id: 2, name: "Анна Петрова", phone: "+7 (921) 456-78-90", registeredAt: "09.05.2025", completedShifts: 17, medbook: true, selfEmployed: false },
+  { id: 3, name: "Игорь Смирнов", phone: "+7 (903) 222-11-00", registeredAt: "02.05.2025", completedShifts: 5, medbook: false, selfEmployed: true },
+  { id: 4, name: "Елена Соколова", phone: "+7 (905) 888-44-33", registeredAt: "27.04.2025", completedShifts: 31, medbook: true, selfEmployed: true },
+  { id: 5, name: "Дмитрий Орлов", phone: "+7 (916) 555-66-77", registeredAt: "22.04.2025", completedShifts: 2, medbook: false, selfEmployed: false },
+  { id: 6, name: "София Кузнецова", phone: "+7 (985) 111-22-33", registeredAt: "18.04.2025", completedShifts: 28, medbook: true, selfEmployed: true },
 ];
 
 const usersOverviewStats = [
@@ -715,17 +715,21 @@ export function AdminDashboard() {
               </div>
 
               <div className="overflow-hidden rounded-[24px] border border-border/60">
-                <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
+                <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
                   <div>Имя</div>
                   <div>Номер телефона</div>
+                  <div>Дата регистрации</div>
+                  <div>Закрытые смены</div>
                   <div>Медкнижка / Самозанятость</div>
                   <div className="text-center">Профиль</div>
                 </div>
                 <div className="divide-y divide-border/60 bg-background">
                   {userDirectory.map((user) => (
-                    <div key={user.id} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
+                    <div key={user.id} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1.1fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
                       <div className="text-sm font-medium text-foreground">{user.name}</div>
                       <div className="text-sm text-muted-foreground">{user.phone}</div>
+                      <div className="text-sm text-muted-foreground">{user.registeredAt}</div>
+                      <div className="text-sm text-foreground">{user.completedShifts}</div>
                       <div className="flex flex-wrap gap-2">
                         <span className={`px-3 py-1 rounded-full text-xs ${user.medbook ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"}`}>
                           Медкнижка: {user.medbook ? "есть" : "нет"}
