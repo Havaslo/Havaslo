@@ -213,7 +213,7 @@ const initialLibraryAchievements = [
     id: 1,
     title: "Первая смена",
     description: "Выдается после успешного завершения первой смены.",
-    illustration: "🎉",
+    illustration: "/achievements/first-shift.svg",
     trigger: "1 завершенная смена",
     status: "active",
   },
@@ -221,7 +221,7 @@ const initialLibraryAchievements = [
     id: 2,
     title: "Надежный исполнитель",
     description: "Открывается после 10 завершенных смен без нарушений.",
-    illustration: "🏅",
+    illustration: "/achievements/reliable-worker.svg",
     trigger: "10 смен без жалоб",
     status: "active",
   },
@@ -229,7 +229,7 @@ const initialLibraryAchievements = [
     id: 3,
     title: "Пятизвездочный рейтинг",
     description: "Для работников, которые получили серию отличных отзывов.",
-    illustration: "⭐",
+    illustration: "/achievements/five-stars.svg",
     trigger: "5 отзывов на 5 звезд",
     status: "draft",
   },
@@ -3589,8 +3589,12 @@ export function AdminDashboard() {
                       <div key={item.id} className="rounded-2xl border border-border bg-background p-4">
                         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                           <div className="flex gap-4">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 text-3xl shadow-sm">
-                              {item.illustration || "🖼️"}
+                            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 p-3 shadow-sm">
+                              <img
+                                src={item.illustration || "/achievements/placeholder.svg"}
+                                alt={item.title}
+                                className="h-full w-full object-contain"
+                              />
                             </div>
                             <div>
                               <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -3689,15 +3693,18 @@ export function AdminDashboard() {
                   />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                   <label className="text-sm font-medium">Иллюстрация</label>
                   <input
-                    type="text"
-                    value={achievementForm.illustration}
-                    onChange={(event) => setAchievementForm((current) => ({ ...current, illustration: event.target.value }))}
-                    placeholder="Иллюстрация или эмодзи, например 🏆"
-                    className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                    type="file"
+                    accept=".svg,image/svg+xml"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      setAchievementForm((current) => ({ ...current, illustration: file ? file.name : current.illustration }));
+                    }}
+                    className="flex h-12 w-full cursor-pointer rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm file:mr-4 file:rounded-xl file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
                   />
+                  <p className="text-xs text-muted-foreground">Загрузите векторный файл SVG для иллюстрации достижения.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -3756,7 +3763,15 @@ export function AdminDashboard() {
 
                 <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-4 text-center md:col-span-2">
                   <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Предпросмотр иллюстрации</div>
-                  <div className="text-5xl">{achievementForm.illustration || "🖼️"}</div>
+                  <div className="flex justify-center">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-primary/10 p-4">
+                      <img
+                        src={achievementForm.illustration || "/achievements/placeholder.svg"}
+                        alt="Предпросмотр иллюстрации"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
