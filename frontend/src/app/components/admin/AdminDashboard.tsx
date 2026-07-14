@@ -110,11 +110,11 @@ const reviews = [
   { id: 4, from: "Неизв.", about: "Starbucks", text: "Лучшая компания, 10/10, всегда плачу", rating: 5, status: "suspicious", flag: "Возможно фейк", date: "1 день назад" },
 ];
 
-const companies = [
-  { id: 1, name: "Coffee Lab", inn: "7701234567", shifts: 247, rating: 4.8, status: "active", joined: "Январь 2025" },
-  { id: 2, name: "Burger King", inn: "7701234568", shifts: 189, rating: 4.7, status: "active", joined: "Февраль 2025" },
-  { id: 3, name: "Starbucks", inn: "7701234569", shifts: 342, rating: 4.9, status: "active", joined: "Декабрь 2024" },
-  { id: 4, name: "Wildberries", inn: "7701234570", shifts: 156, rating: 4.5, status: "pending", joined: "Сегодня" },
+const employersDirectory = [
+  { id: 1, name: "Coffee Lab", inn: "7701234567", phone: "+7 (495) 120-44-18", registeredAt: "14.01.2025", locationsCount: 8, employeesCount: 126 },
+  { id: 2, name: "Burger King", inn: "7701234568", phone: "+7 (495) 221-65-09", registeredAt: "03.02.2025", locationsCount: 14, employeesCount: 214 },
+  { id: 3, name: "Starbucks", inn: "7701234569", phone: "+7 (495) 310-77-42", registeredAt: "22.12.2024", locationsCount: 11, employeesCount: 173 },
+  { id: 4, name: "Wildberries", inn: "7701234570", phone: "+7 (495) 410-09-55", registeredAt: "31.05.2025", locationsCount: 5, employeesCount: 89 },
 ];
 
 const shifts = [
@@ -734,7 +734,7 @@ export function AdminDashboard() {
     { id: "overview", label: "Обзор", icon: TrendingUp },
     { id: "analytics", label: "Аналитика", icon: BarChart2 },
     { id: "users", label: "Пользователи", icon: Users },
-    { id: "companies", label: "Компании", icon: Building2 },
+    { id: "companies", label: "Работодатели", icon: Building2 },
     { id: "shifts", label: "Смены", icon: Briefcase },
     { id: "complaints", label: "Жалобы", icon: Flag, badge: "12" },
     { id: "reviews", label: "Отзывы", icon: MessageSquare, badge: "2" },
@@ -1803,6 +1803,95 @@ export function AdminDashboard() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Employers */}
+        {activeTab === "companies" && (
+          <div className="p-4 md:p-8">
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(56,189,248,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <Building2 className="w-4 h-4" />
+                    База работодателей
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Работодатели платформы</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Здесь собраны компании с основными реквизитами, контактами и размером команды.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">487</div>
+                    <div className="text-xs text-white/70">Всего работодателей</div>
+                    <div className="text-[11px] text-white/55 mt-1">+23 за месяц</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">126</div>
+                    <div className="text-xs text-white/70">Новых адресов</div>
+                    <div className="text-[11px] text-white/55 mt-1">по всем компаниям</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">2,914</div>
+                    <div className="text-xs text-white/70">Сотрудников</div>
+                    <div className="text-[11px] text-white/55 mt-1">в активных профилях</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-[28px] p-4 md:p-5 shadow-lg border border-border/60">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-lg">Каталог работодателей</h3>
+                  <p className="text-sm text-muted-foreground">Список компаний с ИНН, телефоном, датой регистрации и размером сети</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Только работодатели</span>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-[24px] border border-border/60">
+                <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
+                  <div>Лого + название</div>
+                  <div>ИНН</div>
+                  <div>Номер телефона</div>
+                  <div>Дата регистрации</div>
+                  <div>Кол-во адресов</div>
+                  <div>Кол-во сотрудников</div>
+                  <div className="text-center">Профиль</div>
+                </div>
+                <div className="divide-y divide-border/60 bg-background">
+                  {employersDirectory.map((employer) => (
+                    <div key={employer.id} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,0.95fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-100 via-orange-50 to-amber-100 text-sm font-semibold text-orange-700 shrink-0">
+                          {employer.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-foreground truncate">{employer.name}</div>
+                        </div>
+                      </div>
+                      <div className="text-sm text-muted-foreground">{employer.inn}</div>
+                      <div className="text-sm text-muted-foreground">{employer.phone}</div>
+                      <div className="text-sm text-muted-foreground">{employer.registeredAt}</div>
+                      <div className="text-sm text-foreground">{employer.locationsCount}</div>
+                      <div className="text-sm text-foreground">{employer.employeesCount}</div>
+                      <div className="flex justify-center">
+                        <button
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
+                          aria-label={`Открыть профиль ${employer.name}`}
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
