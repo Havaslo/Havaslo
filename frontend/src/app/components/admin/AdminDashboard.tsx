@@ -3731,7 +3731,7 @@ export function AdminDashboard() {
                     </div>
                     <span className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">MVP</span>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-3">
+                  <div className="grid gap-3 md:grid-cols-2">
                     <select className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
                       <option>Количество смен</option>
                       <option>Средний рейтинг</option>
@@ -3746,7 +3746,7 @@ export function AdminDashboard() {
                     <input
                       type="text"
                       placeholder="Значение"
-                      className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary md:col-span-2"
                     />
                   </div>
                   <div className="mt-3 rounded-2xl bg-background px-4 py-3 text-sm text-muted-foreground">
