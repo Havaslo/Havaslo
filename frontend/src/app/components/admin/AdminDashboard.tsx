@@ -79,6 +79,21 @@ const recentUsers = [
   { id: 3, name: "Анна Петрова", email: "anna@example.com", type: "worker", joined: "1 день назад", status: "active" },
 ];
 
+const userDirectory = [
+  { id: 1, name: "Максим Иванов", email: "maxim@example.com", type: "worker", joined: "2 часа назад", status: "active", city: "Москва", metricLabel: "Подтверждено смен", metricValue: "24", completionRate: "96%", badge: "Высокий рейтинг" },
+  { id: 2, name: "Coffee Lab", email: "info@coffeelab.ru", type: "employer", joined: "5 часов назад", status: "pending", city: "Санкт-Петербург", metricLabel: "Открытых смен", metricValue: "12", completionRate: "72%", badge: "На модерации" },
+  { id: 3, name: "Анна Петрова", email: "anna@example.com", type: "worker", joined: "1 день назад", status: "active", city: "Казань", metricLabel: "Подтверждено смен", metricValue: "17", completionRate: "91%", badge: "Надёжный исполнитель" },
+  { id: 4, name: "Burger Point", email: "hr@burgerpoint.ru", type: "employer", joined: "2 дня назад", status: "active", city: "Екатеринбург", metricLabel: "Открытых смен", metricValue: "8", completionRate: "84%", badge: "Быстро закрывает смены" },
+  { id: 5, name: "Игорь Смирнов", email: "igor@example.com", type: "worker", joined: "3 дня назад", status: "pending", city: "Новосибирск", metricLabel: "Подтверждено смен", metricValue: "5", completionRate: "63%", badge: "Требует проверки" },
+  { id: 6, name: "Green Bowl", email: "team@greenbowl.ru", type: "employer", joined: "4 дня назад", status: "active", city: "Москва", metricLabel: "Открытых смен", metricValue: "19", completionRate: "88%", badge: "Рост спроса" },
+];
+
+const usersOverviewStats = [
+  { label: "Всего профилей", value: "12,847", hint: "+342 за неделю" },
+  { label: "Активных сегодня", value: "8,216", hint: "64% базы" },
+  { label: "Новая модерация", value: "38", hint: "12 работодателей" },
+];
+
 const recentComplaints = [
   { id: 1, from: "Максим И.", against: "Coffee Lab", reason: "Задержка оплаты", type: "payment_delay", status: "pending", date: "1 час назад" },
   { id: 2, from: "Burger King", against: "Дмитрий М.", reason: "Не вышел на смену", type: "no_show", status: "reviewing", date: "3 часа назад" },
@@ -659,21 +674,89 @@ export function AdminDashboard() {
         {/* Users */}
         {activeTab === "users" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Пользователи</h2>
-            <div className="bg-card rounded-3xl p-4 shadow-lg">
-              <input type="search" placeholder="Поиск..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
-              <div className="space-y-2">
-                {[...recentUsers, ...recentUsers].map((user, i) => (
-                  <div key={i} className="p-3 hover:bg-muted rounded-xl transition-all flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                      <div className="font-medium text-sm">{user.name}</div>
-                      <div className="text-xs text-muted-foreground">{user.email}</div>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(56,189,248,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <Users className="w-4 h-4" />
+                    Живая база пользователей
+                  </div>
+                  <h2 className="text-2xl md:text-4xl mb-2">Пользователи платформы</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    В одном экране видно, кто активен, кто ждёт модерацию и где сейчас растёт спрос на исполнителей и работодателей.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  {usersOverviewStats.map((stat) => (
+                    <div key={stat.label} className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                      <div className="text-2xl">{stat.value}</div>
+                      <div className="text-xs text-white/70">{stat.label}</div>
+                      <div className="text-[11px] text-white/55 mt-1">{stat.hint}</div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`px-3 py-1 rounded-full text-xs ${user.type === "worker" ? "bg-primary/10 text-primary" : "bg-blue-100 text-blue-700"}`}>
-                        {user.type === "worker" ? "Исполнитель" : "Работодатель"}
-                      </span>
-                      <button className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm">Открыть</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-[28px] p-4 md:p-5 shadow-lg border border-border/60">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+                <div>
+                  <h3 className="text-lg">Каталог пользователей</h3>
+                  <p className="text-sm text-muted-foreground">Быстрый обзор по исполнителям и работодателям с ключевыми метриками</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Приоритет: 38 на модерации</span>
+                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Активность выше на 14%</span>
+                </div>
+              </div>
+
+              <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
+                <input type="search" placeholder="Поиск по имени, email или компании..." className="w-full h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary" />
+              </div>
+
+              <div className="space-y-3">
+                {userDirectory.map((user) => (
+                  <div key={user.id} className="rounded-[24px] border border-border/60 bg-gradient-to-r from-background via-background to-muted/40 p-4 md:p-5 hover:shadow-md transition-all">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex flex-wrap items-center gap-2 mb-3">
+                          <div className="font-medium text-base">{user.name}</div>
+                          <span className={`px-3 py-1 rounded-full text-xs ${user.type === "worker" ? "bg-primary/10 text-primary" : "bg-blue-100 text-blue-700"}`}>
+                            {user.type === "worker" ? "Исполнитель" : "Работодатель"}
+                          </span>
+                          <span className={`px-3 py-1 rounded-full text-xs ${user.status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                            {user.status === "active" ? "Активен" : "На проверке"}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-sm text-muted-foreground">
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Контакт</div>
+                            <div className="text-foreground text-sm mt-1">{user.email}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Город</div>
+                            <div className="text-foreground text-sm mt-1">{user.city}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">{user.metricLabel}</div>
+                            <div className="text-foreground text-sm mt-1">{user.metricValue}</div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Эффективность</div>
+                            <div className="text-foreground text-sm mt-1">{user.completionRate}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="lg:w-[240px] space-y-3">
+                        <div className="rounded-2xl bg-muted/60 border border-border/50 px-4 py-3">
+                          <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80 mb-1">Сигнал</div>
+                          <div className="text-sm">{user.badge}</div>
+                          <div className="text-xs text-muted-foreground mt-1">Присоединился {user.joined}</div>
+                        </div>
+                        <button className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-2xl text-sm shadow-sm hover:opacity-90 transition-opacity">Открыть профиль</button>
+                      </div>
                     </div>
                   </div>
                 ))}
