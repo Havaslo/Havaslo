@@ -944,8 +944,11 @@ export function AdminDashboard() {
             </div>
 
             {selectedUser && selectedUserDetails && (
-              <div className="mt-6 bg-card rounded-[28px] shadow-lg border border-border/60 overflow-hidden">
-                <div className="flex flex-col gap-4 border-b border-border/60 px-5 py-5 md:flex-row md:items-start md:justify-between md:px-6">
+              <div className="fixed inset-y-0 left-0 right-0 z-30 md:left-64">
+                <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSelectedUserId(null)} />
+                <div className="absolute inset-0 overflow-y-auto p-4 md:p-6">
+                  <div className="min-h-full bg-card rounded-[28px] shadow-2xl border border-border/60 overflow-hidden">
+                    <div className="sticky top-0 z-10 flex flex-col gap-4 border-b border-border/60 bg-card px-5 py-5 md:flex-row md:items-start md:justify-between md:px-6">
                   <div>
                     <div className="flex flex-wrap items-center gap-3 mb-2">
                       <h3 className="text-2xl md:text-3xl">{selectedUser.name}</h3>
@@ -966,9 +969,9 @@ export function AdminDashboard() {
                   >
                     Закрыть карточку
                   </button>
-                </div>
+                    </div>
 
-                <div className="p-5 md:p-6 space-y-6">
+                    <div className="p-5 md:p-6 space-y-6">
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
                     {[
                       { label: "Рейтинг", value: selectedUserDetails.rating },
@@ -1120,6 +1123,8 @@ export function AdminDashboard() {
                           )}
                         </div>
                       )}
+                    </div>
+                  </div>
                     </div>
                   </div>
                 </div>
