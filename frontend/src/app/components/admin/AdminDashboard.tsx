@@ -218,96 +218,147 @@ export function AdminDashboard() {
         {/* Analytics */}
         {activeTab === "analytics" && (
           <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Аналитика платформы</h2>
-
-            {/* KPIs */}
-            <div className="grid grid-cols-3 gap-3 mb-6">
-              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
-                <div className="text-3xl text-primary mb-1">{analyticsData.closeRate}%</div>
-                <div className="text-xs text-muted-foreground">Закрываемость смен</div>
-              </div>
-              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
-                <div className="text-3xl text-primary mb-1">{analyticsData.avgApplicants}</div>
-                <div className="text-xs text-muted-foreground">Откликов на смену</div>
-              </div>
-              <div className="bg-card rounded-2xl p-4 shadow-lg text-center">
-                <div className="text-3xl text-primary mb-1">{analyticsData.activeShifts}</div>
-                <div className="text-xs text-muted-foreground">Активных смен</div>
-              </div>
-            </div>
-
-            {/* Avg rates */}
-            <div className="bg-card rounded-3xl p-5 shadow-lg mb-5">
-              <h3 className="text-lg mb-4">Средняя ставка по категориям</h3>
-              <div className="space-y-3">
-                {Object.entries(analyticsData.avgRate).map(([cat, rate]) => (
-                  <div key={cat}>
-                    <div className="flex items-center justify-between mb-1 text-sm">
-                      <span>{cat}</span>
-                      <span className="text-primary">{rate} ₽/час</span>
-                    </div>
-                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
-                      <div className="h-full bg-primary rounded-full" style={{ width: `${(rate / 900) * 100}%` }} />
-                    </div>
+            <div className="mb-6 rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] text-white p-5 md:p-7 shadow-xl overflow-hidden relative">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,107,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_24%)]" />
+              <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/80 text-xs mb-3">
+                    <TrendingUp className="w-4 h-4" />
+                    Живая сводка платформы
                   </div>
-                ))}
+                  <h2 className="text-2xl md:text-4xl mb-2">Аналитика платформы</h2>
+                  <p className="text-sm md:text-base text-white/70 max-w-2xl">
+                    Ключевые показатели, проблемные зоны и периоды наибольшей нагрузки в одном экране.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{analyticsData.closeRate}%</div>
+                    <div className="text-xs text-white/70">Закрытие смен</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{analyticsData.avgApplicants}</div>
+                    <div className="text-xs text-white/70">Откликов</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 min-w-[110px]">
+                    <div className="text-2xl">{analyticsData.activeShifts}</div>
+                    <div className="text-xs text-white/70">Активных смен</div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Deficit & peaks */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <div className="bg-card rounded-3xl p-5 shadow-lg">
-                <h3 className="text-base mb-3 flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-red-500" />
-                  Дефицит исполнителей
-                </h3>
-                <div className="space-y-2">
-                  {analyticsData.deficitCategories.map((cat) => (
-                    <div key={cat} className="flex items-center gap-2 px-3 py-2 bg-red-50 rounded-xl text-sm text-red-700">
-                      <span>⚠</span>{cat}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+              <div className="lg:col-span-8 bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <h3 className="text-lg">Средняя ставка по категориям</h3>
+                    <p className="text-sm text-muted-foreground">Сравнение направлений по уровню почасовой оплаты</p>
+                  </div>
+                  <div className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs">до 900 ₽/час</div>
+                </div>
+                <div className="space-y-4">
+                  {Object.entries(analyticsData.avgRate).map(([cat, rate], index) => (
+                    <div key={cat} className="rounded-2xl bg-muted/50 p-4 border border-border/40">
+                      <div className="flex items-center justify-between mb-2 gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center text-sm">
+                            {index + 1}
+                          </div>
+                          <span className="text-sm md:text-base">{cat}</span>
+                        </div>
+                        <span className="text-sm md:text-base text-primary font-medium">{rate} ₽/час</span>
+                      </div>
+                      <div className="w-full h-3 bg-background rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#FF6B00] via-[#FF8533] to-[#FDBA74]"
+                          style={{ width: `${(rate / 900) * 100}%` }}
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="bg-card rounded-3xl p-5 shadow-lg">
-                <h3 className="text-base mb-3 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" />
-                  Пиковая активность
-                </h3>
-                <div className="mb-3">
-                  <div className="text-xs text-muted-foreground mb-2">Часы</div>
-                  <div className="flex gap-2">
-                    {analyticsData.peakHours.map((h) => (
-                      <span key={h} className="px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-sm">{h}</span>
+
+              <div className="lg:col-span-4 space-y-4">
+                <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                  <h3 className="text-base mb-4 flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5 text-red-500" />
+                    Дефицит исполнителей
+                  </h3>
+                  <div className="space-y-3">
+                    {analyticsData.deficitCategories.map((cat) => (
+                      <div key={cat} className="rounded-2xl border border-red-100 bg-gradient-to-r from-red-50 to-orange-50 px-4 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2 text-sm text-red-700">
+                            <span className="w-7 h-7 rounded-full bg-red-100 flex items-center justify-center">⚠</span>
+                            <span>{cat}</span>
+                          </div>
+                          <span className="text-xs text-red-600">Нужно усиление</span>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-muted-foreground mb-2">Дни</div>
-                  <div className="flex gap-2">
-                    {analyticsData.peakDays.map((d) => (
-                      <span key={d} className="px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-sm">{d}</span>
-                    ))}
+
+                <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+                  <h3 className="text-base mb-4 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-primary" />
+                    Пиковая активность
+                  </h3>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-xs text-muted-foreground mb-2">Часы</div>
+                      <div className="flex flex-wrap gap-2">
+                        {analyticsData.peakHours.map((h) => (
+                          <span key={h} className="px-3 py-2 bg-primary/10 text-primary rounded-xl text-sm border border-primary/10">{h}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground mb-2">Дни</div>
+                      <div className="flex flex-wrap gap-2">
+                        {analyticsData.peakDays.map((d) => (
+                          <span key={d} className="px-3 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-sm border border-emerald-100">{d}</span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Problem points */}
-            <div className="bg-card rounded-3xl p-5 shadow-lg">
-              <h3 className="text-base mb-3 flex items-center gap-2">
-                <Flag className="w-5 h-5 text-orange-500" />
-                Проблемные точки
-              </h3>
-              <div className="space-y-3">
+            <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
+              <div className="flex items-center justify-between mb-4 gap-3">
+                <div>
+                  <h3 className="text-base flex items-center gap-2">
+                    <Flag className="w-5 h-5 text-orange-500" />
+                    Проблемные точки
+                  </h3>
+                  <p className="text-sm text-muted-foreground">Сигналы, на которые стоит обратить внимание в первую очередь</p>
+                </div>
+                <div className="text-xs px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100">
+                  {analyticsData.problemShifts.length} активных сигнала
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {analyticsData.problemShifts.map((p, i) => (
-                  <div key={i} className={`p-3 rounded-xl flex items-start gap-3 ${p.severity === "high" ? "bg-red-50" : "bg-yellow-50"}`}>
-                    <span className={`text-sm ${p.severity === "high" ? "text-red-600" : "text-yellow-700"}`}>
-                      {p.severity === "high" ? "🔴" : "🟡"}
-                    </span>
-                    <div>
-                      <div className={`text-sm font-medium ${p.severity === "high" ? "text-red-700" : "text-yellow-700"}`}>{p.company}</div>
-                      <div className="text-xs text-muted-foreground">{p.issue}</div>
+                  <div
+                    key={i}
+                    className={`rounded-3xl p-4 border ${p.severity === "high" ? "bg-gradient-to-br from-red-50 to-white border-red-100" : "bg-gradient-to-br from-yellow-50 to-white border-yellow-100"}`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div>
+                        <div className={`text-sm font-medium ${p.severity === "high" ? "text-red-700" : "text-yellow-700"}`}>{p.company}</div>
+                        <div className="text-xs text-muted-foreground mt-1">Компания с аномальным паттерном по сменам</div>
+                      </div>
+                      <span className={`px-2.5 py-1 rounded-full text-xs ${p.severity === "high" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"}`}>
+                        {p.severity === "high" ? "Высокий риск" : "Средний риск"}
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-3 rounded-2xl bg-background/80 p-3 border border-border/40">
+                      <span className="text-sm mt-0.5">{p.severity === "high" ? "🔴" : "🟡"}</span>
+                      <div className="text-sm text-foreground">{p.issue}</div>
                     </div>
                   </div>
                 ))}
