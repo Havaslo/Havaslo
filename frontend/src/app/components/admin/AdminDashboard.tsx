@@ -134,6 +134,7 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
 type AnalyticsRange = "day" | "week" | "month" | "custom";
 type UserProfileTab = "history" | "complaints" | "achievements" | "reviews";
+type EmployerProfileTab = "employees" | "reviews";
 type VerificationKind = "medbook" | "selfEmployment";
 type VerificationStatus = "approved" | "pending" | "rejected";
 
@@ -186,6 +187,119 @@ const userProfileTabs: { id: UserProfileTab; label: string }[] = [
   { id: "achievements", label: "Достижения" },
   { id: "reviews", label: "Отзывы" },
 ];
+
+const employerProfileTabs: { id: EmployerProfileTab; label: string }[] = [
+  { id: "employees", label: "Сотрудники" },
+  { id: "reviews", label: "Отзывы" },
+];
+
+const employerProfileDetails = {
+  1: {
+    description: "Сеть кофеен формата to-go с высокой скоростью найма на смены в центральных районах Москвы.",
+    innStatus: {
+      status: "Проверен",
+      variant: "success",
+      document: {
+        title: "Проверка ИНН",
+        fileName: "7701234567",
+        preview: "Код ИНН компании",
+        submittedAt: "Проверка выполнена 14 января 2025",
+        status: "approved",
+      },
+    },
+    locations: [
+      { id: 1, name: "Coffee Lab · Патриаршие", address: "Малая Бронная, 24", contact: "+7 (495) 120-44-18" },
+      { id: 2, name: "Coffee Lab · Белорусская", address: "Лесная, 15", contact: "+7 (495) 120-44-19" },
+      { id: 3, name: "Coffee Lab · Хамовники", address: "Комсомольский проспект, 28", contact: "+7 (495) 120-44-20" },
+    ],
+    employees: [
+      { id: 1, name: "Анна Миронова", phone: "+7 (985) 110-22-11", role: "HR-менеджер" },
+      { id: 2, name: "Илья Фомин", phone: "+7 (985) 110-22-12", role: "Операционный менеджер" },
+      { id: 3, name: "Мария Крылова", phone: "+7 (985) 110-22-13", role: "Управляющий точкой" },
+    ],
+    reviews: [
+      { id: 1, author: "Максим Иванов", rating: 5, text: "Хорошая коммуникация и быстрый выход на смену.", date: "18 мая 2025" },
+      { id: 2, author: "София Кузнецова", rating: 4, text: "Условия понятные, менеджер всегда на связи.", date: "11 мая 2025" },
+    ],
+  },
+  2: {
+    description: "Крупная сеть ресторанов быстрого питания с постоянным набором сотрудников на кассу и кухню.",
+    innStatus: {
+      status: "Проверяется",
+      variant: "pending",
+      document: {
+        title: "Проверка ИНН",
+        fileName: "7701234568",
+        preview: "Код ИНН компании",
+        submittedAt: "Загружено 3 февраля 2025",
+        status: "pending",
+      },
+    },
+    locations: [
+      { id: 1, name: "Burger King · Тверская", address: "Тверская, 7", contact: "+7 (495) 221-65-09" },
+      { id: 2, name: "Burger King · Павелецкая", address: "Кожевническая, 3", contact: "+7 (495) 221-65-10" },
+    ],
+    employees: [
+      { id: 1, name: "Евгений Серов", phone: "+7 (926) 881-33-44", role: "Директор региона" },
+      { id: 2, name: "Ольга Мельник", phone: "+7 (926) 881-33-45", role: "Рекрутер" },
+    ],
+    reviews: [
+      { id: 1, author: "Дмитрий Орлов", rating: 3, text: "В целом нормально, но инструктаж занял дольше ожидаемого.", date: "7 мая 2025" },
+    ],
+  },
+  3: {
+    description: "Премиальная кофейная сеть с акцентом на сервис, обучение и стабильную загрузку точек.",
+    innStatus: {
+      status: "Проверен",
+      variant: "success",
+      document: {
+        title: "Проверка ИНН",
+        fileName: "7701234569",
+        preview: "Код ИНН компании",
+        submittedAt: "Проверка выполнена 22 декабря 2024",
+        status: "approved",
+      },
+    },
+    locations: [
+      { id: 1, name: "Starbucks · Арбат", address: "Арбат, 12", contact: "+7 (495) 310-77-42" },
+      { id: 2, name: "Starbucks · Сити", address: "Пресненская наб., 8", contact: "+7 (495) 310-77-43" },
+    ],
+    employees: [
+      { id: 1, name: "Полина Рябова", phone: "+7 (901) 700-18-12", role: "HR BP" },
+      { id: 2, name: "Алексей Ветров", phone: "+7 (901) 700-18-13", role: "Супервайзер" },
+      { id: 3, name: "Наталья Сергеева", phone: "+7 (901) 700-18-14", role: "Менеджер смен" },
+    ],
+    reviews: [
+      { id: 1, author: "Елена Соколова", rating: 5, text: "Очень организованный работодатель, всё по времени и без сюрпризов.", date: "20 мая 2025" },
+    ],
+  },
+  4: {
+    description: "Логистическая компания с быстрым масштабированием и расширением адресной сети по складам и ПВЗ.",
+    innStatus: {
+      status: "Отклонён",
+      variant: "danger",
+      document: {
+        title: "Проверка ИНН",
+        fileName: "7701234570",
+        preview: "Код ИНН компании",
+        submittedAt: "Загружено 31 мая 2025",
+        status: "rejected",
+        comment: "Код не совпадает с регистрационными данными компании.",
+      },
+    },
+    locations: [
+      { id: 1, name: "Wildberries · Склад Сокол", address: "Ленинградский проспект, 74", contact: "+7 (495) 410-09-55" },
+      { id: 2, name: "Wildberries · ПВЗ Фили", address: "Багратионовский проезд, 5", contact: "+7 (495) 410-09-56" },
+    ],
+    employees: [
+      { id: 1, name: "Кирилл Осипов", phone: "+7 (977) 100-22-90", role: "Логист" },
+      { id: 2, name: "Дарья Лукина", phone: "+7 (977) 100-22-91", role: "Рекрутер" },
+    ],
+    reviews: [
+      { id: 1, author: "Игорь Смирнов", rating: 2, text: "Были изменения по точке в последний момент.", date: "3 июня 2025" },
+    ],
+  },
+} as const;
 
 const userProfileDetails = {
   1: {
@@ -658,7 +772,10 @@ export function AdminDashboard() {
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [activeUserProfileTab, setActiveUserProfileTab] = useState<UserProfileTab>("history");
+  const [selectedEmployerId, setSelectedEmployerId] = useState<number | null>(null);
+  const [activeEmployerProfileTab, setActiveEmployerProfileTab] = useState<EmployerProfileTab>("employees");
   const [openedVerification, setOpenedVerification] = useState<VerificationKind | null>(null);
+  const [openedEmployerInnVerification, setOpenedEmployerInnVerification] = useState(false);
   const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
   const [verificationComment, setVerificationComment] = useState("");
   const [employerSearch, setEmployerSearch] = useState("");
@@ -671,12 +788,15 @@ export function AdminDashboard() {
   const navigate = useNavigate();
   const selectedUser = useMemo(() => userDirectory.find((user) => user.id === selectedUserId) ?? null, [selectedUserId]);
   const selectedUserDetails = selectedUserId ? userProfileDetails[selectedUserId as keyof typeof userProfileDetails] : null;
+  const selectedEmployer = useMemo(() => employersDirectory.find((employer) => employer.id === selectedEmployerId) ?? null, [selectedEmployerId]);
+  const selectedEmployerDetails = selectedEmployerId ? employerProfileDetails[selectedEmployerId as keyof typeof employerProfileDetails] : null;
   const openedVerificationData =
     openedVerification && selectedUserDetails
       ? openedVerification === "medbook"
         ? selectedUserDetails.medbook
         : selectedUserDetails.selfEmployment
       : null;
+  const openedEmployerInnVerificationData = openedEmployerInnVerification && selectedEmployerDetails ? selectedEmployerDetails.innStatus : null;
   const selectedResume =
     selectedResumeId && selectedUserDetails
       ? selectedUserDetails.resumes.find((resume) => resume.id === selectedResumeId)?.details ?? null
@@ -704,6 +824,11 @@ export function AdminDashboard() {
   const resetProfilePanels = () => {
     setOpenedVerification(null);
     setSelectedResumeId(null);
+    setVerificationComment("");
+  };
+
+  const resetEmployerPanels = () => {
+    setOpenedEmployerInnVerification(false);
     setVerificationComment("");
   };
 
@@ -1892,6 +2017,10 @@ export function AdminDashboard() {
                         <button
                           className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
                           aria-label={`Открыть профиль ${employer.name}`}
+                          onClick={() => {
+                            setSelectedEmployerId(employer.id);
+                            setActiveEmployerProfileTab("employees");
+                          }}
                         >
                           <ExternalLink className="w-4 h-4" />
                         </button>
@@ -1906,6 +2035,219 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
+
+            {selectedEmployer && selectedEmployerDetails && (
+              <div className="fixed inset-y-0 left-0 right-0 z-30 md:left-64">
+                <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setSelectedEmployerId(null)} />
+                <div className="absolute inset-0 overflow-y-auto p-4 md:p-6">
+                  <div className="min-h-full bg-card rounded-[28px] shadow-2xl border border-border/60 overflow-hidden">
+                    <div className="sticky top-0 z-10 flex flex-col gap-4 border-b border-border/60 bg-card px-5 py-5 md:px-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <h3 className="text-2xl md:text-3xl">{selectedEmployer.name}</h3>
+                          <p className="mt-2 max-w-3xl text-sm text-muted-foreground">{selectedEmployerDetails.description}</p>
+                          <div className="mt-4 flex flex-wrap gap-2 text-sm text-muted-foreground">
+                            <span className="rounded-full bg-muted px-3 py-1">ИНН: {selectedEmployer.inn}</span>
+                            <span className="rounded-full bg-muted px-3 py-1">Регистрация: {selectedEmployer.registeredAt}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedEmployerId(null);
+                            resetEmployerPanels();
+                          }}
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                          aria-label="Закрыть профиль работодателя"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-5 md:p-6 space-y-6">
+                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
+                        <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                          <div className="mb-4 flex items-center justify-between gap-3">
+                            <h4 className="text-lg">Список созданных точек</h4>
+                            <span className="text-sm text-muted-foreground">{selectedEmployerDetails.locations.length} шт.</span>
+                          </div>
+                          <div className="space-y-3">
+                            {selectedEmployerDetails.locations.map((location) => (
+                              <div key={location.id} className="rounded-2xl bg-muted/60 px-4 py-4">
+                                <div className="font-medium text-foreground">{location.name}</div>
+                                <div className="mt-1 text-sm text-muted-foreground">{location.address}</div>
+                                <div className="mt-2 text-sm text-muted-foreground">{location.contact}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenedEmployerInnVerification(true);
+                            setVerificationComment(selectedEmployerDetails.innStatus.document.comment ?? "");
+                          }}
+                          className="rounded-3xl border border-border/60 bg-background px-5 py-5 text-left hover:border-primary hover:bg-muted/30 transition-colors"
+                        >
+                          <div className="mb-3 text-sm text-muted-foreground">Проверка ИНН</div>
+                          <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                            selectedEmployerDetails.innStatus.variant === "success"
+                              ? "bg-emerald-100 text-emerald-700"
+                              : selectedEmployerDetails.innStatus.variant === "danger"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-amber-100 text-amber-700"
+                          }`}>
+                            {selectedEmployerDetails.innStatus.status}
+                          </span>
+                          <div className="mt-4 rounded-2xl border border-border/60 bg-muted/40 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Код</div>
+                            <div className="mt-1 text-lg font-medium text-foreground">{selectedEmployer.inn}</div>
+                          </div>
+                          <div className="mt-3 text-sm text-primary">Открыть проверку ИНН</div>
+                        </button>
+                      </div>
+
+                      <div className="overflow-hidden rounded-3xl border border-border/60 bg-background">
+                        <div className="border-b border-border/60 px-5 pt-5">
+                          <div className="flex flex-wrap gap-2 pb-4">
+                            {employerProfileTabs.map((tab) => (
+                              <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setActiveEmployerProfileTab(tab.id)}
+                                className={`rounded-2xl px-4 py-2 text-sm transition-colors ${
+                                  activeEmployerProfileTab === tab.id
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                }`}
+                              >
+                                {tab.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="p-5">
+                          {activeEmployerProfileTab === "employees" && (
+                            <div className="space-y-3">
+                              {selectedEmployerDetails.employees.map((employee) => (
+                                <div key={employee.id} className="flex flex-col gap-3 rounded-2xl bg-muted/60 px-4 py-4 md:flex-row md:items-center md:justify-between">
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-100 via-white to-blue-100 text-sm font-semibold text-sky-700 shrink-0">
+                                      {employee.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="font-medium text-foreground">{employee.name}</div>
+                                      <div className="text-sm text-muted-foreground">{employee.phone}</div>
+                                    </div>
+                                  </div>
+                                  <div className="text-sm text-foreground rounded-full bg-background px-3 py-1.5 border border-border/60 self-start md:self-auto">
+                                    {employee.role}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {activeEmployerProfileTab === "reviews" && (
+                            <div className="space-y-3">
+                              {selectedEmployerDetails.reviews.map((item) => (
+                                <div key={item.id} className="rounded-2xl bg-muted/60 px-4 py-4">
+                                  <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                                    <div className="font-medium text-foreground">{item.author}</div>
+                                    <div className="text-sm text-amber-600">★ {item.rating}</div>
+                                  </div>
+                                  <div className="mb-1 text-sm text-foreground">{item.text}</div>
+                                  <div className="text-sm text-muted-foreground">{item.date}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedEmployer && selectedEmployerDetails && openedEmployerInnVerificationData && (
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
+                <div className="absolute inset-0" onClick={() => { setOpenedEmployerInnVerification(false); setVerificationComment(""); }} />
+                <div className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[32px] bg-card shadow-2xl border border-border/60">
+                  <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border/60 bg-card px-6 py-5">
+                    <div>
+                      <h4 className="text-2xl">{openedEmployerInnVerificationData.document.title}</h4>
+                      <p className="text-sm text-muted-foreground mt-1">{openedEmployerInnVerificationData.document.submittedAt}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenedEmployerInnVerification(false);
+                        setVerificationComment("");
+                      }}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                      aria-label="Закрыть окно проверки ИНН"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 p-6 xl:grid-cols-[0.95fr_1.05fr]">
+                    <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-5">
+                      <div className="text-sm text-muted-foreground mb-2">Проверяемый код</div>
+                      <div className="rounded-2xl bg-card px-4 py-4 border border-border/60">
+                        <div className="text-sm text-muted-foreground">ИНН компании</div>
+                        <div className="mt-3 text-3xl font-semibold tracking-[0.2em] text-foreground">{openedEmployerInnVerificationData.document.fileName}</div>
+                        <div className="mt-3 text-sm text-muted-foreground">{openedEmployerInnVerificationData.document.preview}</div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border/60 bg-card p-5 space-y-4">
+                      <div>
+                        <div className="text-sm text-muted-foreground mb-2">Статус проверки</div>
+                        <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                          openedEmployerInnVerificationData.document.status === "approved"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : openedEmployerInnVerificationData.document.status === "rejected"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-amber-100 text-amber-700"
+                        }`}>
+                          {openedEmployerInnVerificationData.document.status === "approved"
+                            ? "Подтверждено"
+                            : openedEmployerInnVerificationData.document.status === "rejected"
+                              ? "Отклонено"
+                              : "Ожидает проверки"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <label className="text-sm text-muted-foreground">Комментарий при отклонении</label>
+                        <textarea
+                          value={verificationComment}
+                          onChange={(event) => setVerificationComment(event.target.value)}
+                          placeholder="Например: код ИНН не совпадает с регистрационными данными компании"
+                          className="mt-2 min-h-32 w-full rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-3">
+                        <button className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 text-sm text-white hover:bg-green-700 transition-colors">
+                          <CheckCircle className="w-4 h-4" />
+                          Подтвердить
+                        </button>
+                        <button className="inline-flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100 transition-colors">
+                          <XCircle className="w-4 h-4" />
+                          Отклонить
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
