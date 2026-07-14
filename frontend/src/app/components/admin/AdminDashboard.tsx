@@ -88,6 +88,8 @@ const userDirectory = [
   { id: 6, name: "София Кузнецова", phone: "+7 (985) 111-22-33", registeredAt: "18.04.2025", completedShifts: 28, medbook: true, selfEmployed: true },
 ];
 
+const workerFilters = ["Все", "С медкнижкой", "Самозанятые", "Без документов"];
+
 const usersOverviewStats = [
   { label: "Всего профилей", value: "12,847", hint: "+342 за неделю" },
   { label: "Активных сегодня", value: "8,216", hint: "64% базы" },
@@ -711,7 +713,14 @@ export function AdminDashboard() {
               </div>
 
               <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
-                <input type="search" placeholder="Поиск по имени или номеру телефона..." className="w-full h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary" />
+                <div className="flex flex-col lg:flex-row gap-3">
+                  <input type="search" placeholder="Поиск по имени или номеру телефона..." className="flex-1 h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary" />
+                  <select className="h-12 min-w-[220px] px-4 bg-background rounded-2xl border border-border/60 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                    {workerFilters.map((filter) => (
+                      <option key={filter}>{filter}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="overflow-hidden rounded-[24px] border border-border/60">
