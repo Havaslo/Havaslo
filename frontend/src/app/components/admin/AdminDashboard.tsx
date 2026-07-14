@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 
 const stats = [
   { label: "Всего пользователей", value: "12,847", change: "+342", icon: Users, color: "from-[#FF6B00] to-[#FF8533]" },
@@ -1023,11 +1024,14 @@ export function AdminDashboard() {
   const [complaintTypeForm, setComplaintTypeForm] = useState({ name: "", audience: "Обе стороны" });
   const [achievementSearch, setAchievementSearch] = useState("");
   const [achievementForm, setAchievementForm] = useState({
+    id: null as number | null,
     title: "",
     description: "",
     illustration: "",
     trigger: "",
+    status: "active",
   });
+  const [isAchievementModalOpen, setIsAchievementModalOpen] = useState(false);
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
@@ -3553,8 +3557,20 @@ export function AdminDashboard() {
                       <h3 className="text-xl">Список достижений работников</h3>
                       <p className="text-sm text-muted-foreground">Здесь хранятся достижения, которые могут получать работники, и их иллюстрации.</p>
                     </div>
-                    <div className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
-                      Активных: <span className="font-medium text-foreground">{achievementsLibrary.filter((item) => item.status === "active").length}</span>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="rounded-2xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+                        Активных: <span className="font-medium text-foreground">{achievementsLibrary.filter((item) => item.status === "active").length}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAchievementForm({ id: null, title: "", description: "", illustration: "", trigger: "", status: "active" });
+                          setIsAchievementModalOpen(true);
+                        }}
+                        className="rounded-2xl bg-primary px-4 py-3 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
+                      >
+                        Создать достижение
+                      </button>
                     </div>
                   </div>
 
@@ -3590,6 +3606,23 @@ export function AdminDashboard() {
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
+                              onClick={() => {
+                                setAchievementForm({
+                                  id: item.id,
+                                  title: item.title,
+                                  description: item.description,
+                                  illustration: item.illustration,
+                                  trigger: item.trigger,
+                                  status: item.status,
+                                });
+                                setIsAchievementModalOpen(true);
+                              }}
+                              className="rounded-xl bg-primary/10 px-3 py-2 text-sm text-primary hover:bg-primary/15"
+                            >
+                              Редактировать
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setAchievementsLibrary((current) => current.map((entry) => entry.id === item.id ? { ...entry, status: entry.status === "active" ? "draft" : "active" } : entry))}
                               className="rounded-xl bg-muted px-3 py-2 text-sm text-foreground hover:bg-muted/80"
                             >
@@ -3614,70 +3647,166 @@ export function AdminDashboard() {
                     )}
                   </div>
                 </div>
-
-                <div className="rounded-3xl bg-card p-4 md:p-6 shadow-lg">
-                  <h3 className="mb-1 text-xl">Добавить достижение</h3>
-                  <p className="mb-4 text-sm text-muted-foreground">Заполните карточку и добавьте иллюстрацию для будущего отображения в профиле работника.</p>
-                  <div className="space-y-3">
-                    <input
-                      type="text"
-                      value={achievementForm.title}
-                      onChange={(event) => setAchievementForm((current) => ({ ...current, title: event.target.value }))}
-                      placeholder="Название достижения"
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <textarea
-                      value={achievementForm.description}
-                      onChange={(event) => setAchievementForm((current) => ({ ...current, description: event.target.value }))}
-                      placeholder="Краткое описание достижения"
-                      rows={4}
-                      className="w-full rounded-2xl border border-border/60 bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <input
-                      type="text"
-                      value={achievementForm.trigger}
-                      onChange={(event) => setAchievementForm((current) => ({ ...current, trigger: event.target.value }))}
-                      placeholder="Условие получения, например 20 завершенных смен"
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <input
-                      type="text"
-                      value={achievementForm.illustration}
-                      onChange={(event) => setAchievementForm((current) => ({ ...current, illustration: event.target.value }))}
-                      placeholder="Иллюстрация или эмодзи, например 🏆"
-                      className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-4 text-center">
-                      <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Предпросмотр иллюстрации</div>
-                      <div className="text-5xl">{achievementForm.illustration || "🖼️"}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!achievementForm.title.trim() || !achievementForm.description.trim()) return;
-                        setAchievementsLibrary((current) => [
-                          {
-                            id: Date.now(),
-                            title: achievementForm.title.trim(),
-                            description: achievementForm.description.trim(),
-                            illustration: achievementForm.illustration.trim(),
-                            trigger: achievementForm.trigger.trim() || "Условие будет задано позже",
-                            status: "active",
-                          },
-                          ...current,
-                        ]);
-                        setAchievementForm({ title: "", description: "", illustration: "", trigger: "" });
-                      }}
-                      className="h-12 w-full rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
-                    >
-                      Добавить достижение
-                    </button>
-                  </div>
-                </div>
               </div>
             )}
           </div>
         )}
+
+        <Dialog open={isAchievementModalOpen} onOpenChange={setIsAchievementModalOpen}>
+          <DialogContent className="max-w-2xl rounded-3xl border-0 p-0 overflow-hidden">
+            <div className="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#334155] p-6 text-white">
+              <DialogHeader>
+                <DialogTitle className="text-2xl">
+                  {achievementForm.id ? "Редактировать достижение" : "Создать достижение"}
+                </DialogTitle>
+                <DialogDescription className="text-white/70">
+                  Заполните карточку, иллюстрацию и настройте основу логики получения достижения через конструктор условий.
+                </DialogDescription>
+              </DialogHeader>
+            </div>
+
+            <div className="max-h-[75vh] space-y-4 overflow-y-auto p-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">Название</label>
+                  <input
+                    type="text"
+                    value={achievementForm.title}
+                    onChange={(event) => setAchievementForm((current) => ({ ...current, title: event.target.value }))}
+                    placeholder="Название достижения"
+                    className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">Описание</label>
+                  <textarea
+                    value={achievementForm.description}
+                    onChange={(event) => setAchievementForm((current) => ({ ...current, description: event.target.value }))}
+                    placeholder="Краткое описание достижения"
+                    rows={4}
+                    className="w-full rounded-2xl border border-border/60 bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Иллюстрация</label>
+                  <input
+                    type="text"
+                    value={achievementForm.illustration}
+                    onChange={(event) => setAchievementForm((current) => ({ ...current, illustration: event.target.value }))}
+                    placeholder="Иллюстрация или эмодзи, например 🏆"
+                    className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Статус</label>
+                  <select
+                    value={achievementForm.status}
+                    onChange={(event) => setAchievementForm((current) => ({ ...current, status: event.target.value }))}
+                    className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="active">Активно</option>
+                    <option value="draft">Черновик</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">Условие получения</label>
+                  <input
+                    type="text"
+                    value={achievementForm.trigger}
+                    onChange={(event) => setAchievementForm((current) => ({ ...current, trigger: event.target.value }))}
+                    placeholder="Например: 20 завершенных смен"
+                    className="h-12 w-full rounded-2xl border border-border/60 bg-background px-4 focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="rounded-3xl border border-border bg-muted/30 p-4 md:col-span-2">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div>
+                      <div className="text-sm font-medium">Конструктор условий</div>
+                      <div className="text-xs text-muted-foreground">Основа для будущей настройки логики без изменения кода</div>
+                    </div>
+                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">MVP</span>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <select className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                      <option>Количество смен</option>
+                      <option>Средний рейтинг</option>
+                      <option>Отзывы 5★</option>
+                      <option>Отсутствие жалоб</option>
+                    </select>
+                    <select className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+                      <option>≥</option>
+                      <option>=</option>
+                      <option>≤</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Значение"
+                      className="h-11 rounded-2xl border border-border/60 bg-background px-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <div className="mt-3 rounded-2xl bg-background px-4 py-3 text-sm text-muted-foreground">
+                    Рекомендуемый подход: хранить достижения как набор правил в базе, а движок проверок выполнять на сервере по шаблонам условий.
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-4 text-center md:col-span-2">
+                  <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Предпросмотр иллюстрации</div>
+                  <div className="text-5xl">{achievementForm.illustration || "🖼️"}</div>
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter className="border-t px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setIsAchievementModalOpen(false)}
+                className="h-11 rounded-2xl border border-border px-4 text-sm text-foreground"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!achievementForm.title.trim() || !achievementForm.description.trim()) return;
+
+                  if (achievementForm.id) {
+                    setAchievementsLibrary((current) => current.map((item) => item.id === achievementForm.id ? {
+                      ...item,
+                      title: achievementForm.title.trim(),
+                      description: achievementForm.description.trim(),
+                      illustration: achievementForm.illustration.trim(),
+                      trigger: achievementForm.trigger.trim() || "Условие будет задано позже",
+                      status: achievementForm.status,
+                    } : item));
+                  } else {
+                    setAchievementsLibrary((current) => [
+                      {
+                        id: Date.now(),
+                        title: achievementForm.title.trim(),
+                        description: achievementForm.description.trim(),
+                        illustration: achievementForm.illustration.trim(),
+                        trigger: achievementForm.trigger.trim() || "Условие будет задано позже",
+                        status: achievementForm.status,
+                      },
+                      ...current,
+                    ]);
+                  }
+
+                  setAchievementForm({ id: null, title: "", description: "", illustration: "", trigger: "", status: "active" });
+                  setIsAchievementModalOpen(false);
+                }}
+                className="h-11 rounded-2xl bg-primary px-4 text-sm text-primary-foreground shadow-lg transition hover:opacity-90"
+              >
+                {achievementForm.id ? "Сохранить изменения" : "Создать достижение"}
+              </button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {selectedComplaintPhoto && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setSelectedComplaintPhoto(null)}>

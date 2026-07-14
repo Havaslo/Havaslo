@@ -34,7 +34,8 @@ Add, review, publish, hide, and remove library values.
 1. library hero summary inside the admin dashboard
 2. switcher between professions, complaint types, and achievements
 3. searchable list of current values
-4. quick-add form for a new value
+4. create button and modal form for achievements
+5. editing existing achievement cards from the list
 
 ### Priority
 
@@ -48,6 +49,7 @@ Add, review, publish, hide, and remove library values.
 - admin adds a new profession for shift filters and resumes
 - admin disables or removes a complaint type
 - admin creates a new worker achievement and assigns an illustration for it
+- admin edits an existing worker achievement in a modal without leaving the list
 
 ## Notes
 
