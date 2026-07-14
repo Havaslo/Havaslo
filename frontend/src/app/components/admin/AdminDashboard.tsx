@@ -1450,82 +1450,6 @@ export function AdminDashboard() {
                     </button>
                   </div>
 
-                  {openedVerificationData && (
-                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div>
-                          <div className="text-lg font-medium text-foreground">{openedVerificationData.document.title}</div>
-                          <div className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.submittedAt}</div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpenedVerification(null);
-                              setVerificationComment("");
-                            }}
-                            className="px-4 py-2 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
-                          >
-                            Скрыть
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-                        <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-5">
-                          <div className="text-sm text-muted-foreground mb-2">Приложенный файл</div>
-                          <div className="rounded-2xl bg-card px-4 py-4 border border-border/60">
-                            <div className="font-medium text-foreground">{openedVerificationData.document.fileName}</div>
-                            <div className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.preview}</div>
-                            <div className="mt-4 h-56 rounded-2xl bg-gradient-to-br from-slate-100 via-white to-slate-200 border border-border/60 flex items-center justify-center text-center px-6 text-sm text-muted-foreground">
-                              Предпросмотр документа для проверки администратором
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="rounded-3xl border border-border/60 bg-card p-5 space-y-4">
-                          <div>
-                            <div className="text-sm text-muted-foreground mb-2">Статус проверки</div>
-                            <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
-                              openedVerificationData.document.status === "approved"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : openedVerificationData.document.status === "rejected"
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-amber-100 text-amber-700"
-                            }`}>
-                              {openedVerificationData.document.status === "approved"
-                                ? "Подтверждено"
-                                : openedVerificationData.document.status === "rejected"
-                                  ? "Отклонено"
-                                  : "Ожидает проверки"}
-                            </span>
-                          </div>
-
-                          <div>
-                            <label className="text-sm text-muted-foreground">Комментарий при отклонении</label>
-                            <textarea
-                              value={verificationComment}
-                              onChange={(event) => setVerificationComment(event.target.value)}
-                              placeholder="Например: не виден срок действия, не читается печать, загружен не тот документ"
-                              className="mt-2 min-h-32 w-full rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                            />
-                          </div>
-
-                          <div className="flex flex-wrap gap-3">
-                            <button className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 text-sm text-white hover:bg-green-700 transition-colors">
-                              <CheckCircle className="w-4 h-4" />
-                              Подтвердить
-                            </button>
-                            <button className="inline-flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100 transition-colors">
-                              <XCircle className="w-4 h-4" />
-                              Отклонить
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
                   <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
                     <div className="mb-4 flex items-center justify-between gap-3">
                       <h4 className="text-lg">Список резюме</h4>
@@ -1552,72 +1476,6 @@ export function AdminDashboard() {
                     </div>
                   </div>
 
-                  {selectedResume && (
-                    <div className="rounded-3xl border border-border/60 bg-background p-5 space-y-6">
-                      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                        <div>
-                          <h4 className="text-xl">Просмотр резюме</h4>
-                          <p className="text-sm text-muted-foreground mt-1">{selectedResume.updatedAt}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedResumeId(null)}
-                          className="inline-flex h-10 items-center justify-center rounded-2xl border border-border px-4 text-sm text-muted-foreground hover:bg-muted transition-colors"
-                        >
-                          Скрыть резюме
-                        </button>
-                      </div>
-
-                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
-                        <div className="flex items-center justify-between gap-3">
-                          <div>
-                            <h5 className="text-2xl">{selectedResume.title}</h5>
-                            <p className="mt-1 text-muted-foreground">{selectedResume.role}</p>
-                          </div>
-                          <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">{selectedResume.status}</span>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                          <div className="rounded-2xl bg-muted p-4">
-                            <div className="text-sm text-muted-foreground">Статус</div>
-                            <div className="mt-2 text-base">{selectedResume.status}</div>
-                          </div>
-                          <div className="rounded-2xl bg-muted p-4">
-                            <div className="text-sm text-muted-foreground">Опыт</div>
-                            <div className="mt-2 text-base">{selectedResume.experience}</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
-                        <div className="text-sm text-muted-foreground">Описание и навыки</div>
-                        <p className="leading-relaxed text-foreground">{selectedResume.about}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedResume.skills.map((skill) => (
-                            <span key={skill} className="rounded-full bg-muted px-3 py-2 text-sm">
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
-                        <div className="text-sm text-muted-foreground">Локация</div>
-                        <div className="text-base">{selectedResume.area}</div>
-                      </div>
-
-                      <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
-                        <div className="text-sm text-muted-foreground">Разрешения</div>
-                        <div className="space-y-2">
-                          {selectedResume.permissions.map((permission) => (
-                            <div key={permission} className="rounded-2xl bg-muted px-4 py-3 text-sm">
-                              {permission}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
 
                   <div className="overflow-hidden rounded-3xl border border-border/60 bg-background">
                     <div className="border-b border-border/60 px-5 pt-5">
@@ -1718,6 +1576,157 @@ export function AdminDashboard() {
                       )}
                     </div>
                   </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedUser && selectedUserDetails && openedVerificationData && (
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
+                <div className="absolute inset-0" onClick={() => { setOpenedVerification(null); setVerificationComment(""); }} />
+                <div className="relative z-10 max-h-[90vh] w-full max-w-6xl overflow-y-auto rounded-[32px] bg-card shadow-2xl border border-border/60">
+                  <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border/60 bg-card px-6 py-5">
+                    <div>
+                      <h4 className="text-2xl">{openedVerificationData.document.title}</h4>
+                      <p className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.submittedAt}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenedVerification(null);
+                        setVerificationComment("");
+                      }}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                      aria-label="Закрыть окно документа"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 p-6 xl:grid-cols-[1.1fr_0.9fr]">
+                    <div className="rounded-3xl border border-dashed border-border/70 bg-muted/30 p-5">
+                      <div className="text-sm text-muted-foreground mb-2">Приложенный файл</div>
+                      <div className="rounded-2xl bg-card px-4 py-4 border border-border/60">
+                        <div className="font-medium text-foreground">{openedVerificationData.document.fileName}</div>
+                        <div className="text-sm text-muted-foreground mt-1">{openedVerificationData.document.preview}</div>
+                        <div className="mt-4 h-[420px] rounded-2xl bg-gradient-to-br from-slate-100 via-white to-slate-200 border border-border/60 flex items-center justify-center text-center px-6 text-sm text-muted-foreground">
+                          Предпросмотр документа для проверки администратором
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border/60 bg-card p-5 space-y-4">
+                      <div>
+                        <div className="text-sm text-muted-foreground mb-2">Статус проверки</div>
+                        <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                          openedVerificationData.document.status === "approved"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : openedVerificationData.document.status === "rejected"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-amber-100 text-amber-700"
+                        }`}>
+                          {openedVerificationData.document.status === "approved"
+                            ? "Подтверждено"
+                            : openedVerificationData.document.status === "rejected"
+                              ? "Отклонено"
+                              : "Ожидает проверки"}
+                        </span>
+                      </div>
+
+                      <div>
+                        <label className="text-sm text-muted-foreground">Комментарий при отклонении</label>
+                        <textarea
+                          value={verificationComment}
+                          onChange={(event) => setVerificationComment(event.target.value)}
+                          placeholder="Например: не виден срок действия, не читается печать, загружен не тот документ"
+                          className="mt-2 min-h-32 w-full rounded-2xl border border-border/60 bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-3">
+                        <button className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 text-sm text-white hover:bg-green-700 transition-colors">
+                          <CheckCircle className="w-4 h-4" />
+                          Подтвердить
+                        </button>
+                        <button className="inline-flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100 transition-colors">
+                          <XCircle className="w-4 h-4" />
+                          Отклонить
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {selectedUser && selectedUserDetails && selectedResume && (
+              <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
+                <div className="absolute inset-0" onClick={() => setSelectedResumeId(null)} />
+                <div className="relative z-10 max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-[32px] bg-background shadow-2xl border border-border/60">
+                  <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-card px-6 py-5">
+                    <div>
+                      <h4 className="text-2xl">Просмотр резюме</h4>
+                      <p className="text-sm text-muted-foreground mt-1">{selectedResume.updatedAt}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedResumeId(null)}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-border text-muted-foreground hover:bg-muted transition-colors"
+                      aria-label="Закрыть окно резюме"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="p-6 space-y-6">
+                    <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <h5 className="text-2xl">{selectedResume.title}</h5>
+                          <p className="mt-1 text-muted-foreground">{selectedResume.role}</p>
+                        </div>
+                        <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">{selectedResume.status}</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div className="rounded-2xl bg-muted p-4">
+                          <div className="text-sm text-muted-foreground">Статус</div>
+                          <div className="mt-2 text-base">{selectedResume.status}</div>
+                        </div>
+                        <div className="rounded-2xl bg-muted p-4">
+                          <div className="text-sm text-muted-foreground">Опыт</div>
+                          <div className="mt-2 text-base">{selectedResume.experience}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                      <div className="text-sm text-muted-foreground">Описание и навыки</div>
+                      <p className="leading-relaxed text-foreground">{selectedResume.about}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedResume.skills.map((skill) => (
+                          <span key={skill} className="rounded-full bg-muted px-3 py-2 text-sm">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                      <div className="text-sm text-muted-foreground">Локация</div>
+                      <div className="text-base">{selectedResume.area}</div>
+                    </div>
+
+                    <div className="rounded-3xl border border-border bg-card p-5 space-y-4">
+                      <div className="text-sm text-muted-foreground">Разрешения</div>
+                      <div className="space-y-2">
+                        {selectedResume.permissions.map((permission) => (
+                          <div key={permission} className="rounded-2xl bg-muted px-4 py-3 text-sm">
+                            {permission}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
