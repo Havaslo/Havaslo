@@ -4,7 +4,7 @@ import { ru } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
 import {
   Users, Briefcase, Building2, Flag, TrendingUp, AlertCircle, Menu, X, Star,
-  BarChart2, CheckCircle, XCircle, Clock, MessageSquare, CalendarDays
+  BarChart2, CheckCircle, XCircle, Clock, MessageSquare, CalendarDays, ExternalLink
 } from "lucide-react";
 import {
   Area,
@@ -80,12 +80,12 @@ const recentUsers = [
 ];
 
 const userDirectory = [
-  { id: 1, name: "Максим Иванов", email: "maxim@example.com", type: "worker", joined: "2 часа назад", status: "active", city: "Москва", metricLabel: "Подтверждено смен", metricValue: "24", completionRate: "96%", badge: "Высокий рейтинг" },
-  { id: 2, name: "Coffee Lab", email: "info@coffeelab.ru", type: "employer", joined: "5 часов назад", status: "pending", city: "Санкт-Петербург", metricLabel: "Открытых смен", metricValue: "12", completionRate: "72%", badge: "На модерации" },
-  { id: 3, name: "Анна Петрова", email: "anna@example.com", type: "worker", joined: "1 день назад", status: "active", city: "Казань", metricLabel: "Подтверждено смен", metricValue: "17", completionRate: "91%", badge: "Надёжный исполнитель" },
-  { id: 4, name: "Burger Point", email: "hr@burgerpoint.ru", type: "employer", joined: "2 дня назад", status: "active", city: "Екатеринбург", metricLabel: "Открытых смен", metricValue: "8", completionRate: "84%", badge: "Быстро закрывает смены" },
-  { id: 5, name: "Игорь Смирнов", email: "igor@example.com", type: "worker", joined: "3 дня назад", status: "pending", city: "Новосибирск", metricLabel: "Подтверждено смен", metricValue: "5", completionRate: "63%", badge: "Требует проверки" },
-  { id: 6, name: "Green Bowl", email: "team@greenbowl.ru", type: "employer", joined: "4 дня назад", status: "active", city: "Москва", metricLabel: "Открытых смен", metricValue: "19", completionRate: "88%", badge: "Рост спроса" },
+  { id: 1, name: "Максим Иванов", phone: "+7 (999) 123-45-67", medbook: true, selfEmployed: true },
+  { id: 2, name: "Анна Петрова", phone: "+7 (921) 456-78-90", medbook: true, selfEmployed: false },
+  { id: 3, name: "Игорь Смирнов", phone: "+7 (903) 222-11-00", medbook: false, selfEmployed: true },
+  { id: 4, name: "Елена Соколова", phone: "+7 (905) 888-44-33", medbook: true, selfEmployed: true },
+  { id: 5, name: "Дмитрий Орлов", phone: "+7 (916) 555-66-77", medbook: false, selfEmployed: false },
+  { id: 6, name: "София Кузнецова", phone: "+7 (985) 111-22-33", medbook: true, selfEmployed: true },
 ];
 
 const usersOverviewStats = [
@@ -684,7 +684,7 @@ export function AdminDashboard() {
                   </div>
                   <h2 className="text-2xl md:text-4xl mb-2">Пользователи платформы</h2>
                   <p className="text-sm md:text-base text-white/70 max-w-2xl">
-                    В одном экране видно, кто активен, кто ждёт модерацию и где сейчас растёт спрос на исполнителей и работодателей.
+                    Здесь отображаются реальные данные по работникам: контакты и ключевые статусы профиля.
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
@@ -703,58 +703,45 @@ export function AdminDashboard() {
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
                 <div>
                   <h3 className="text-lg">Каталог пользователей</h3>
-                  <p className="text-sm text-muted-foreground">Быстрый обзор по исполнителям и работодателям с ключевыми метриками</p>
+                  <p className="text-sm text-muted-foreground">Список работников с номером телефона и статусами документов</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100">Приоритет: 38 на модерации</span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Активность выше на 14%</span>
+                  <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Только работники</span>
                 </div>
               </div>
 
               <div className="rounded-[24px] bg-gradient-to-r from-muted/60 to-background border border-border/50 p-3 md:p-4 mb-4">
-                <input type="search" placeholder="Поиск по имени, email или компании..." className="w-full h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary" />
+                <input type="search" placeholder="Поиск по имени или номеру телефона..." className="w-full h-12 px-4 bg-background rounded-2xl border border-border/60 focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
 
-              <div className="space-y-3">
-                {userDirectory.map((user) => (
-                  <div key={user.id} className="rounded-[24px] border border-border/60 bg-gradient-to-r from-background via-background to-muted/40 p-4 md:p-5 hover:shadow-md transition-all">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2 mb-3">
-                          <div className="font-medium text-base">{user.name}</div>
-                          <span className={`px-3 py-1 rounded-full text-xs ${user.type === "worker" ? "bg-primary/10 text-primary" : "bg-blue-100 text-blue-700"}`}>
-                            {user.type === "worker" ? "Исполнитель" : "Работодатель"}
-                          </span>
-                          <span className={`px-3 py-1 rounded-full text-xs ${user.status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                            {user.status === "active" ? "Активен" : "На проверке"}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-sm text-muted-foreground">
-                          <div>
-                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Контакт</div>
-                            <div className="text-foreground text-sm mt-1">{user.email}</div>
-                          </div>
-                          <div>
-                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Город</div>
-                            <div className="text-foreground text-sm mt-1">{user.city}</div>
-                          </div>
-                          <div>
-                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">{user.metricLabel}</div>
-                            <div className="text-foreground text-sm mt-1">{user.metricValue}</div>
-                          </div>
-                          <div>
-                            <div className="text-[11px] uppercase tracking-wide text-muted-foreground/80">Эффективность</div>
-                            <div className="text-foreground text-sm mt-1">{user.completionRate}</div>
-                          </div>
-                        </div>
+              <div className="overflow-hidden rounded-[24px] border border-border/60">
+                <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_72px] items-center gap-3 bg-muted/50 px-4 py-3 text-[11px] uppercase tracking-wide text-muted-foreground/80 md:px-5">
+                  <div>Имя</div>
+                  <div>Номер телефона</div>
+                  <div>Медкнижка / Самозанятость</div>
+                  <div className="text-center">Профиль</div>
+                </div>
+                <div className="divide-y divide-border/60 bg-background">
+                  {userDirectory.map((user) => (
+                    <div key={user.id} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_72px] items-center gap-3 px-4 py-4 md:px-5">
+                      <div className="text-sm font-medium text-foreground">{user.name}</div>
+                      <div className="text-sm text-muted-foreground">{user.phone}</div>
+                      <div className="flex flex-wrap gap-2">
+                        <span className={`px-3 py-1 rounded-full text-xs ${user.medbook ? "bg-emerald-100 text-emerald-700" : "bg-muted text-muted-foreground"}`}>
+                          Медкнижка: {user.medbook ? "есть" : "нет"}
+                        </span>
+                        <span className={`px-3 py-1 rounded-full text-xs ${user.selfEmployed ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground"}`}>
+                          Самозанятость: {user.selfEmployed ? "есть" : "нет"}
+                        </span>
                       </div>
-
-                      <div className="lg:w-[240px] space-y-3">
-                        <button className="w-full px-4 py-3 bg-primary text-primary-foreground rounded-2xl text-sm shadow-sm hover:opacity-90 transition-opacity">Открыть профиль</button>
+                      <div className="flex justify-center">
+                        <button className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity" aria-label={`Открыть профиль ${user.name}`}>
+                          <ExternalLink className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
           </div>
