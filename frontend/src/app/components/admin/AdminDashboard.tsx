@@ -4,6 +4,21 @@ import {
   Users, Briefcase, Building2, Flag, TrendingUp, AlertCircle, Menu, X, Star,
   BarChart2, CheckCircle, XCircle, Clock, MessageSquare
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 const stats = [
   { label: "Всего пользователей", value: "12,847", change: "+342", icon: Users, color: "from-[#FF6B00] to-[#FF8533]" },
@@ -96,12 +111,14 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 };
 
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
+type AnalyticsRange = "day" | "week" | "month" | "custom";
 
 export function AdminDashboard() {
   document.title = "GIGO - Admin Dashboard";
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
   const navigate = useNavigate();
 
   const navItems: { id: Tab; label: string; icon: typeof TrendingUp; badge?: string }[] = [
@@ -144,11 +161,12 @@ export function AdminDashboard() {
     </>
   );
 
-  const maxShiftCreation = Math.max(...analyticsData.shiftCreationFrequency.map((item) => item.value));
-  const maxShiftLifetime = Math.max(...analyticsData.shiftLifetimeHours.map((item) => item.value));
-  const maxNewUsers = Math.max(
-    ...analyticsData.newUsersTrend.flatMap((item) => [item.employers, item.workers]),
-  );
+  const rangeOptions: { id: AnalyticsRange; label: string }[] = [
+    { id: "day", label: "День" },
+    { id: "week", label: "Неделя" },
+    { id: "month", label: "Месяц" },
+    { id: "custom", label: "Свой промежуток" },
+  ];
 
   return (
     <div className="h-screen flex flex-col md:flex-row bg-background">
@@ -369,23 +387,48 @@ export function AdminDashboard() {
                     <h3 className="text-base">Частота создания смен</h3>
                     <p className="text-sm text-muted-foreground">Сколько новых смен публикуют по дням недели</p>
                   </div>
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    {rangeOptions.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setAnalyticsRange(option.id)}
+                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                          analyticsRange === option.id
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-muted-foreground border-border hover:bg-muted"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
                   <div className="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-100 text-xs">
                     пик в пятницу
                   </div>
                 </div>
-                <div className="flex items-end gap-3 h-48">
-                  {analyticsData.shiftCreationFrequency.map((item) => (
-                    <div key={item.day} className="flex-1 flex flex-col items-center gap-2">
-                      <span className="text-xs text-muted-foreground">{item.value}</span>
-                      <div className="w-full rounded-2xl bg-orange-100/70 relative overflow-hidden" style={{ height: "100%" }}>
-                        <div
-                          className="absolute bottom-0 inset-x-0 rounded-2xl bg-gradient-to-t from-[#FF6B00] to-[#FDBA74]"
-                          style={{ height: `${(item.value / maxShiftCreation) * 100}%` }}
-                        />
-                      </div>
-                      <span className="text-xs text-muted-foreground">{item.day}</span>
-                    </div>
-                  ))}
+                <div className="h-72 rounded-[24px] bg-gradient-to-br from-orange-50/80 via-background to-amber-50/60 border border-orange-100/70 p-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={analyticsData.shiftCreationFrequency} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="shiftCreationGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#FF6B00" stopOpacity={0.4} />
+                          <stop offset="100%" stopColor="#FF6B00" stopOpacity={0.04} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid vertical={false} stroke="#FED7AA" strokeDasharray="4 4" />
+                      <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "#78716C", fontSize: 12 }} />
+                      <YAxis tickLine={false} axisLine={false} tick={{ fill: "#78716C", fontSize: 12 }} />
+                      <Tooltip
+                        cursor={{ stroke: "#FF6B00", strokeDasharray: "3 3" }}
+                        contentStyle={{ borderRadius: 16, border: "1px solid #FED7AA", boxShadow: "0 12px 30px rgba(15,23,42,0.08)" }}
+                      />
+                      <Area type="monotone" dataKey="value" stroke="#FF6B00" strokeWidth={3} fill="url(#shiftCreationGradient)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
 
@@ -395,25 +438,43 @@ export function AdminDashboard() {
                     <h3 className="text-base">Среднее время жизни карточки смены</h3>
                     <p className="text-sm text-muted-foreground">Сколько часов в среднем смена остаётся активной</p>
                   </div>
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    {rangeOptions.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setAnalyticsRange(option.id)}
+                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                          analyticsRange === option.id
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-muted-foreground border-border hover:bg-muted"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
                   <div className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-xs">
                     среднее 12.9 ч
                   </div>
                 </div>
-                <div className="space-y-3">
-                  {analyticsData.shiftLifetimeHours.map((item) => (
-                    <div key={item.day}>
-                      <div className="flex items-center justify-between text-sm mb-1.5">
-                        <span>{item.day}</span>
-                        <span className="text-blue-700 font-medium">{item.value} ч</span>
-                      </div>
-                      <div className="h-3 rounded-full bg-blue-100/70 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
-                          style={{ width: `${(item.value / maxShiftLifetime) * 100}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <div className="h-72 rounded-[24px] bg-gradient-to-br from-sky-50/80 via-background to-cyan-50/70 border border-sky-100/70 p-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={analyticsData.shiftLifetimeHours} margin={{ top: 10, right: 16, left: 0, bottom: 0 }} barCategoryGap={28}>
+                      <CartesianGrid vertical={false} stroke="#BFDBFE" strokeDasharray="4 4" />
+                      <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "#64748B", fontSize: 12 }} />
+                      <YAxis tickLine={false} axisLine={false} tick={{ fill: "#64748B", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 16, border: "1px solid #BAE6FD", boxShadow: "0 12px 30px rgba(15,23,42,0.08)" }} />
+                      <Bar dataKey="value" radius={[14, 14, 4, 4]}>
+                        {analyticsData.shiftLifetimeHours.map((item, index) => (
+                          <Cell key={`${item.day}-${index}`} fill={index % 2 === 0 ? "#38BDF8" : "#0EA5E9"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
 
@@ -423,59 +484,48 @@ export function AdminDashboard() {
                     <h3 className="text-base">Новые работодатели и работники</h3>
                     <p className="text-sm text-muted-foreground">Две кривые роста по неделям</p>
                   </div>
+                  <div className="flex flex-wrap gap-2 justify-end">
+                    {rangeOptions.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setAnalyticsRange(option.id)}
+                        className={`px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                          analyticsRange === option.id
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-muted-foreground border-border hover:bg-muted"
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex items-center gap-4 text-xs mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#FF6B00]" />
-                    <span className="text-muted-foreground">Работодатели</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-[#22C55E]" />
-                    <span className="text-muted-foreground">Работники</span>
+                <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="text-sm text-muted-foreground">Выбран период: <span className="text-foreground">{rangeOptions.find((option) => option.id === analyticsRange)?.label}</span></div>
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-[#FF6B00]" />
+                      <span className="text-muted-foreground">Работодатели</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-[#22C55E]" />
+                      <span className="text-muted-foreground">Работники</span>
+                    </div>
                   </div>
                 </div>
-                <div className="relative h-52 rounded-3xl bg-muted/40 border border-border/40 p-4">
-                  <svg viewBox="0 0 320 180" className="w-full h-full overflow-visible" preserveAspectRatio="none">
-                    {[0, 1, 2, 3].map((line) => (
-                      <line
-                        key={line}
-                        x1="0"
-                        y1={20 + line * 40}
-                        x2="320"
-                        y2={20 + line * 40}
-                        stroke="currentColor"
-                        className="text-border/60"
-                        strokeDasharray="4 4"
-                      />
-                    ))}
-                    <polyline
-                      fill="none"
-                      stroke="#FF6B00"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      points={analyticsData.newUsersTrend.map((item, index) => `${index * 64},${170 - (item.employers / maxNewUsers) * 140}`).join(" ")}
-                    />
-                    <polyline
-                      fill="none"
-                      stroke="#22C55E"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      points={analyticsData.newUsersTrend.map((item, index) => `${index * 64},${170 - (item.workers / maxNewUsers) * 140}`).join(" ")}
-                    />
-                    {analyticsData.newUsersTrend.map((item, index) => (
-                      <g key={item.week}>
-                        <circle cx={index * 64} cy={170 - (item.employers / maxNewUsers) * 140} r="4.5" fill="#FF6B00" />
-                        <circle cx={index * 64} cy={170 - (item.workers / maxNewUsers) * 140} r="4.5" fill="#22C55E" />
-                      </g>
-                    ))}
-                  </svg>
-                  <div className="mt-3 grid grid-cols-6 gap-2 text-[11px] text-muted-foreground">
-                    {analyticsData.newUsersTrend.map((item) => (
-                      <span key={item.week} className="text-center">{item.week}</span>
-                    ))}
-                  </div>
+                <div className="h-80 rounded-[24px] bg-gradient-to-br from-emerald-50/80 via-background to-orange-50/70 border border-border/50 p-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={analyticsData.newUsersTrend} margin={{ top: 12, right: 20, left: 0, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#D1FAE5" />
+                      <XAxis dataKey="week" tickLine={false} axisLine={false} tick={{ fill: "#6B7280", fontSize: 12 }} />
+                      <YAxis tickLine={false} axisLine={false} tick={{ fill: "#6B7280", fontSize: 12 }} />
+                      <Tooltip contentStyle={{ borderRadius: 16, border: "1px solid #D1FAE5", boxShadow: "0 12px 30px rgba(15,23,42,0.08)" }} />
+                      <Legend verticalAlign="top" height={36} iconType="circle" />
+                      <Line type="monotone" dataKey="employers" name="Работодатели" stroke="#FF6B00" strokeWidth={3} dot={{ r: 4, fill: "#FF6B00" }} activeDot={{ r: 6 }} />
+                      <Line type="monotone" dataKey="workers" name="Работники" stroke="#22C55E" strokeWidth={3} dot={{ r: 4, fill: "#22C55E" }} activeDot={{ r: 6 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
             </div>
