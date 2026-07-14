@@ -362,7 +362,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-5">
+            <div className="grid grid-cols-1 gap-4 mb-5">
               <div className="bg-card rounded-[28px] p-5 shadow-lg border border-border/60">
                 <div className="flex items-center justify-between mb-5 gap-3">
                   <div>
