@@ -24,6 +24,7 @@ Add, review, publish, hide, and remove library values.
 
 - professions used in shift discovery and resume setup
 - complaint types used in complaint forms
+- worker achievements with illustrations
 - activation state for each library entry
 
 ## Layout
@@ -31,7 +32,7 @@ Add, review, publish, hide, and remove library values.
 ### Sections
 
 1. library hero summary inside the admin dashboard
-2. switcher between professions and complaint types
+2. switcher between professions, complaint types, and achievements
 3. searchable list of current values
 4. quick-add form for a new value
 
@@ -46,6 +47,7 @@ Add, review, publish, hide, and remove library values.
 - admin opens the Library section from the admin sidebar
 - admin adds a new profession for shift filters and resumes
 - admin disables or removes a complaint type
+- admin creates a new worker achievement and assigns an illustration for it
 
 ## Notes
 
