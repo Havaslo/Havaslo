@@ -319,6 +319,100 @@ const employerProfileDetails = {
   },
 } as const;
 
+const adminShiftDetailContent = {
+  101: {
+    address: "Малая Бронная, 24",
+    description: "Нужен бариста на утреннюю смену с уверенной работой на кассе и выдаче. Важно быстро принимать заказы, держать чистоту на баре и помогать команде в час пик.",
+    requirements: ["Медкнижка", "Опыт работы с кассой", "Уверенная скорость обслуживания"],
+    dress: "Черная футболка и темные брюки, фартук выдаёт кофейня",
+    photos: [
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  102: {
+    address: "Лесная, 15",
+    description: "Смена для старшего бариста: контроль открытия точки, проверка заготовок и помощь младшим сотрудникам в час пик.",
+    requirements: ["Опыт от 1 года", "Навыки открытия смены", "Коммуникация с командой"],
+    dress: "Форма кофейни, закрытая обувь",
+    photos: [
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  103: {
+    address: "Комсомольский проспект, 28",
+    description: "Кассир на дневную смену с фокусом на обслуживание гостей и поддержание порядка в зоне выдачи.",
+    requirements: ["Внимательность", "Опыт работы с кассой", "Стрессоустойчивость"],
+    dress: "Темный низ, светлый верх, бейдж выдается",
+    photos: [
+      "https://images.unsplash.com/photo-1481833761820-0509d3217039?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  201: {
+    address: "Тверская, 7",
+    description: "Официант на дневную смену в ресторан быстрого питания. В задачи входит работа в зале, уборка столов и помощь гостям по выдаче заказа.",
+    requirements: ["Опрятный внешний вид", "Готовность работать в зале", "Вежливое общение"],
+    dress: "Форма ресторана выдается на точке",
+    photos: [
+      "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  202: {
+    address: "Кожевническая, 3",
+    description: "Кассир на точку у вокзала. Нужен человек, который быстро включится в поток и умеет держать качество сервиса под нагрузкой.",
+    requirements: ["Базовый опыт в общепите", "Скорость", "Работа с гостями"],
+    dress: "Красная футболка, темный низ",
+    photos: [
+      "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  301: {
+    address: "Арбат, 12",
+    description: "Бариста на утренний поток с задачами по приготовлению напитков, кассе и поддержанию чистоты рабочей зоны.",
+    requirements: ["Опыт с кофемашиной", "Пунктуальность", "Аккуратность"],
+    dress: "Как на картинке",
+    photos: [
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  302: {
+    address: "Пресненская наб., 8",
+    description: "Клинер на раннюю смену до открытия точки. Основной фокус — порядок в зале и служебных зонах.",
+    requirements: ["Аккуратность", "Готовность к раннему выходу"],
+    dress: "Свободная рабочая одежда без ярких принтов",
+    photos: [
+      "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  401: {
+    address: "Ленинградский проспект, 74",
+    description: "Сборщик заказов на складскую смену. Нужно быстро ориентироваться по ячейкам, комплектовать заказы и соблюдать темп склада.",
+    requirements: ["Готовность к активной работе", "Внимательность", "Без опозданий"],
+    dress: "Удобная рабочая одежда, закрытая обувь",
+    photos: [
+      "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+  402: {
+    address: "Багратионовский проезд, 5",
+    description: "Оператор ПВЗ на завершенную смену с выдачей заказов и консультацией клиентов по получению и возврату.",
+    requirements: ["Коммуникабельность", "Работа с клиентами", "Ответственность"],
+    dress: "Фирменная жилетка и темный низ",
+    photos: [
+      "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1601597111158-2fceff292cdc?auto=format&fit=crop&w=600&q=80",
+    ],
+  },
+} as const;
+
 const userProfileDetails = {
   1: {
     gender: "Мужской",
@@ -810,6 +904,9 @@ export function AdminDashboard() {
   const selectedEmployer = useMemo(() => employersDirectory.find((employer) => employer.id === selectedEmployerId) ?? null, [selectedEmployerId]);
   const selectedEmployerDetails = selectedEmployerId ? employerProfileDetails[selectedEmployerId as keyof typeof employerProfileDetails] : null;
   const selectedEmployerShift = selectedEmployerDetails?.shifts.find((shift) => shift.id === selectedEmployerShiftId) ?? null;
+  const selectedEmployerShiftContent = selectedEmployerShiftId
+    ? adminShiftDetailContent[selectedEmployerShiftId as keyof typeof adminShiftDetailContent] ?? null
+    : null;
   const openedVerificationData =
     openedVerification && selectedUserDetails
       ? openedVerification === "medbook"
@@ -2317,7 +2414,7 @@ export function AdminDashboard() {
               </div>
             )}
 
-            {selectedEmployer && selectedEmployerDetails && selectedEmployerShift && (
+            {selectedEmployer && selectedEmployerDetails && selectedEmployerShift && selectedEmployerShiftContent && (
               <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 md:left-64">
                 <div className="absolute inset-0" onClick={() => setSelectedEmployerShiftId(null)} />
                 <div className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[32px] border border-border/60 bg-card shadow-2xl">
@@ -2339,7 +2436,7 @@ export function AdminDashboard() {
                   <div className="grid gap-4 p-6 lg:grid-cols-[1.05fr_0.95fr]">
                     <div className="space-y-4">
                       <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
-                        <div className="mb-4 text-lg">Информация о смене</div>
+                        <div className="mb-4 text-2xl">{selectedEmployerShift.title}</div>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="rounded-2xl bg-muted/60 px-4 py-4">
                             <div className="text-sm text-muted-foreground">Дата</div>
@@ -2357,14 +2454,61 @@ export function AdminDashboard() {
                             <div className="text-sm text-muted-foreground">Статус</div>
                             <div className="mt-1 text-foreground">{selectedEmployerShift.status === "active" ? "Активная" : selectedEmployerShift.status === "scheduled" ? "Запланированная" : "Завершённая"}</div>
                           </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Мест</div>
+                            <div className="mt-1 text-foreground">{selectedEmployerShift.peopleCount} из {selectedEmployerShift.peopleCount}</div>
+                            <div className="mt-1 text-sm text-emerald-600">{selectedEmployerShift.status === "scheduled" ? "Есть отклики" : selectedEmployerShift.peopleLabel}</div>
+                          </div>
+                          <div className="rounded-2xl bg-muted/60 px-4 py-4">
+                            <div className="text-sm text-muted-foreground">Ставка</div>
+                            <div className="mt-1 text-3xl text-foreground">{selectedEmployerShift.rate} ₽/час</div>
+                            <div className="mt-1 text-sm text-muted-foreground">≈ {selectedEmployerShift.rate * 8} ₽ за смену</div>
+                          </div>
                         </div>
                       </div>
 
                       <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
-                        <div className="mb-2 text-lg">Детали</div>
-                        <p className="text-sm text-muted-foreground">
-                          Информация о смене открывается прямо в модальном окне админки, без перехода в основное приложение.
-                        </p>
+                        <div className="mb-3 text-lg">Адрес</div>
+                        <p className="mb-4 text-sm text-muted-foreground">{selectedEmployerShiftContent.address}</p>
+                        <div className="rounded-2xl bg-muted/60 px-4 py-3">
+                          <div className="text-sm text-muted-foreground">Расстояние</div>
+                          <div className="mt-1 text-foreground">0.5 км • ~6 минут пешком</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Описание</div>
+                        <p className="text-sm leading-relaxed text-muted-foreground">{selectedEmployerShiftContent.description}</p>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Требования</div>
+                        <div className="space-y-3">
+                          {selectedEmployerShiftContent.requirements.map((item) => (
+                            <div key={item} className="flex items-start gap-3">
+                              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100">
+                                <div className="h-2 w-2 rounded-full bg-emerald-500" />
+                              </div>
+                              <span className="text-sm text-muted-foreground">{item}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-3 text-lg">Форма одежды</div>
+                        <p className="text-sm text-muted-foreground">{selectedEmployerShiftContent.dress}</p>
+                      </div>
+
+                      <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                        <div className="mb-4 text-lg">Фотографии</div>
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                          {selectedEmployerShiftContent.photos.map((photo, index) => (
+                            <div key={`${photo}-${index}`} className="overflow-hidden rounded-2xl bg-muted">
+                              <img src={photo} alt={`Фото смены ${index + 1}`} className="h-28 w-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
