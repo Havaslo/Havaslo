@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { useNavigate } from "react-router-dom";
@@ -133,6 +133,180 @@ const violationTypes: Record<string, { label: string; color: string }> = {
 
 type Tab = "overview" | "users" | "companies" | "shifts" | "complaints" | "analytics" | "reviews";
 type AnalyticsRange = "day" | "week" | "month" | "custom";
+type UserProfileTab = "history" | "complaints" | "achievements" | "reviews";
+
+const userProfileTabs: { id: UserProfileTab; label: string }[] = [
+  { id: "history", label: "История смен" },
+  { id: "complaints", label: "Жалобы" },
+  { id: "achievements", label: "Достижения" },
+  { id: "reviews", label: "Отзывы" },
+];
+
+const userProfileDetails = {
+  1: {
+    gender: "Мужской",
+    age: 22,
+    guardians: null,
+    rating: 4.9,
+    shifts: 24,
+    points: 1280,
+    reliability: "96%",
+    streak: "9 смен подряд",
+    topRank: "#12",
+    level: "Профи",
+    medbook: { status: "Действует до 14.09.2026", variant: "success" },
+    selfEmployment: { status: "Подтверждена", variant: "info" },
+    resumes: [
+      { id: 1, title: "Бариста", subtitle: "Кофейни, касса, сервис", updatedAt: "Обновлено 2 дня назад" },
+      { id: 2, title: "Курьер", subtitle: "Пешие доставки по району", updatedAt: "Обновлено 9 дней назад" },
+    ],
+    history: [
+      { id: 1, shift: "Бариста", company: "Coffee Lab", date: "12 мая 2025", result: "Смена завершена", income: "4 800 ₽" },
+      { id: 2, shift: "Кассир", company: "Burger Point", date: "8 мая 2025", result: "Смена завершена", income: "4 200 ₽" },
+      { id: 3, shift: "Курьер", company: "Fresh Box", date: "30 апреля 2025", result: "Смена завершена", income: "3 900 ₽" },
+    ],
+    complaints: [
+      { id: 1, title: "Опоздание на смену", date: "2 мая 2025", status: "Закрыта", description: "Работодатель подтвердил опоздание на 12 минут." },
+    ],
+    achievements: ["20 смен без отмен", "Рейтинг выше 4.8", "Любимчик 3 компаний"],
+    reviews: [
+      { id: 1, author: "Coffee Lab", rating: 5, text: "Очень собранный и вежливый сотрудник.", date: "13 мая 2025" },
+      { id: 2, author: "Burger Point", rating: 5, text: "Приехал заранее, быстро включился в работу.", date: "9 мая 2025" },
+    ],
+  },
+  2: {
+    gender: "Женский",
+    age: 17,
+    guardians: { name: "Королёва Марина", phone: "+7 (925) 222-18-40" },
+    rating: 4.7,
+    shifts: 17,
+    points: 940,
+    reliability: "92%",
+    streak: "5 смен подряд",
+    topRank: "#28",
+    level: "Опытный",
+    medbook: { status: "Действует до 01.11.2025", variant: "success" },
+    selfEmployment: { status: "Не подключена", variant: "muted" },
+    resumes: [
+      { id: 1, title: "Официант", subtitle: "Сервис, работа в зале", updatedAt: "Обновлено вчера" },
+    ],
+    history: [
+      { id: 1, shift: "Официант", company: "Brunch Daily", date: "15 мая 2025", result: "Смена завершена", income: "4 500 ₽" },
+      { id: 2, shift: "Хостес", company: "Terrace Hall", date: "10 мая 2025", result: "Смена завершена", income: "3 700 ₽" },
+    ],
+    complaints: [],
+    achievements: ["Первая 10 смен", "Без прогулов", "Высокая оценка сервиса"],
+    reviews: [
+      { id: 1, author: "Brunch Daily", rating: 5, text: "Отлично общается с гостями и быстро учится.", date: "16 мая 2025" },
+    ],
+  },
+  3: {
+    gender: "Мужской",
+    age: 28,
+    guardians: null,
+    rating: 4.2,
+    shifts: 5,
+    points: 220,
+    reliability: "78%",
+    streak: "1 смена подряд",
+    topRank: "#96",
+    level: "Новичок",
+    medbook: { status: "Отсутствует", variant: "danger" },
+    selfEmployment: { status: "Подтверждена", variant: "info" },
+    resumes: [
+      { id: 1, title: "Грузчик", subtitle: "Погрузка, разгрузка, склад", updatedAt: "Обновлено 5 дней назад" },
+    ],
+    history: [
+      { id: 1, shift: "Грузчик", company: "City Store", date: "11 мая 2025", result: "Смена завершена", income: "3 200 ₽" },
+    ],
+    complaints: [
+      { id: 1, title: "Невыход на смену", date: "5 мая 2025", status: "На рассмотрении", description: "Работодатель ожидает комментарий пользователя." },
+      { id: 2, title: "Нарушение дресс-кода", date: "27 апреля 2025", status: "Закрыта", description: "Предупреждение без блокировки." },
+    ],
+    achievements: ["Первая смена"],
+    reviews: [
+      { id: 1, author: "City Store", rating: 4, text: "Хорошо отработал, но нужна стабильность.", date: "12 мая 2025" },
+    ],
+  },
+  4: {
+    gender: "Женский",
+    age: 31,
+    guardians: null,
+    rating: 5,
+    shifts: 31,
+    points: 1680,
+    reliability: "99%",
+    streak: "14 смен подряд",
+    topRank: "#3",
+    level: "Эксперт",
+    medbook: { status: "Проверена и действительна", variant: "success" },
+    selfEmployment: { status: "Подтверждена", variant: "info" },
+    resumes: [
+      { id: 1, title: "Повар", subtitle: "Горячий цех, заготовки", updatedAt: "Обновлено 3 дня назад" },
+      { id: 2, title: "Су-шеф", subtitle: "Управление сменой кухни", updatedAt: "Обновлено 12 дней назад" },
+    ],
+    history: [
+      { id: 1, shift: "Повар", company: "Urban Kitchen", date: "18 мая 2025", result: "Смена завершена", income: "6 800 ₽" },
+      { id: 2, shift: "Повар", company: "Family Bistro", date: "13 мая 2025", result: "Смена завершена", income: "6 300 ₽" },
+    ],
+    complaints: [],
+    achievements: ["Топ-3 недели", "30 смен", "Ноль жалоб", "Супернадежность"],
+    reviews: [
+      { id: 1, author: "Urban Kitchen", rating: 5, text: "Сильный специалист, можно ставить на загруженные дни.", date: "19 мая 2025" },
+      { id: 2, author: "Family Bistro", rating: 5, text: "Все четко, аккуратно и очень профессионально.", date: "14 мая 2025" },
+    ],
+  },
+  5: {
+    gender: "Мужской",
+    age: 19,
+    guardians: null,
+    rating: 3.9,
+    shifts: 2,
+    points: 80,
+    reliability: "70%",
+    streak: "0",
+    topRank: "#154",
+    level: "Старт",
+    medbook: { status: "Отсутствует", variant: "danger" },
+    selfEmployment: { status: "Не подключена", variant: "muted" },
+    resumes: [
+      { id: 1, title: "Промоутер", subtitle: "Раздача листовок, акции", updatedAt: "Обновлено 1 день назад" },
+    ],
+    history: [],
+    complaints: [
+      { id: 1, title: "Отмена в день смены", date: "6 мая 2025", status: "Закрыта", description: "С пользователя списаны баллы надежности." },
+    ],
+    achievements: ["Первый отклик"],
+    reviews: [],
+  },
+  6: {
+    gender: "Женский",
+    age: 26,
+    guardians: null,
+    rating: 4.8,
+    shifts: 28,
+    points: 1410,
+    reliability: "95%",
+    streak: "8 смен подряд",
+    topRank: "#9",
+    level: "Профи",
+    medbook: { status: "Действует до 20.12.2025", variant: "success" },
+    selfEmployment: { status: "Подтверждена", variant: "info" },
+    resumes: [
+      { id: 1, title: "Бариста", subtitle: "Кофе, латте-арт, касса", updatedAt: "Обновлено 4 дня назад" },
+      { id: 2, title: "Продавец", subtitle: "Работа с гостями и витриной", updatedAt: "Обновлено 2 недели назад" },
+    ],
+    history: [
+      { id: 1, shift: "Бариста", company: "Corner Coffee", date: "17 мая 2025", result: "Смена завершена", income: "5 100 ₽" },
+      { id: 2, shift: "Продавец", company: "Daily Market", date: "9 мая 2025", result: "Смена завершена", income: "4 000 ₽" },
+    ],
+    complaints: [],
+    achievements: ["25+ смен", "Высокий рейтинг", "Любимчик клиентов"],
+    reviews: [
+      { id: 1, author: "Corner Coffee", rating: 5, text: "Очень приятная в работе и с гостями.", date: "18 мая 2025" },
+    ],
+  },
+} as const;
 
 export function AdminDashboard() {
   document.title = "GIGO - Admin Dashboard";
@@ -140,12 +314,16 @@ export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [activeUserProfileTab, setActiveUserProfileTab] = useState<UserProfileTab>("history");
   const [customRange, setCustomRange] = useState<{ from?: Date; to?: Date }>({
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
   });
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(2025, 4, 1));
   const navigate = useNavigate();
+  const selectedUser = useMemo(() => userDirectory.find((user) => user.id === selectedUserId) ?? null, [selectedUserId]);
+  const selectedUserDetails = selectedUserId ? userProfileDetails[selectedUserId as keyof typeof userProfileDetails] : null;
 
   const navItems: { id: Tab; label: string; icon: typeof TrendingUp; badge?: string }[] = [
     { id: "overview", label: "Обзор", icon: TrendingUp },
@@ -235,7 +413,7 @@ export function AdminDashboard() {
         </div>
       )}
 
-      <div className="hidden md:flex md:w-64 bg-gradient-to-b from-[#0F172A] to-[#1E293B] text-white p-6 flex-col">
+      <div className="hidden md:flex md:w-64 md:flex-shrink-0 bg-gradient-to-b from-[#0F172A] to-[#1E293B] text-white p-6 flex-col">
         <NavContent />
       </div>
 
@@ -748,7 +926,14 @@ export function AdminDashboard() {
                         </span>
                       </div>
                       <div className="flex justify-center">
-                        <button className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity" aria-label={`Открыть профиль ${user.name}`}>
+                        <button
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
+                          aria-label={`Открыть профиль ${user.name}`}
+                          onClick={() => {
+                            setSelectedUserId(user.id);
+                            setActiveUserProfileTab("history");
+                          }}
+                        >
                           <ExternalLink className="w-4 h-4" />
                         </button>
                       </div>
@@ -757,6 +942,189 @@ export function AdminDashboard() {
                 </div>
               </div>
             </div>
+
+            {selectedUser && selectedUserDetails && (
+              <div className="mt-6 bg-card rounded-[28px] shadow-lg border border-border/60 overflow-hidden">
+                <div className="flex flex-col gap-4 border-b border-border/60 px-5 py-5 md:flex-row md:items-start md:justify-between md:px-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-3 mb-2">
+                      <h3 className="text-2xl md:text-3xl">{selectedUser.name}</h3>
+                      <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.gender}</span>
+                      <span className="px-3 py-1 rounded-full bg-muted text-sm text-muted-foreground">{selectedUserDetails.age} лет</span>
+                    </div>
+                    {selectedUserDetails.age < 18 && selectedUserDetails.guardians && (
+                      <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900">
+                        <div className="font-medium">Опекун: {selectedUserDetails.guardians.name}</div>
+                        <div>Номер: {selectedUserDetails.guardians.phone}</div>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUserId(null)}
+                    className="inline-flex h-11 items-center justify-center rounded-2xl border border-border px-4 text-sm text-muted-foreground hover:bg-muted transition-colors"
+                  >
+                    Закрыть карточку
+                  </button>
+                </div>
+
+                <div className="p-5 md:p-6 space-y-6">
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-7">
+                    {[
+                      { label: "Рейтинг", value: selectedUserDetails.rating },
+                      { label: "Кол-во смен", value: selectedUserDetails.shifts },
+                      { label: "Баллы", value: selectedUserDetails.points },
+                      { label: "Надежность", value: selectedUserDetails.reliability },
+                      { label: "Серия", value: selectedUserDetails.streak },
+                      { label: "Номер в топе", value: selectedUserDetails.topRank },
+                      { label: "Уровень", value: selectedUserDetails.level },
+                    ].map((item) => (
+                      <div key={item.label} className="rounded-2xl bg-muted/60 px-4 py-4 border border-border/40">
+                        <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">{item.label}</div>
+                        <div className="text-lg md:text-xl font-medium text-foreground">{item.value}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-4">
+                      <div className="mb-3 text-sm text-muted-foreground">Информация о медкнижке</div>
+                      <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                        selectedUserDetails.medbook.variant === "success"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : selectedUserDetails.medbook.variant === "danger"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-muted text-muted-foreground"
+                      }`}>
+                        {selectedUserDetails.medbook.status}
+                      </span>
+                    </div>
+                    <div className="rounded-3xl border border-border/60 bg-background px-5 py-4">
+                      <div className="mb-3 text-sm text-muted-foreground">Информация о самозанятости</div>
+                      <span className={`inline-flex rounded-full px-3 py-1 text-sm ${
+                        selectedUserDetails.selfEmployment.variant === "info"
+                          ? "bg-blue-100 text-blue-700"
+                          : selectedUserDetails.selfEmployment.variant === "danger"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-muted text-muted-foreground"
+                      }`}>
+                        {selectedUserDetails.selfEmployment.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-3xl border border-border/60 bg-background px-5 py-5">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <h4 className="text-lg">Список резюме</h4>
+                      <span className="text-sm text-muted-foreground">{selectedUserDetails.resumes.length} шт.</span>
+                    </div>
+                    <div className="space-y-3">
+                      {selectedUserDetails.resumes.map((resume) => (
+                        <div key={resume.id} className="flex flex-col gap-3 rounded-2xl bg-muted/60 px-4 py-4 md:flex-row md:items-center md:justify-between">
+                          <div>
+                            <div className="font-medium text-foreground">{resume.title}</div>
+                            <div className="text-sm text-muted-foreground">{resume.subtitle}</div>
+                          </div>
+                          <div className="text-sm text-muted-foreground">{resume.updatedAt}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="overflow-hidden rounded-3xl border border-border/60 bg-background">
+                    <div className="border-b border-border/60 px-5 pt-5">
+                      <div className="flex flex-wrap gap-2 pb-4">
+                        {userProfileTabs.map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setActiveUserProfileTab(tab.id)}
+                            className={`rounded-2xl px-4 py-2 text-sm transition-colors ${
+                              activeUserProfileTab === tab.id
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5">
+                      {activeUserProfileTab === "history" && (
+                        <div className="space-y-3">
+                          {selectedUserDetails.history.length > 0 ? (
+                            selectedUserDetails.history.map((item) => (
+                              <div key={item.id} className="flex flex-col gap-3 rounded-2xl bg-muted/60 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
+                                <div>
+                                  <div className="font-medium">{item.shift} · {item.company}</div>
+                                  <div className="text-sm text-muted-foreground">{item.date}</div>
+                                </div>
+                                <div className="flex flex-col lg:items-end">
+                                  <div className="text-sm text-foreground">{item.result}</div>
+                                  <div className="text-sm font-medium text-primary">{item.income}</div>
+                                </div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-sm text-muted-foreground">Пока нет отработанных смен.</div>
+                          )}
+                        </div>
+                      )}
+
+                      {activeUserProfileTab === "complaints" && (
+                        <div className="space-y-3">
+                          {selectedUserDetails.complaints.length > 0 ? (
+                            selectedUserDetails.complaints.map((item) => (
+                              <div key={item.id} className="rounded-2xl bg-muted/60 px-4 py-4">
+                                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                                  <div className="font-medium text-foreground">{item.title}</div>
+                                  <span className="w-fit rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-700">{item.status}</span>
+                                </div>
+                                <div className="mb-1 text-sm text-muted-foreground">{item.date}</div>
+                                <div className="text-sm text-foreground">{item.description}</div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-sm text-muted-foreground">Жалоб на пользователя нет.</div>
+                          )}
+                        </div>
+                      )}
+
+                      {activeUserProfileTab === "achievements" && (
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                          {selectedUserDetails.achievements.map((item) => (
+                            <div key={item} className="rounded-2xl bg-muted/60 px-4 py-4 text-sm font-medium text-foreground">
+                              {item}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {activeUserProfileTab === "reviews" && (
+                        <div className="space-y-3">
+                          {selectedUserDetails.reviews.length > 0 ? (
+                            selectedUserDetails.reviews.map((item) => (
+                              <div key={item.id} className="rounded-2xl bg-muted/60 px-4 py-4">
+                                <div className="mb-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                                  <div className="font-medium text-foreground">{item.author}</div>
+                                  <div className="text-sm text-amber-600">★ {item.rating}</div>
+                                </div>
+                                <div className="mb-1 text-sm text-foreground">{item.text}</div>
+                                <div className="text-sm text-muted-foreground">{item.date}</div>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-sm text-muted-foreground">Отзывов пока нет.</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
