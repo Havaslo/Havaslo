@@ -3747,15 +3747,33 @@ export function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-4 text-center md:col-span-2">
-                  <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">Предпросмотр иллюстрации</div>
-                  <div className="flex justify-center">
-                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-primary/10 p-4">
-                      <img
-                        src={achievementForm.illustration || "/achievements/placeholder.svg"}
-                        alt="Предпросмотр иллюстрации"
-                        className="h-full w-full object-contain"
-                      />
+                <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-4 md:col-span-2">
+                  <div className="mb-3 text-xs uppercase tracking-wide text-muted-foreground">Предпросмотр иллюстрации</div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="rounded-3xl border border-border bg-white p-4 text-center shadow-sm">
+                      <div className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-500">Светлая тема</div>
+                      <div className="flex justify-center">
+                        <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-primary/10 p-4">
+                          <img
+                            src={achievementForm.illustration || "/achievements/placeholder.svg"}
+                            alt="Предпросмотр иллюстрации для светлой темы"
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-3xl border border-slate-700 bg-slate-950 p-4 text-center shadow-sm">
+                      <div className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-400">Тёмная тема</div>
+                      <div className="flex justify-center">
+                        <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-white/10 p-4">
+                          <img
+                            src={achievementForm.illustration || "/achievements/placeholder.svg"}
+                            alt="Предпросмотр иллюстрации для тёмной темы"
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
