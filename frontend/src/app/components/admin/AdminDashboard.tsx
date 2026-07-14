@@ -1735,42 +1735,6 @@ export function AdminDashboard() {
           </div>
         )}
 
-        {/* Companies */}
-        {activeTab === "companies" && (
-          <div className="p-4 md:p-8">
-            <h2 className="text-2xl md:text-3xl mb-6">Компании</h2>
-            <div className="bg-card rounded-3xl p-4 shadow-lg">
-              <input type="search" placeholder="Поиск компаний..." className="w-full h-12 px-4 bg-muted rounded-xl focus:outline-none focus:ring-2 focus:ring-primary mb-4" />
-              <div className="space-y-3">
-                {companies.map((company) => (
-                  <div key={company.id} className="p-4 hover:bg-muted rounded-2xl transition-all">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h4 className="font-medium">{company.name}</h4>
-                          <span className={`px-3 py-1 rounded-full text-xs ${company.status === "active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
-                            {company.status === "active" ? "Активна" : "На модерации"}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-muted-foreground">
-                          <div>ИНН: {company.inn}</div>
-                          <div>Смен: {company.shifts}</div>
-                          <div className="flex items-center gap-1"><Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />{company.rating}</div>
-                          <div>С {company.joined}</div>
-                        </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <button className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm">Открыть</button>
-                        <button className="px-4 py-2 bg-muted rounded-xl text-sm">Статистика</button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Shifts */}
         {activeTab === "shifts" && (
           <div className="p-4 md:p-8">
