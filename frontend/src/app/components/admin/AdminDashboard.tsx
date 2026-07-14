@@ -188,7 +188,12 @@ export function AdminDashboard() {
                 <h3 className="text-lg mb-4">Последние жалобы</h3>
                 <div className="space-y-3">
                   {recentComplaints.slice(0, 3).map((c) => (
-                    <div key={c.id} className="p-3 bg-muted rounded-xl">
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setActiveTab("complaints")}
+                      className="w-full p-3 bg-muted rounded-xl text-left hover:bg-muted/80 transition-colors cursor-pointer"
+                    >
                       <div className="flex items-start justify-between mb-1">
                         <div>
                           <div className="text-sm font-medium">{c.reason}</div>
@@ -202,7 +207,7 @@ export function AdminDashboard() {
                           {c.status === "pending" ? "Ожидает" : c.status === "closed" ? "Закрыта" : "На рассмотрении"}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
