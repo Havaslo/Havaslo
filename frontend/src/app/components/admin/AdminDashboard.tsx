@@ -965,8 +965,6 @@ const adminShiftPeopleByCount = {
 } as const;
 
 export function AdminDashboard() {
-  document.title = activeTab === "library" ? "GIGO - Библиотека" : "GIGO - Admin Dashboard";
-
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("week");
@@ -999,6 +997,7 @@ export function AdminDashboard() {
     from: new Date(2025, 4, 1),
     to: new Date(2025, 4, 31),
   });
+  document.title = activeTab === "library" ? "GIGO - Библиотека" : "GIGO - Admin Dashboard";
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(2025, 4, 1));
   const navigate = useNavigate();
   const selectedUser = useMemo(() => userDirectory.find((user) => user.id === selectedUserId) ?? null, [selectedUserId]);
